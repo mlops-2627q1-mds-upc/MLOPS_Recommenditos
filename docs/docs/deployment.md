@@ -711,7 +711,7 @@ Upstream had moved to `nginx/nginx-unprivileged` on 2026-10-20 ([nginx/docker-ng
 With the database of 2026-11-30 the scan finds nothing in that image, fixable or accepted, and neither it nor cAdvisor v0.61.0 has the musl and zlib findings, whose entries are gone.
 Below the severities the scan fails on, both still have CVE-2026-4738 (MEDIUM, zlib 1.3.2-r1, fixed in 1.4-r0).
 The Dependabot rule that keeps nginx on its stable branch names the new repository too.
-On 2026-11-11 it added fixable findings in cAdvisor's krb5-libs, which Alpine fixes in 1.22.3-r0 and no rebuilt image of v0.60.6 ships yet; `.trivyignore` accepts them, because nothing that runs in the container loads Kerberos: `cadvisor` links only libpfm and musl, and krb5-libs is there only for the ZFS tools, which cAdvisor runs only when it sees `/dev/zfs` or, with the `disk` metric on, when Docker uses the zfs storage driver; neither holds here, as the container gets no device, `--enable_metrics` leaves `disk` out, and the VM runs `overlay2`.
+On 2026-11-11 the database added fixable findings in cAdvisor's krb5-libs, which Alpine fixes in 1.22.3-r0 and no rebuilt image of v0.60.6 ships yet; `.trivyignore` accepts them, because nothing that runs in the container loads Kerberos: `cadvisor` links only libpfm and musl, and krb5-libs is there only for the ZFS tools, which cAdvisor runs only when it sees `/dev/zfs` or, with the `disk` metric on, when Docker uses the zfs storage driver; neither holds here, as the container gets no device, `--enable_metrics` leaves `disk` out, and the VM runs `overlay2`.
 
 **The Dockerfile lint.**
 [hadolint](https://github.com/hadolint/hadolint) checks the `Dockerfile` in the pre-commit hook and in CI's required `Lint & format` job.

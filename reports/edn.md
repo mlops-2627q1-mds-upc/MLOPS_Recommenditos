@@ -1384,9 +1384,9 @@ How to add an entry:
   - Waiting for the VM load test (#143): laptop measurements sufficed, and the VM run kept 768 MiB.
   - Our own nginx image with `apk upgrade` ([PR #238](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/238)): a second image to maintain, and it leaves nginx at 1.30.6.
   - Accepting nginx's six findings: keeps the vulnerable version.
+  - Official `nginx` slim image: not unprivileged, so user, pid, and temp paths need our configuration.
 - **Rationale:** Counting unfixed findings keeps Debian's open CVEs from blocking pull requests.
   nginx 1.30.8 fixes the six findings without changing its configuration.
-  The API peaked at 606 to 634 MiB; 768 MiB is 1.2 to 1.3 times that.
 - **AI involvement:** Alternative generation, Alternative assessment, Solution generation, Other: wrote the issues
 - **Response to AI:** Accepted
 - **Assessment of the AI contribution:** AI wrote the issues, built the scan, Dependabot file, and hardening, chose how to install and run trivy, measured the limits, and merged the pull requests.
