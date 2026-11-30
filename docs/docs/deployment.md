@@ -93,7 +93,7 @@ You need Docker with the compose plugin and the pulled model, comparables index,
 ```bash
 uv run dvc pull models/lgbm-basic data/processed/comparables.parquet data/monitoring
 RECOMMENDITOS_API_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))') make stack
-                    # builds the API and monitoring images, starts all eight services, waits until healthy
+                    # builds the API and monitoring images, starts the eight services, waits for them (healthy where checked)
 make test-integration   # the integration suite against http://localhost:8080
 make stack-down
 ```
@@ -103,8 +103,8 @@ make stack-down
 On Windows without `make`, set all three first, in PowerShell `$env:GRAFANA_ADMIN_PASSWORD = "<any>"; $env:DISCORD_WEBHOOK_URL = "http://127.0.0.1:9/discarded"; $env:LOG_DRIVER = "local"`, and run the same command; any other `docker compose` command of the stack needs them too.
 Grafana is then on <http://localhost:3000>, read-only without logging in ([Grafana](monitoring.md#grafana)).
 The `Dockerfile` installs third-party wheels from uv's build cache, but builds the `recommenditos` wheel from the build context every time (`--reinstall-package`): the cache is shared by every build on the machine, and uv would otherwise install a wheel it built from another worktree or branch ([#180](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/180)); the integration suite checks that the image holds the checkout's package.
-Docker copies a symbolic link into the image as a link, so `models/lgbm-basic` and `data/processed/comparables.parquet` have to be the files themselves: `find models data/processed/comparables.parquet -type l` must print nothing.
-That holds for DVC's default cache type, `copy`, and for `hardlink`; with `symlink`, set `cache.type` to one of those and run `uv run dvc checkout --relink models/lgbm-basic data/processed/comparables.parquet`.
+Docker copies a symbolic link into the image as a link, so `models/lgbm-basic`, `data/processed/comparables.parquet`, and `data/monitoring` have to be the files themselves: `find models data/processed/comparables.parquet data/monitoring -type l` must print nothing.
+That holds for DVC's default cache type, `copy`, and for `hardlink`; with `symlink`, set `cache.type` to one of those and run `uv run dvc checkout --relink models/lgbm-basic data/processed/comparables.parquet data/monitoring`.
 
 Measured on 2026-10-20 on a 4-core laptop (i5-10210U, 15 GB RAM) with Docker 29.9:
 
@@ -432,7 +432,7 @@ In `/opt/recommenditos`:
 
 `deploy.sh` copies a stack image's files into a new directory under `stacks/` and points `stack` at it in one rename, after it has checked that `compose.yaml` is there and that Compose accepts it; it refuses a stack image that holds a `.env`, a link or anything else but files and directories.
 A release whose stack files equal the running ones keeps their directory, so its deploy leaves every container with a bind mount as it is.
-A change to any stack file gives the whole set a new directory, so Compose recreates every container that bind-mounts one of its files, the proxy today, while a container without one, such as the API, is recreated only when its own configuration or image changes.
+A change to any stack file gives the whole set a new directory, so Compose recreates every container that bind-mounts one of its files, today the proxy, Prometheus, Alertmanager, and Grafana, while a container without one, such as the API, is recreated only when its own configuration or image changes.
 
 A merge that touches `deploy/` therefore changes the production host's Docker setup, its ports, mounts, privileges and volume names, with no person involved.
 `compose config` checks only that Compose accepts the file; what decides whether a release stays are the health check of `deploy.sh` and the public smoke check, after which a failure rolls the tag and the stack files back together.
@@ -661,7 +661,7 @@ Run the [load test on the VM](load-testing.md#run-it-on-the-vm): its results set
 ## Without sudo or without Docker
 
 `bootstrap.sh` needs root for all four of its steps.
-If Docker is already installed and our account is in the `docker` group, none of them is needed: copy `compose.yaml`, `nginx.conf` and `deploy.sh` (executable) into a directory of our own, copy `.env.template` there as `.env` and fill it in, and deploy as above, under our account.
+If Docker is already installed and our account is in the `docker` group, none of them is needed: copy `deploy.sh` (executable) into a directory of our own, copy `.env.template` there as `.env` and fill it in, and deploy as above, under our account; the stack files come with the release, out of its stack image, so `compose.yaml` and `nginx.conf` need no copy.
 If Docker is installed and we are not in the group, we ask the lecturer to add us; rootless Docker would also work, but it needs the `uidmap` package and subordinate IDs that only an admin can provide, and it cannot publish a port below 1024, so `HTTP_PORT` would move to 8080 or above.
 If there is no Docker and no sudo, the fallback is the course demo's recipe in our home directory: uv installs Python and `uv sync --locked --no-default-groups` the runtime, the bundle is copied with `scp`, uvicorn runs on an unprivileged port under `systemd --user` or a `@reboot` cron entry, and nginx, without root, runs on an unprivileged port as well.
 That loses the image as the unit we test and deploy, so we would ask for Docker before building it.
