@@ -26,7 +26,7 @@ We changed the project structure where this project needed it:
   \item \textbf{Configuration in \texttt{params.yaml} (EDN-30).} Everything configurable is there, and \texttt{config.py} holds only paths. A changed parameter reruns the stages that read it, and \texttt{dvc params diff} shows what changed between two commits.
   \item \textbf{Stages beyond the course demo.} Our model works on a table of car properties, so a \texttt{features} stage turns the cleaned columns into model inputs, for example the age from the registration date. The \texttt{evaluate} stage writes the result of the release gate to a file that a person reads before promoting a model (EDN-12). Further stages draw \cref{fig:segments,fig:composition,fig:energy} from the pipeline's outputs.
   \item \textbf{A data contract (EDN-31).} \texttt{recommenditos/schema.py} defines the columns of the raw, cleaned, and processed data (\cref{sec:m3-data-testing}).
-  \item \textbf{Dependency groups (EDN-47).} In \texttt{pyproject.toml}, \texttt{[project] dependencies} lists only the serving runtime, and the pipeline and development tools are dependency groups. The API image of Milestone~5 will install that runtime alone, and a required CI job already installs it on its own and runs the serving path from it, so a serving module that imports a group's package fails the build today.
+  \item \textbf{Dependency groups (EDN-47).} In \texttt{pyproject.toml}, \texttt{[project] dependencies} lists only the serving runtime, and the pipeline and development tools are dependency groups. The API image installs that runtime alone. A required CI job installs it too and runs the serving path from it, so a serving module that imports a group's package fails the build.
 \end{itemize}
 
 \subsubsection{Code versioning}
@@ -41,7 +41,7 @@ As our Git workflow we follow GitHub Flow \cite{github-flow}.
 \texttt{main} is the released state, every change is made on a short-lived branch named after its type (\texttt{feature/}, \texttt{fix/}, \texttt{docs/}, \dots), and it reaches \texttt{main} through a pull request.
 
 Branch protection enforces this.
-Nobody can push to \texttt{main} directly, and a pull request can be merged once the nine required checks of \cref{tab:ci-checks} pass.
+Nobody can push to \texttt{main} directly, and a pull request can be merged once the eleven required checks of \cref{tab:ci-checks} pass.
 No approval is required; \cref{sec:m1-coordination} describes how changes are reviewed.
 Squash merge is the only merge method, so \texttt{main} has one commit per pull request.
 With squash merge the pull request title becomes the commit message, so the commit message format of Conventional Commits \cite{conventional-commits} is checked twice: by a \texttt{commit-msg} hook locally and by a CI check on the title.
@@ -64,11 +64,13 @@ CI runs all of them except \texttt{gitleaks} again on every file, and a separate
     Requirement matrix & Every requirement due by the current milestone has its evidence (\mbox{NFR-07}) \\
     Notebook lint (Pynblint) & The notebook rules (\cref{sec:m3-static-analysis}) \\
     Secret scan (gitleaks) & No secret in any commit of the history (EDN-71) \\
+    Integration (Compose stack) & The stack's images build, start, and pass the integration suite and the vulnerability scan (EDN-91, EDN-95) \\
+    Promotion gate & A change to \texttt{dvc.lock} that promotes a model has passed the release gate (EDN-12) \\
     Build docs & The documentation site builds \\
     Conventional commit PR title & The message of the squash commit \\
     \bottomrule
   \end{tabularx}
-  \caption{The nine checks that branch protection requires before a merge.}
+  \caption{The eleven checks that branch protection requires before a merge.}
   \label{tab:ci-checks}
 \end{table}
 
@@ -76,7 +78,7 @@ CI first detects which areas a change touches and runs the test, documentation, 
 
 The \texttt{.gitignore} ignores everything under \texttt{data/} except the \texttt{.dvc} pointer files, so a raw file with personal data cannot be committed by accident.
 EDN IDs are reserved on \texttt{main} before a branch uses one, because sprint~1 assigned EDN-19 twice on parallel branches.
-In the 48 hours before a presentation we merge only fixes, because every merge to \texttt{main} will deploy (NFR-13).
+In the 48 hours before a presentation we merge only fixes, because a merge to \texttt{main} deploys, unless it changes only documentation or reports (NFR-13).
 
 \subsubsection{Data versioning}
 \label{sec:m2-data-versioning}
