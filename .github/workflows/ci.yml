@@ -115,6 +115,9 @@ jobs:
             # What the integration job builds and runs: the package in the image,
             # the image, the stack, the lock it installs from, the synthetic
             # bundle (fitted with params.yaml) and the suite with what it imports.
+            # dvc.lock is absent on purpose: the job fits a synthetic bundle, so
+            # a change to dvc.lock changes nothing it tests. CD tests the real
+            # bundle before it pushes.
             stack:
               - "recommenditos/**"
               - "Dockerfile"

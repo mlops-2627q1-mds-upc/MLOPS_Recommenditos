@@ -197,7 +197,9 @@ services:
     # The image runs as `nobody`; Prometheus 3 sets Go's memory limit to 90 % of
     # the container's, so it collects garbage harder before the kernel kills it.
     # 384 MiB is about twice the 200 MiB peak estimated for a few weeks of
-    # retention of the four targets (docs/docs/deployment.md).
+    # retention when Prometheus scraped four targets (docs/docs/deployment.md).
+    # It scrapes six now (deploy/prometheus/prometheus.yml); the estimate was
+    # not made again.
     mem_limit: 384m
     memswap_limit: 384m
     pids_limit: 128

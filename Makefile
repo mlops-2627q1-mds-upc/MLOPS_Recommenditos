@@ -243,10 +243,20 @@ DELIVERABLE ?= initial
 report:
 	reports/latex/build.sh draft
 
-## Build submission PDFs without guidance: make report-submit DELIVERABLE=initial|final
+# The LaTeX logs of the deliverable's two PDFs, which list each \tbd left
+SUBMISSION_LOGS = reports/latex/build/MLOps_Recommenditos_EDN.log \
+	reports/latex/build/MLOps_Recommenditos_$(if $(filter final,$(DELIVERABLE)),Final,Initial)_report.log
+
+## Build submission PDFs without guidance, and fail while a \tbd is left (the PDFs stay): make report-submit DELIVERABLE=initial|final
 .PHONY: report-submit
 report-submit:
 	reports/latex/build.sh $(DELIVERABLE)
+	@left=$$(grep -h 'Unfilled placeholder' $(SUBMISSION_LOGS) | sort -u); \
+	if [ -n "$$left" ]; then \
+		echo "$$left"; \
+		echo "report-submit: the placeholders above are still in the $(DELIVERABLE) submission (logs: $(SUBMISSION_LOGS))" >&2; \
+		exit 1; \
+	fi
 
 ## Transfer the EDN entries of reports/edn.md into reports/latex/edn/ (after every change to it)
 .PHONY: edn

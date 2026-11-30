@@ -24,7 +24,7 @@ Atenea takes one PDF, so `build.sh` builds the EDN first and the report appends 
 - Blue **Guidance** boxes say what a section must contain: the course template's prompt, the rubric question and points, what the repo already has, and what the lecturer's feedback means for it ([references/lecturer-feedback.md](../../references/lecturer-feedback.md)).
   They disappear in submission builds, so there is no need to delete them.
 - `\tbd{...}` marks a placeholder.
-  It renders in red in every build, and `make report-submit` counts the ones left.
+  It renders in red in every build, and `make report-submit` fails while any is left in the submission (the PDFs stay).
 - Refer to EDN entries by ID in the report, e.g. "(EDN-03)".
 - Use the Oxford comma in every list of three or more items, with "and" as with "or": "make, model, and age band". The course's report template writes it that way, and the whole report and the EDN follow it; for the EDN, write it in `reports/edn.md`.
 - A figure that shows data is drawn by a pipeline stage, not by hand: the stage writes a PDF to `reports/figures/`, and its copy in `figures/` is what the report includes.
@@ -79,7 +79,7 @@ The commit itself, after `dvc pull`:
 
 The PDF and the hand-in:
 
-- [ ] The page count against the limit, and no placeholder left: `make report-submit DELIVERABLE=initial` (or `final`), which prints both and the space left on the last page. The limit counts the pages before the EDN appendix, which the build prints in brackets.
+- [ ] The page count against the limit, and no placeholder left: `make report-submit DELIVERABLE=initial` (or `final`), which prints both and the space left on the last page, and fails and lists the placeholders while any is left. The limit counts the pages before the EDN appendix, which the build prints in brackets.
 - [ ] The size against Atenea's 20 MB: `ls -l reports/latex/build/MLOps_Recommenditos_*_report.pdf`. The same build writes `MLOps_Recommenditos_EDN.pdf`.
 - [ ] Every page break: no heading orphaned at the bottom of a page (such as 2.3 with no text under it) and no figure or table pushed away from its text.
 - [ ] Every link of the cover and the text opens in a browser that is not logged in, the repository above all, which the lecturer has to be able to open: `pdfinfo -url <pdf>` lists them.
