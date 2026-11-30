@@ -17,7 +17,16 @@
   \textbf{Lecturer feedback:} draw diagrams for the reader; the lecturer preferred Fig.~3 of the first report, drawn from \texttt{dvc.yaml}, to DagsHub's generated DAG.
 }
 
-\tbd{logical and physical architecture with diagrams}
+Recommenditos is one API behind a gateway, with an offline ML pipeline that supplies its model and a monitoring stack that watches its answers.
+\Cref{fig:m4-use-cases} shows who uses them.
+It is neither built from microservices nor event-driven: the API is our only service that answers users, and no step needs a message broker.
+
+\paragraph{Responsibilities.}
+In \cref{fig:m4-logical}, the pipeline trains the model, the API answers and logs, and the monitor checks the logged requests and answers.
+The pipeline hands over files: the bundle and the index go into the API image, and the drift reference into the monitor's image.
+Every answer names its model version, the bundle's hash in \texttt{dvc.lock} (FR-12); that file also pins the data, and the bundle names its MLflow run (EDN-55).
+An alert asks a person to start Retrain (EDN-12, EDN-92); \cref{sec:m6-feedback} follows this loop.
+In \cref{fig:m4-deployment}, the smoke check is a GitHub-hosted job (\cref{sec:m5-cicd}), and the three scrapes not drawn are those of Prometheus itself, Alertmanager, and Grafana.
 
 % The five diagrams of this section are drawn here in TikZ, with the colours of
 % recommenditos/plots.py, as the loop of Section 2.6.3 is. `system view` holds
@@ -108,7 +117,7 @@
     \label{fig:m4-use-cases}
   \end{minipage}\hfill
   \begin{minipage}[t]{99mm}
-    \caption{Logical view. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. \kw{ML} and a tint mark a part that trains, evaluates, holds, serves, or monitors the model, or holds data the API answers from. Arrows show what flows or starts next; \cref{fig:m6-loop} has the steps.}
+    \caption{Logical view. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. \kw{ML} and a tint mark parts that train, evaluate, hold, serve, or monitor the model, or hold data the API answers from. Arrows show what flows or starts; \cref{fig:m6-loop} has the steps.}
     \label{fig:m4-logical}
   \end{minipage}
 \end{figure}
@@ -157,6 +166,14 @@
   \caption{Deployment. One VM runs the whole stack. Its only public entry is nginx; the university's NAT forwards port 40520 to its port 8080. The VM has no link to DagsHub, so a model arrives only inside an image. Flat boxes are containers, except the volume. Arrows start at the side that opens the connection (HTTP inside Compose, HTTPS to outside services); a line without a head is a shared file. Not drawn: the replay and Prometheus's other three scrapes.}
   \label{fig:m4-deployment}
 \end{figure}
+
+\paragraph{Inside the API.}
+\Cref{fig:m4-classes} separates HTTP, the model, and storage.
+FastAPI injects the model, the index, and the log into the routes, so a test can build the app around any bundle.
+At startup, \texttt{ServedModel} refuses a bundle whose prices it could not explain (FR-08).
+\Cref{fig:m4-valuation} writes the log before the price is sent: the monitor can judge only what was logged, so we prefer a 503 to a price without a record.
+One thread per process scores the requests in their order of arrival.
+With parallel threads they only took turns at Python's interpreter lock, and with a plain lock a request waited up to 5\,s behind 8 callers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/179}{\#179}).
 
 \begin{figure}[ht]
   \centering
@@ -217,20 +234,26 @@
   \label{fig:m4-valuation}
 \end{figure}
 
+\paragraph{Patterns and justified complexity.}
+\begin{itemize}
+  \item \textbf{Model as a service, inside the image} (EDN-08). Clients depend only on the HTTP contract, the image that CD tested is the one that runs, and the previous image is the rollback. A model registry at run time would make the API's start depend on DagsHub.
+  \item \textbf{Promotion as a gated merge} (EDN-12, EDN-62). A merge promotes a model, and a required check blocks it if the model fails the gate.
+  \item \textbf{Gateway} (EDN-13, EDN-87). nginx refuses \texttt{/feedback} and \texttt{/metrics} from outside. No public endpoint carries a secret, so NFR-09 needs no TLS.
+  \item \textbf{Repository} (EDN-86). \texttt{PredictionStore} hides SQLite from the routes, but not from the drift job, which reads the tables with SQL. One file is enough on one host, where PostgreSQL would cost a container, a secret, and memory.
+  \item \textbf{Delayed labels} (EDN-13, EDN-101). The request ID joins an answer to the price observed later, which gives the monitor the real error and the coverage.
+  \item \textbf{Separate serving dependencies} (EDN-11, EDN-47, EDN-85). MLflow, \texttt{shap}, and MAPIE stay out of the API image, and a required check fails when serving code imports one of them.
+\end{itemize}
+One VM needs no orchestrator beyond Compose (EDN-17, EDN-87).
+Only the drift job needs a second Python image, because its packages conflict with the API's (\cref{sec:m5-containers}).
+
 \paragraph{Cloud provider.}
 \label{sec:m4-cloud}
-We deploy on the FIB Virtech virtual machine that the course provides (EDN-17).
+We deploy on the FIB Virtech virtual machine that the course provides, with 4\,GB of memory and 20\,GB of disk, free for the semester (EDN-17).
 The course lists four free alternatives: AWS, Azure, GCP, and Okteto.
-
-Memory decided the choice, together with the fact that the course provides the machine.
-Our stack is an API container, Prometheus, Grafana, and a scheduled drift job, which does not fit into the 1\,GB and 0.6\,GB of the AWS and GCP free tiers.
-Okteto offers 3\,GB and Azure between 1 and 4\,GB, depending on the instance, so neither has more memory than the 4\,GB of the FIB machine.
-The FIB machine also has 20\,GB of disk and is free for the semester the project runs.
-Because the course provides it, nobody needs a personal cloud account with payment details (EDN-17).
-
-NFR-04 gives the machine a budget: the API container stays below 1\,GB of memory, the drift job runs in its own container, and the metrics and logs are capped so that the disk cannot fill up.
+Memory decided the choice, together with the fact that the course provides the machine, so nobody needs a personal cloud account with payment details.
+The API, Prometheus, Grafana, and the drift job do not fit into the 1\,GB and 0.6\,GB of the AWS and GCP free tiers, and today's stack adds nginx, Alertmanager, node-exporter, and cAdvisor.
+Okteto offers 3\,GB and Azure between 1 and 4\,GB, depending on the instance, so neither has more memory than the FIB machine.
 NFR-12 keeps the choice reversible: the system starts on a fresh machine with one command and needs no paid service, so nothing in the serving path depends on this provider.
-
 The machine is a single host without redundancy, which is why NFR-05 asks for fast recovery and not for an uptime percentage.
 
 \subsubsection{API design}
