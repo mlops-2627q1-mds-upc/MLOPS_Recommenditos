@@ -39,7 +39,7 @@ Each non-functional requirement names its quality characteristic in ISO/IEC 2501
     \addlinespace[2pt]
     Performance & NFR-02 to NFR-05 & 95\,\% of valuations within 250\,ms (EDN-88); 20 requests per second for five minutes; everything fits the 4\,GB machine; recovery within 30 seconds of a crash. \\
     \addlinespace[2pt]
-    Engineering & NFR-06, 07, 12 to 14 & Same splits and metrics from a clean clone; 80\,\% test coverage and clean linting; the system starts with one command; automatic deployment with rollback; every run records its code, data, and parameters. \\
+    Engineering & NFR-06, 07, 12 to 14 & Same splits and metrics from a clean clone; 80\,\% test coverage and clean linting; one command starts the system after a one-time setup; automatic deployment with rollback; every run records its code, data, and parameters. \\
     \addlinespace[2pt]
     Privacy, security & NFR-08, 09, 15 & Personal data of sellers stays in the raw data; public endpoints are read-only; no secret in the Git history. \\
     \addlinespace[2pt]
@@ -152,9 +152,9 @@ The board is linked on the cover.
 
 \begin{itemize}
   \item \textbf{Ceremonies.} A sprint runs from Tuesday to Tuesday. Planning, review, and retrospective take place in the Tuesday laboratory session, the only time the whole team is in one room. We have no daily standup.
-  \item \textbf{Tickets.} Every issue should have an owner, a milestone label (\texttt{M1} to \texttt{M6}), and an area label such as \texttt{area:data}. Sprint~1 had no labels until its last day, so we now add them when the issue is written.
+  \item \textbf{Tickets.} Every issue should have an owner, a milestone label (\texttt{M1} to \texttt{M6}), and an area label such as \texttt{area:data}. Sprint~1 had no labels until its last day, so the working agreement is to add them when the issue is written.
   \item \textbf{Written process.} \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum}{\texttt{docs/docs/scrum/}} and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/CONTRIBUTING.md}{\texttt{CONTRIBUTING.md}} hold the roles, the Definition of Done, and the working agreements.
-  \item \textbf{Trace.} The \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/sprints.md}{sprint log} records each sprint's goal, planning, review, and retrospective with links to its issues and pull requests (\cref{tab:sprints}). The 38 entries of \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md}{\texttt{reports/edn.md}} record the engineering decisions taken so far with their alternatives.
+  \item \textbf{Trace.} The \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/sprints.md}{sprint log} records each sprint's goal, planning, review, and retrospective with links to its issues and pull requests (\cref{tab:sprints}). The entries of \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md}{\texttt{reports/edn.md}} record the engineering decisions of the project with their alternatives.
 \end{itemize}
 
 \begin{table}[ht]
@@ -169,7 +169,7 @@ The board is linked on the cover.
     \addlinespace[2pt]
     3 & 6 to 13 Oct & Tune the model and measure its carbon emissions & 16 pull requests merged, 7 issues closed \\
     \addlinespace[2pt]
-    4 & 13 to 20 Oct & Finish and submit this report and prepare its presentation & 4 pull requests merged, 3 issues closed \\
+    4 & 13 to 20 Oct & Finish and submit the first report and prepare the M1 to M3 presentation & 4 pull requests merged, 3 issues closed \\
     \bottomrule
   \end{tabularx}
   \caption{Sprints~1 to~4, from \texttt{docs/docs/scrum/sprints.md}.}
