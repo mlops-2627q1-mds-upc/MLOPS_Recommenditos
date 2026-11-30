@@ -217,7 +217,8 @@ client --> nginx (gateway) --> FastAPI (model bundle: LightGBM boosters, which g
                                  |-- /v1/makes        (model names per make, for the web form)
                                  |-- /v1/feedback     (internal only: the proxy refuses it
                                  |                     from outside; reported prices, no real
-                                 |                     users, so replayed from the ES holdout)
+                                 |                     users, so replayed from training and
+                                 |                     held-out ES listings)
                                  '-- /, /health, /metrics (Prometheus; /metrics internal only)
 
          SQLite file in WAL mode on a shared volume: prediction log, feedback
