@@ -63,7 +63,7 @@ What each part guarantees:
   On the VM, Docker does not enforce the no-swap part: the kernel runs cgroup v1 without `swapaccount=1`, and Docker warns "No swap limit support" and ignores `memswap_limit`.
   That has no effect today, because the VM has no swap; it would matter if swap were added.
   In a container that exceeds its memory limit, the kernel kills the largest process: usually a worker, which uvicorn's supervisor or nginx's master replaces, and when it is the main process, Docker restarts the container as after a crash.
-  The proxy starts once the API's healthcheck passes, and both containers restart on their own after a crash and after a reboot of the VM (`restart: unless-stopped`, NFR-05).
+  The proxy starts once the API's healthcheck passes, and the API and the proxy restart on their own after a crash and after a reboot of the VM (`restart: unless-stopped`, NFR-05).
   The API writes its prediction log and the feedback to the named volume `prediction-log`, mounted at `/var/lib/recommenditos`, so they survive a new image; M6's drift job mounts the same volume ([EDN-86](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md), [API docs](api.md#the-prediction-log-and-the-feedback)).
   A hung API, one whose process lives on but stops answering, is restarted too, although Docker's restart policy acts only when the process exits ([EDN-93](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)).
   Once the API has answered a probe since it started, or at the latest once the healthcheck's 60 s start period is over, a probe that gets no answer from `/health` in two attempts of 6 s kills the server.
@@ -88,12 +88,12 @@ What each part guarantees:
 
 ## Run it locally
 
-You need Docker with the compose plugin and the pulled model and comparables index:
+You need Docker with the compose plugin and the pulled model, comparables index, and monitoring samples:
 
 ```bash
-uv run dvc pull models/lgbm-basic data/processed/comparables.parquet
+uv run dvc pull models/lgbm-basic data/processed/comparables.parquet data/monitoring
 RECOMMENDITOS_API_KEY=$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))') make stack
-                    # builds the image, starts both containers, waits until healthy
+                    # builds the API and monitoring images, starts all eight services, waits until healthy
 make test-integration   # the integration suite against http://localhost:8080
 make stack-down
 ```
@@ -356,7 +356,7 @@ gh auth token | ssh recommenditos@<vm> ./deploy.sh deploy <full commit SHA> --re
 make smoke SMOKE_URL=http://<vm-host>:<port>
 ```
 
-`--wait` returns once both containers are healthy, and `make smoke` is what says the deployment worked: it runs the [integration suite](#integration-tests) against the VM, without the tests that need the Docker host, and exits non-zero on any failure.
+`--wait` returns once every service is running, and healthy where it has a healthcheck, and `make smoke` is what says the deployment worked: it runs the [integration suite](#integration-tests) against the VM, without the tests that need the Docker host, and exits non-zero on any failure.
 Run it from outside the VM, because the proxy rules it checks are about requests from outside.
 
 The rollback is rehearsed against the local stack by `tests/integration/test_deploy_rollback.py`, part of `make test-integration` and CI's integration job.
