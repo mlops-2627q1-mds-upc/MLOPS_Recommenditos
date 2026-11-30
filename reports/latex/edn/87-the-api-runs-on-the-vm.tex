@@ -8,7 +8,7 @@
   milestone = {M4: Model Deployment},
   topic = {ML System Design, Containerization},
   participants = {@lukas2510 decided (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/142}{issue \#142})},
-  decision = {From M4 on, the API runs on the VM as a Docker Compose stack: the API image, with the serving runtime and the model bundle, behind nginx, the only published container, which refuses \texttt{/\allowbreak{}feedback} and \texttt{/\allowbreak{}metrics}.
+  decision = {From M4 on, the API runs on the VM as a Docker Compose stack: the API image, with the serving runtime and the model bundle, behind nginx, the only container published beyond the VM's loopback, which refuses \texttt{/\allowbreak{}feedback} and \texttt{/\allowbreak{}metrics}.
 Each release, the image and the stack files of one commit, comes from CD and GHCR (EDN-91, EDN-94); \texttt{docker save | ssh docker load} stays the fallback.},
   rationale = {\emph{Alternatives considered:}
 \begin{itemize}[leftmargin=*, topsep=2pt]
