@@ -29,9 +29,10 @@
     ln/.style={draw=figinksecondary, line width=0.6pt},
     box/.style={draw=figmuted, line width=0.5pt, align=center, inner sep=2pt},
     ml/.style={fill=figmark!20},
-    lab/.style={font=\sffamily\scriptsize\itshape, text=figinksecondary, align=center, inner sep=1pt},
+    lab/.style={font=\sffamily\scriptsize\itshape, text=figinksecondary, align=center, inner xsep=1pt, inner ysep=1.8pt},
     flow/.style={ln, -{Stealth[length=2mm]}},
-    dep/.style={ln, dashed, -{Straight Barb[length=1.6mm]}},
+    barb/.tip={Straight Barb[length=1.3mm, width=2mm]},
+    dep/.style={ln, dashed, -barb},
   },
 }
 % A stick figure: \actor{node name}{its chest}{its label}. An association starts
@@ -62,7 +63,7 @@
         % The label is a node of its own, because an ellipse that holds it would be too wide.
         \node[box, ellipse, inner sep=0pt, minimum width=31mm, minimum height=5.4mm] (\n) at (0,\y) {};
         \node[inner sep=0pt] at (0,\y) {\strut\t};}
-      \draw[dep] (retrain) -- node[lab, right, xshift=1pt] {\kw{include}} (gate);
+      \draw[dep] (retrain) -- node[lab, right, xshift=3pt] {\kw{include}} (gate);
       \actor{seller}{-22.9,2.3}{Seller}
       \actor{buyer}{-22.9,-10.2}{Buyer}
       \actor{team}{-22.9,-30.6}{Team\\member}
@@ -94,20 +95,20 @@
       \draw[flow] ([yshift=-4mm]pipeline.east) -| (0.5,-0.53) coordinate (fork) |- (bundle.west);
       \draw[flow] (fork) -- node[lab, above] {\texttt{metrics.json}, \texttt{dvc.lock}} (1.5,-0.53) |- (gate.west);
       \draw[flow] (bundle) -- (cicd);
-      \draw[flow] (gate) -- node[lab, left, xshift=-1pt] {merge =\\promotion} (cicd);
+      \draw[flow] (gate) -- node[lab, left, xshift=-2pt] {merge =\\promotion} (cicd);
       \draw[flow] (cicd) -- node[lab, left, xshift=-1pt] {image} (served);
       \draw[flow] (served) -- node[lab, above] {result} (api);
       \draw[flow] (api) -- node[lab, above] {row} (log);
       \draw[flow] (log) -- node[lab, right, xshift=1pt] {answers and\\observed prices} (monitor);
       \draw[flow] ([xshift=-10mm]monitor.north) -- node[lab, right, xshift=1pt] {alert: a person\\starts Retrain} ([xshift=-10mm]pipeline.south);
     \end{tikzpicture}
-  \end{minipage}\par
+  \end{minipage}\par\nointerlineskip
   \begin{minipage}[t]{58mm}
     \caption{Use cases. Sellers and buyers ask about cars. The team runs and improves the system with two outside services. The replay covers the feedback endpoint.}
     \label{fig:m4-use-cases}
   \end{minipage}\hfill
   \begin{minipage}[t]{99mm}
-    \caption{Logical view. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. \kw{ML} and a tint mark a part that trains, evaluates, holds, serves, or monitors the model, or holds the data the API answers from. An arrow shows what flows or starts next; \cref{fig:m6-loop} has the steps.}
+    \caption{Logical view. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. \kw{ML} and a tint mark a part that trains, evaluates, holds, serves, or monitors the model, or holds data the API answers from. Arrows show what flows or starts next; \cref{fig:m6-loop} has the steps.}
     \label{fig:m4-logical}
   \end{minipage}
 \end{figure}
@@ -117,9 +118,9 @@
   \begin{tikzpicture}[system view, x=1mm, y=1mm,
       container/.style={box, fill=white, inner xsep=1pt, text width=20.2mm, minimum height=9mm},
     ]
-    \node[box, fill=white, minimum width=89mm, minimum height=54mm] (vm) at (0,2) {}; \cube{vm}
+    \node[box, fill=white, minimum width=87.6mm, minimum height=54mm] (vm) at (0,2) {}; \cube{vm}
     \node[anchor=north west] at (vm.north west) {\kw{device} \textbf{FIB VM}};
-    \node[box, fill=white, minimum width=85mm, minimum height=46.4mm] (compose) at (-0.5,0) {}; \cube{compose}
+    \node[box, fill=white, minimum width=84mm, minimum height=46.4mm] (compose) at (-0.5,0) {}; \cube{compose}
     \node[anchor=north west] at (compose.north west) {\kw{execution environment} \textbf{Docker Compose}};
     \node[container] (proxy) at (-30.6,13.6) {\textbf{proxy}\\nginx};
     \node[container] (api) at (-0.5,13.6) {\textbf{api}\\FastAPI, model};
@@ -129,17 +130,17 @@
     \node[container] (monitor) at (29.6,-1.6) {\textbf{monitor}\\drift job};
     \node[container] (grafana) at (-30.6,-16.8) {\textbf{grafana}};
     \node[container] (exporters) at (29.6,-16.8) {\textbf{node-exporter},\\\textbf{cadvisor}};
-    \foreach \n/\x/\y/\t in {clients/-69.7/13.6/{\textbf{Users},\\\textbf{Better Stack},\\\textbf{smoke check}},
-      discord/-69.7/-1.6/\textbf{Discord}, laptop/-69.7/-16.8/\textbf{Team laptop},
-      ghcr/67.7/18.5/{\textbf{GHCR}\\image registry},
-      actions/67.7/0.5/{\textbf{GitHub Actions}\\CI, CD, Retrain},
-      dagshub/67.7/-19/{\textbf{DagsHub}\\DVC, MLflow}} {
-      \node[container] (\n) at (\x,\y) {\t}; \cube{\n}}
+    \foreach \n/\x/\y/\t in {clients/-68.8/13.6/{\textbf{Users},\\\textbf{Better Stack},\\\textbf{smoke check}},
+      discord/-68.8/-1.6/\textbf{Discord}, laptop/-68.8/-16.8/\textbf{Team laptop},
+      ghcr/67.3/18.5/{\textbf{GHCR}\\image registry},
+      actions/67.3/0.5/{\textbf{GitHub Actions}\\CI, CD, Retrain},
+      dagshub/67.3/-19/{\textbf{DagsHub}\\DVC, MLflow}} {
+      \node[container, text width=21.2mm] (\n) at (\x,\y) {\t}; \cube{\n}}
     \draw[flow] ([xshift=1.5mm]clients.east) -- (proxy);
     \draw[flow] (alertmanager) -- ([xshift=1.5mm]discord.east);
     \draw[flow] ([xshift=1.5mm]laptop.east) -- (grafana);
     \foreach \y/\t in {13.6/HTTP\\40520, -1.6/webhook, -16.8/SSH\\tunnel}
-      \node[lab, anchor=north] at (-51.2,\y-0.5) {\t};
+      \node[lab, anchor=north] at (-50.1,\y-0.3) {\t};
     \draw[flow] (proxy) -- (api);
     \draw[ln] (api) -- node[lab, above] {file} (log);
     \draw[ln] (monitor) -- node[lab, right, xshift=1pt] {file} (log);
@@ -149,11 +150,11 @@
     \draw[flow] (grafana.east) -| node[lab, above, pos=0.25] {query} ([xshift=-4mm]prometheus.south);
     \draw[flow] ([xshift=4mm]prometheus.south) |- node[lab, above, pos=0.75] {scrape} (exporters.west);
     \foreach \n/\t in {ghcr/pull, actions/runner}
-      \draw[flow] ([xshift=1.5mm]vm.east |- \n) -- node[lab, below, yshift=-1pt, pos=0.45] {\t} (\n);
+      \draw[flow] ([xshift=1.5mm]vm.east |- \n) -- node[lab, below, pos=0.4] {\t} (\n);
     \draw[flow] ([yshift=1.5mm]actions.north) -- node[lab, right, xshift=1pt] {push} (ghcr);
     \draw[flow] (actions) -- node[lab, right, xshift=1pt] {data,\\runs} ([yshift=1.5mm]dagshub.north);
   \end{tikzpicture}
-  \caption{Deployment. One VM runs the whole stack. Its only public entry is nginx; the university's NAT forwards port 40520 to its port 8080. The VM has no link to DagsHub, so a model arrives only inside an image. Flat boxes are containers, except the volume. An arrow points from the side that opens the connection (HTTP inside Compose, HTTPS to outside services); a line without a head is a shared file. Not drawn: the replay, and Prometheus's scrapes of itself, Alertmanager, and Grafana.}
+  \caption{Deployment. One VM runs the whole stack. Its only public entry is nginx; the university's NAT forwards port 40520 to its port 8080. The VM has no link to DagsHub, so a model arrives only inside an image. Flat boxes are containers, except the volume. Arrows start at the side that opens the connection (HTTP inside Compose, HTTPS to outside services); a line without a head is a shared file. Not drawn: the replay and Prometheus's other three scrapes.}
   \label{fig:m4-deployment}
 \end{figure}
 
@@ -177,7 +178,7 @@
     \draw[dep] (routes.south) |- node[lab, above, pos=0.6] {feedback} ([yshift=1.5mm]store.south west);
     \draw[ln, {Diamond[length=3mm, width=1.8mm]}-] (served) -- (lightgbm);
     \draw[end] (lightgbm) -- (model);
-    \draw[ln, -{Straight Barb[length=1.6mm]}] (log) -- (store);
+    \draw[ln, -barb] (log) -- (store);
     \draw[end, dashed] (sqlite) -- (store);
   \end{tikzpicture}
   \caption{The main classes of the API, with \kw{ML} as in \cref{fig:m4-logical}. The routes are functions. They reach the model only through \texttt{ServedModel}, and the API stores answers and observed prices only through \texttt{PredictionStore}.}
