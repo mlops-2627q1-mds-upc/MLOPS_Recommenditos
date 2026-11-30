@@ -377,21 +377,27 @@ NAMESPACE=ghcr.io/mlops-2627q1-mds-upc/mlops_recommenditos
 IMAGE=$NAMESPACE/api
 STACK=$NAMESPACE/stack
 MONITORING=$NAMESPACE/monitoring
-make image IMAGE_TAG=$TAG                    # recommenditos-api:<full commit SHA>
-docker tag recommenditos-api:$TAG $IMAGE:$TAG
+docker build --no-cache -t $IMAGE:$TAG .
 docker build -f deploy/stack.Dockerfile -t $STACK:$TAG deploy
-docker build -f monitoring/Dockerfile -t $MONITORING:$TAG .
+docker build --no-cache -f monitoring/Dockerfile -t $MONITORING:$TAG .
 docker save $IMAGE:$TAG $STACK:$TAG $MONITORING:$TAG | gzip | ssh recommenditos@<vm> docker load
 ssh recommenditos@<vm> ./deploy.sh deploy $TAG
 make smoke SMOKE_URL=http://<vm-host>:<port>
 ```
 
-The commands are CD's build steps without CD's cache and labels: `deploy.sh` reads no label, and the build argument `DEBIAN_ARCHIVE_STATE` only keys the cache of the apt layer, so a local build leaves it out.
+The commands are CD's build steps without its labels, which `deploy.sh` does not read, and without its cache.
+The laptop's own BuildKit cache can hold an apt layer from the day of an earlier build, with the versions of that day ([the apt layer](#vulnerabilities-and-dependency-updates)), so both builds that have an apt line run with `--no-cache`, which `make image` does not pass.
+Instead of `--no-cache`, pass `--build-arg DEBIAN_ARCHIVE_STATE="$(uv run python tools/debian_archive_state.py)"` to both builds, as CD does, to rebuild only from the apt line on.
+No scan runs on these images: CD scans before it pushes, and this path skips CD.
 `deploy.sh` looks for every image of the release in its namespace, the three of them, and pulls each one the VM lacks, with the registry token when it is given one.
-With all three loaded it pulls none of them; it stops with "pulling <image> failed; nothing changed" when one is missing and GHCR cannot be reached, so a laptop that sends only two images fails at the third.
-The images of other registries (nginx, Prometheus, cAdvisor, node-exporter, Alertmanager, Grafana) are not in that namespace: `docker compose up` pulls those itself when the VM lacks them, which needs their registries, and nothing here has checked that the VM has them.
+With all three loaded it pulls none of them.
+When the stack image is missing and GHCR cannot be reached, it prints "pulling <image> failed: <the last line of Docker's error>" and "the stack files of <tag> are not available; nothing changed"; when the API or the monitoring image is missing, it prints "pulling <image> failed; nothing changed".
+A laptop that sends only two images therefore fails at the third.
+The other images of the stack (nginx, Prometheus, cAdvisor, node-exporter, Alertmanager, Grafana) are not in that namespace, and `docker compose up` pulls each one the VM lacks from its own registry.
+cAdvisor comes from `ghcr.io/google`, so GHCR being down stops it too: the fallback works only when the VM already holds the digest that `compose.yaml` pins for it, as after an earlier release with the same pin.
+A release that moves a pin needs the registry; the deploy then stops at `up` and puts the previous release back.
 On Windows, run these in Git Bash or WSL: Windows PowerShell 5 corrupts binary data in a pipe.
-Without either, save to a file instead: `docker save -o release.tar $IMAGE:$TAG $STACK:$TAG $MONITORING:$TAG`, `scp release.tar recommenditos@<vm>:`, `ssh recommenditos@<vm> docker load -i release.tar`.
+Without either, save to a file instead: `docker save -o release.tar $IMAGE:$TAG $STACK:$TAG $MONITORING:$TAG`, `scp release.tar recommenditos@<vm>:`, `ssh recommenditos@<vm> 'docker load -i release.tar && rm release.tar'`; the archive holds all three images, so it must not stay on the VM's 20 GB disk.
 
 ### A release that needs a new variable in `.env`
 

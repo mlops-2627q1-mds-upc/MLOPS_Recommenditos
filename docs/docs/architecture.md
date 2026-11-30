@@ -179,7 +179,7 @@ flowchart TB
     b_dagshub[("<b>DagsHub</b><br/>DVC remote, MLflow")]
     b_dvc["<b>DVC pipeline</b><br/>[dvc repro]"]
     b_ci["<b>CI</b> [GitHub Actions]<br/>tests, Serving runtime,<br/>Promotion gate, Integration"]
-    b_laptop["<b>Team laptop</b><br/>make image,<br/>docker build"]
+    b_laptop["<b>Team laptop</b><br/>docker build,<br/>docker save"]
     b_cd["<b>CD</b> [GitHub Actions]<br/>build, push, deploy"]
     b_image[("<b>Release images</b> [GHCR]<br/>API (runtime, bundle, index),<br/>stack files, monitoring")]
     b_vm["<b>FIB Virtech VM</b><br/>deploy.sh"]
@@ -187,7 +187,7 @@ flowchart TB
     b_dvc <-->|"data, models, runs"| b_dagshub
     b_dvc -->|"dvc.lock, metrics.json<br/>in a pull request"| b_ci
     b_ci -->|"merge to main"| b_cd
-    b_dvc -->|"models/lgbm-basic"| b_laptop
+    b_dvc -->|"dvc pull: bundle, index,<br/>monitoring samples"| b_laptop
     b_laptop -.->|"fallback: docker save, ssh,<br/>docker load of all three images"| b_vm
     b_cd -->|"dvc pull, build, push"| b_image
     b_image -->|"deploy.sh pulls all three"| b_vm

@@ -768,7 +768,10 @@ A figure with too few labels is left out of the file, not written as 0, so a pan
   The table therefore holds at most the requests the log holds.
   The log's 2 GB hold 820,000 answers of the replay's full listings (2,445 bytes each) or 3.1 million of the ten required fields alone (637 bytes each), so the table stays at about 100 MB with the replay's traffic and at about 380 MB in the worst case.
 - `windows` and `window_features` take about 2.7 KB a window of 1,000 requests, and stay: they are the evidence for the report and for retraining.
-  At 5 requests a second around the clock, which only a replay sends, that is 1.2 MB a day and 0.4 GB a year, against the 20 GB disk, of which NFR-04 keeps at least 4 GB free ([DiskFreeLow](#diskfreelow)).
+  At 5 requests a second around the clock, which only a replay sends, that is 1.2 MB a day and 0.4 GB a year.
+  The VM's disk is 20 GB, and NFR-04 keeps at least 4 GB of it free ([DiskFreeLow](#diskfreelow)).
+  On 2026-11-30 node-exporter showed 6.2 GB free, 2.2 GB above that floor, after 12.0 GB on 2026-11-05.
+  A year of windows fits in the 2.2 GB, and the fall since 2026-11-05 does not come from them: even a replay writes 30 MB in 25 days.
 - `window_performance` takes about 110 bytes a window (measured with `dbstat` over 1,000 rows) and stays too; a pass recomputes only the windows that are not final, at most those of the last seven days.
 - `runs` keeps the last 10,000 passes, 104 days of one every 15 minutes: 0.8 MB with one failed pass in ten.
 
