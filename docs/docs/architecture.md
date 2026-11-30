@@ -69,7 +69,7 @@ flowchart LR
 - **The team.** A person starts the Retrain workflow by hand; GitHub Actions reproduces the pipeline on a GitHub-hosted runner, and the person opens and merges the promotion pull request (FR-15, [EDN-12][edn], [EDN-92][edn]).
   The promotion gate is a required check that GitHub Actions runs on that pull request, and it has to pass before the merge.
   Every merge to `main` that changes more than `docs/`, `reports/` and the Markdown files at the top level is deployed by CD, which runs on GitHub Actions and puts the previous tag back when the new one fails its smoke check (NFR-13).
-- **Replay and watching.** There are no real users who report the price a car sold at, so the team starts the replay job by hand: it sends held-out listings through nginx as valuations (`/v1/predict` and `/v1/price-range`) and their observed prices as feedback (NFR-11).
+- **Replay and watching.** There are no real users who report the price a car sold at, so the team starts the replay job by hand: it sends training listings and held-out `ES` listings through nginx as valuations (`/v1/predict` and `/v1/price-range`) and their observed prices as feedback (NFR-11).
   `/v1/feedback` is called from inside the Compose network by the replay job and by the integration suite.
   Watching the service has three parts: Better Stack checks `/health` from outside, the team reads Grafana and the alerts in Discord, and the drift job, which Compose starts and which loops every 15 minutes, reports drift, error and interval coverage per window (FR-14).
 

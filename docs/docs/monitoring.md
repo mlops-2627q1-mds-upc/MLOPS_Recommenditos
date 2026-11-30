@@ -5,8 +5,8 @@ Milestone 6 watches the running system from three sides.
 Better Stack checks the public `/health` from outside, so it notices when the VM itself is gone ([External uptime check](deployment.md#external-uptime-check)).
 Prometheus, inside the stack, keeps the figures of the API and of the machine it runs on ([Resource monitoring](#resource-monitoring)).
 The [drift job](#drift-job) compares what the API is asked with what the model was trained on.
-With no real users, its traffic is the [replay](#replay) of held-out listings.
-[Grafana](#grafana) shows Prometheus' figures against the limits the requirements set, and [alerts](#alerts) post to the team's Discord before a limit is reached, each with what to do ([#225](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225)).
+With no real users, its traffic is the [replay](#replay) of training listings and held-out `ES` listings.
+[Grafana](#grafana) shows Prometheus' figures, and its Service health dashboard draws the requirements' limits for latency, errors, and disk space beside them; [alerts](#alerts) post to the team's Discord before a limit is reached, each with what to do ([#225](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225)).
 Its second dashboard, [Model performance](#model-performance), shows the drift job's findings over time, and the [model alerts](#model-alerts) post them, each a reason to start the retraining of FR-15 ([#230](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/230)).
 
 ## Resource monitoring
@@ -127,7 +127,8 @@ Each also restarts on its own after a crash and after a reboot (`restart: unless
 ## Grafana
 
 Grafana runs in the stack and shows two provisioned dashboards, linked to each other at the top right: **Service health**, which is also its home page, and [Model performance](#model-performance).
-Service health shows the figures of [Resource monitoring](#resource-monitoring) against the limits the requirements set ([EDN-99](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md), [#225](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225)).
+Service health shows the figures of [Resource monitoring](#resource-monitoring).
+It draws the limits the requirements set for latency (NFR-02), server errors (NFR-03), and free disk space (NFR-04); the other panels show alert limits, a container's own limit, or none ([EDN-99](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md), [#225](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225)).
 
 | Panel | Against | Alert |
 |-------|---------|-------|
@@ -522,7 +523,7 @@ The other way to clear a finding is to give the job a newer window: a short cont
 
 ## Replay
 
-M6 has no real users ([EDN-13](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)), so the traffic that makes drift, error and coverage visible is a replay of held-out listings ([#227](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/227), [EDN-100](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)).
+M6 has no real users ([EDN-13](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)), so the traffic that makes drift, error and coverage visible is a replay of training listings and held-out `ES` listings ([#227](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/227), [EDN-100](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)).
 It sends listings to the running API as a client would, and reports each listing's real price to `/v1/feedback` (FR-10), so the prediction log holds the requests the drift job compares with the training data and the labels it computes the error and the coverage from (NFR-11, FR-14).
 
 It is the service `replay` of `deploy/compose.yaml`, behind the profile `replay`, in the monitoring image (`monitoring/Dockerfile`), and it runs by hand, to its end.
