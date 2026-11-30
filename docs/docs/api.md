@@ -267,7 +267,7 @@ The API reaches them through the interface `PredictionStore` in `recommenditos/a
 | `inputs` | The fields the client sent with a value, as JSON, the same set the model reads as known: a field left out or sent as null is not in it, and neither is its default, while a field sent with its default value, such as `"is_rental": false`, is (#191) |
 | `outputs` | The answer as JSON, without `model`, `request_id` and `warnings`, which have their own columns |
 | `warnings` | The answer's `warnings` as JSON |
-| `client` | The kind of marked traffic a request is, from its `X-Client` header: `web-ui` for the [web page](web-ui.md), `smoke` for the integration suite and the smoke check, `loadtest` for the load test, `replay` for M6's replay of held-out listings; NULL for every other request and every other value of the header, so that M6's drift job can leave test traffic out (#269) |
+| `client` | The kind of marked traffic a request is, from its `X-Client` header: `web-ui` for the [web page](web-ui.md), `smoke` for the integration suite and the smoke check, `loadtest` for the load test, `replay` for M6's replay of training listings and held-out `ES` listings; NULL for every other request and every other value of the header, so that M6's drift job can leave test traffic out (#269) |
 | `inputs_sent_only` | 1 when `inputs` holds only the fields the client sent; NULL on a row an image from before #191 wrote, whose `inputs` hold the defaults of the fields left out as well |
 
 The request bodies have no PII field, and no column holds the caller's address (NFR-08).

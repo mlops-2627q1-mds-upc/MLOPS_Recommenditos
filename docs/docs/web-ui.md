@@ -137,7 +137,7 @@ Contrast is listed under [The design](#the-design); both animations are switched
 The page marks every request it sends with the header `X-Client: web-ui`.
 Two other kinds of test traffic are marked the same way: the integration suite, which `make smoke` runs against the VM after every deploy, sends `X-Client: smoke`, and the load test (`tools/loadtest/locustfile.py`) sends `X-Client: loadtest`.
 The prediction log stores the mark in the column `client` of `predictions`, which is NULL for every other request ([API docs](api.md#what-a-record-holds)).
-M6's drift job compares real requests with the training data, so it leaves these three marks out; it keeps a fourth, `replay`, the replay of held-out listings that M6 sends as stand-in traffic ([Reading the log](api.md#reading-the-log)):
+M6's drift job compares real requests with the training data, so it leaves these three marks out; it keeps a fourth, `replay`, the replay of training listings and held-out `ES` listings that M6 sends as stand-in traffic ([Reading the log](api.md#reading-the-log)):
 
 ```sql
 SELECT inputs FROM predictions
