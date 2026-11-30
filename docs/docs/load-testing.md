@@ -21,7 +21,7 @@ k6 was considered and would add a JavaScript toolchain.
 **The requests.**
 `make loadtest-bodies` samples 2,000 listings of the processed test split, which the model never saw, and writes each as a `/v1/predict` body into `data/interim/loadtest/bodies.jsonl`.
 A listing that is no valid request is left out: one without a field FR-01 requires, with a value the schema refuses, or with a category the served bundle does not accept, so that every error the run counts is the API's.
-The test split holds no `ES` listings; M6's replay of them is a separate run with `--split data/processed/holdout_es.parquet`.
+The test split holds part of the `ES` listings of the sellers that are not held out (602 rows in the committed split, [The ES holdout](pipeline.md#the-es-holdout)), so some bodies carry `country_code: ES`; M6's replay of the held-out `ES` listings is the Compose service `replay` on the monitoring samples ([Replay](monitoring.md#replay)).
 
 **The mix.**
 At start, the Locust file reads the target's OpenAPI document and calls `/v1/predict`, `/v1/price-range` and `/v1/comparables` in the ratio 3 : 1 : 1, the main use case UC1 three times as often as each of the others.

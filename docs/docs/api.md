@@ -104,7 +104,7 @@ A body with every field at its bound is at most 9.8 KB (9,804 bytes for `/v1/com
 The values a categorical field accepts come from the loaded bundle, not from the code: the supported makes from its metadata (FR-04), the levels of `fuel_category`, `transmission`, `body_type`, `drive_train` and `seller_type` from its feature space (FR-03).
 `/docs` lists them as enums, and a 422 for such a field lists them in `allowed`.
 `country_code` accepts the 8 countries of the data.
-A country or a `model` the training data does not hold, `ES` today, is answered and reported in `warnings` (FR-05).
+A country or a `model` the training data does not hold is answered and reported in `warnings` (FR-05); `ES` was such a country until the FR-15 retrain promoted in [#303](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303).
 
 ### The explanation
 
@@ -181,14 +181,15 @@ On the 20,258 listings of the test split, with the fields left out as a client w
 | full | point model | 0.47 | 0.39 | 90.7 % |
 
 Measured in-process with `TestClient` on the shared 4-core development laptop under a load average of 4 to 6, over 900 requests built from test listings, 300 each make-only, P1 and full, a request took p50 38 ms and p95 47 ms, with no shape above p95 49 ms (`reports/analysis/price_range_latency.py`).
-That is inside NFR-02's 300 ms, which the load test on the target VM checks.
+That is inside NFR-02's 300 ms, and so is the load test on the target VM: `/v1/price-range` p95 170 ms with Locust on the VM on 2026-10-31, on the stack before M6, and 190 ms in the API's own histogram on 2026-11-05 with the full stack, one worker both times ([Load testing](load-testing.md)).
+NFR-02's check on the full stack with Locust on the VM is still owed.
 
 A bundle without interval models, such as `lgbm-extended`, serves `/v1/predict` and answers `/v1/price-range` with a 503 problem; `/health` then reports `"price_range": false`.
 
 ### Comparables
 
 `POST /v1/comparables` takes the body of `/v1/price-range` plus `k`, how many listings to return: 5 when left out, at most 20, and a `k` outside 1 to 20 is a 422 like any other invalid field.
-It answers with listings of the training and validation data, never of `ES` (EDN-03) or the test and calibration splits, each with its price in EUR and its key features, and none with a PII column (NFR-08).
+It answers with listings of the training and validation data, never of the `ES` holdout (EDN-03, EDN-102) or the test and calibration splits, each with its price in EUR and its key features, and none with a PII column (NFR-08).
 A listing is comparable when it has the request's `make` and `model`, its age differs by at most 2 years from the car's and its mileage by at most 25 % of the car's (FR-09).
 The listing's age is its age on the snapshot date, the age its price was asked at; the car's is its age today, as the model computes it.
 The snapshot is from 2025-11-08, so the window today lies about a year earlier in registration date than the car's own: a car registered in 2020 matches listings registered from about 2017 to 2021.
@@ -207,7 +208,8 @@ The real index holds 72,830 listings and takes 1.90 MiB on disk, which is what i
 The following figures were measured on 2026-10-20, on the earlier index of 70,172 listings (1.87 MiB), and not repeated on the current one.
 A process that has built the app around `lgbm-basic` holds 338.7 MiB resident with the index and 272.9 MiB without it, so the index costs every uvicorn worker about 65.9 MiB of NFR-04's 1 GB container cap; it is read on one thread, because Arrow's thread pool added about 40 MiB more.
 Measured in-process with `TestClient` on the shared development laptop under a load average of about 3.5, over 1,200 requests built from test listings, 300 each make only, make and model, P1, and P1 with `k` 20, a request took p50 5.0 ms and p95 5.9 ms, with no shape above p95 6.0 ms; 2.7 % of the P1 requests got an empty list (`reports/analysis/comparables_footprint.py`).
-That is inside NFR-02's 300 ms, which the load test on the target VM checks.
+That is inside NFR-02's 300 ms, and so is the load test on the target VM: `/v1/comparables` p95 16 ms with Locust on the VM on 2026-10-31, on the stack before M6, and 22 ms in the API's own histogram on 2026-11-05 with the full stack, one worker both times ([Load testing](load-testing.md)).
+NFR-02's check on the full stack with Locust on the VM is still owed.
 
 ### Model version and request ID
 

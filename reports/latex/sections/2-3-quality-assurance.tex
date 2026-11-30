@@ -79,8 +79,7 @@ The search kept the committed values.
 We changed NFR-10 as a result: the 15-minute budget applies to training the chosen configuration, which every retraining pays, and a search is run and reported separately, because it is paid once per decision.
 
 \paragraph{Serving.}
-The energy of serving is not measured yet.
-We will report it in Milestone~4 as an average per answer over the load test, because CodeCarbon cannot resolve a single request of a few milliseconds.
+CodeCarbon cannot resolve a single request of a few milliseconds, so the energy of serving is measured as an average per answer over the load test\iffinalreport\ (\cref{sec:m4-api-design})\fi.
 
 \subsubsection{Static code analysis}
 \label{sec:m3-static-analysis}
@@ -138,7 +137,7 @@ In CI it has 905 tests, of which 879 pass and 26 are skipped, and it covers 98\,
     \toprule
     Area & What the tests check \\
     \midrule
-    Pipeline stages & Every stage runs on a generated dataset in a temporary directory, without network or credentials (EDN-33). Each output satisfies its contract, the split loses no row, no seller is in two sets, and the holdout contains all Spanish listings and no others. \\
+    Pipeline stages & Every stage runs on a generated dataset in a temporary directory, without network or credentials (EDN-33). Each output satisfies its contract, the split loses no row, no seller is in two sets, and the holdout holds exactly the Spanish listings of its sellers. \\
     \addlinespace[2pt]
     Edge cases & The generated dataset always contains the cases the pipeline rules exist for, such as a duplicate, a registration after the snapshot date, an unsupported make, and prices outside the training range. A test of a rule therefore always finds its case in the data. \\
     \addlinespace[2pt]
@@ -182,10 +181,10 @@ The behavioural tests run 64 cases.
 \paragraph{Traceability.}
 A test names the requirement it verifies with the marker \texttt{@pytest.\allowbreak mark.\allowbreak req}, and a required CI job builds a requirement-to-test matrix from the markers (NFR-07).
 The job fails when a requirement that is due by the current milestone has no evidence (EDN-44).
-Today 67 tests carry a marker.
-Of the 31 requirements, 3 are verified by a test (NFR-01, NFR-08, NFR-14), 3 are named by a test while the evidence they promise is a manual drill (NFR-06, NFR-07, NFR-10), 9 have a manual check with named evidence, and 16 have no evidence yet.
-Those 16 are all due in Milestone~4 or later.
-Of the six due by Milestone~3, NFR-01, 08, and 14 are verified by a test, and NFR-06, 07, and 15 name a manual check, which the gate sees named but cannot see run.
+At the end of Milestone~3, 67 tests carried a marker\iffinalreport\ (\cref{sec:m4-api-testing} has today's counts)\fi.
+Of the 31 requirements, 3 were verified by a test (NFR-01, NFR-08, NFR-14), 3 were named by a test while the evidence they promise is a manual drill (NFR-06, NFR-07, NFR-10), 9 had a manual check with named evidence, and 16 had no evidence yet.
+Those 16 were all due in Milestone~4 or later.
+Of the six due by Milestone~3, NFR-01, 08, and 14 were verified by a test, and NFR-06, 07, and 15 named a manual check, which the gate sees named but cannot see run.
 
 \subsubsection{Data testing}
 \label{sec:m3-data-testing}

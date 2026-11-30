@@ -1166,7 +1166,7 @@ How to add an entry:
 - **Milestone:** M4: Model Deployment
 - **Activity / Topic:** ML System Design, Containerization
 - **Participants:** @lukas2510 decided ([issue #142](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/142))
-- **Decision:** From M4 on, the API runs on the VM as a Docker Compose stack: the API image, with the serving runtime and the model bundle, behind nginx, the only published container, which refuses `/feedback` and `/metrics`.
+- **Decision:** From M4 on, the API runs on the VM as a Docker Compose stack: the API image, with the serving runtime and the model bundle, behind nginx, the only container published beyond the VM's loopback, which refuses `/feedback` and `/metrics`.
   Each release, the image and the stack files of one commit, comes from CD and GHCR (EDN-91, EDN-94); `docker save | ssh docker load` stays the fallback.
 - **Alternatives considered:**
   - The course demo's recipe (`uv sync`, `dvc pull`, uvicorn under systemd, nginx): M5 replaces it with containers, so two deployments to build and document.
