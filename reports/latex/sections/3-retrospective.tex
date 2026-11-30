@@ -86,9 +86,9 @@ The recorded changes below come from these items.
     \midrule
     1 & Land the shared contracts first & Met in sprint~2 & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/32}{\#32}, retro~2 \\
     \addlinespace[2pt]
-    1, 2 & Reserve EDN numbers on \texttt{main} first & Not met in sprint~2, met in sprints~3 and~5 & Retros~2, 3, and~5 \\
+    1, 2 & Reserve EDN numbers on \texttt{main} first & Not met in sprint~2. Met for EDN-78 to~81 in sprint~3 and EDN-83 to~89 in sprint~5, not for EDN-82 and EDN-90 to~93 & Reserved in \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/100}{\#100}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/102}{\#102}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/148}{\#148}, and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/170}{\#170}; first on \texttt{main} in \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/121}{\#121}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/205}{\#205}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/207}{\#207}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/209}{\#209}, and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/213}{\#213} \\
     \addlinespace[2pt]
-    1 & Re-run analyses when the data scope changes & Two re-runs on record, but not one for every change & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/47}{\#47}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/344}{\#344} \\
+    1 & Re-run analyses when the data scope changes & Analyses re-run after the snapshot-date change (EDN-22) and after EDN-102 & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/47}{\#47}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/309}{\#309}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/343}{\#343}, and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/344}{\#344} \\
     \addlinespace[2pt]
     1 & Every member owns a pipeline stage and writes its report section & Not carried out as planned: two tickets changed owner, and section owners were dropped & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/25}{\#25}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/38}{\#38}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/122}{\#122} \\
     \addlinespace[2pt]
@@ -125,10 +125,10 @@ The recorded change is a ticket for every part of the sprint goal, with an owner
 NFR-11 first claimed properties of the data that nobody had measured (EDN-14).
 EDN-14, EDN-19, and EDN-107 also record wrong AI proposals or diagnoses, which measurements or Lukas's question corrected.
 Our \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/working-agreements.md}{working agreements} say that an agent's claim that decides something is checked before it is written down.
-Tests need the same care: the first tests of the synthetic fixture found every edge case in the raw data, but preprocessing would have deleted several of them (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
+The first tests of the synthetic fixture found every edge case in the raw data, but preprocessing would have deleted several of them (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
 The tests now check that the cases survive preprocessing.
 
-\paragraph{Test the whole chain on the target system.}
+\paragraph{Problems found on the runner and the VM.}
 The records show that the dependence on the CPU, the two flaws in judging a window, and the false memory alert were found on a GitHub runner or on the VM.
 
 \paragraph{Keep the trace while working.}
