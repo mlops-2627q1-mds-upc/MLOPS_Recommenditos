@@ -79,8 +79,7 @@ The search kept the committed values.
 We changed NFR-10 as a result: the 15-minute budget applies to training the chosen configuration, which every retraining pays, and a search is run and reported separately, because it is paid once per decision.
 
 \paragraph{Serving.}
-The energy of serving is not measured yet.
-We will report it in Milestone~4 as an average per answer over the load test, because CodeCarbon cannot resolve a single request of a few milliseconds.
+CodeCarbon cannot resolve a single request of a few milliseconds, so the energy of serving is measured as an average per answer over the load test\iffinalreport\ (\cref{sec:m4-api-design})\fi.
 
 \subsubsection{Static code analysis}
 \label{sec:m3-static-analysis}
