@@ -212,9 +212,9 @@ This arrangement owes four guarantees, and each has an owner and a test:
 Measured on the committed split (2026-11-05), the filter removes 1,490 of the 103,003 split rows and moves every realised split share by at most 0.08 pp, so it does not disturb the split proportions.
 Per frame: train keeps 62,708 of 63,547 rows, validation 9,147 of 9,283, calibration 9,400 of 9,586 and test 20,258 of 20,587.
 Of the 2,402 `ES` holdout rows the holdout matrix keeps 2,355, which is the count of the `ES` rows the API accepts under FR-04; the 47 it drops are requests the API refuses before the model sees them.
-The matrix is the holdout as the model receives it, and it is not what M6 replays: a request cannot be rebuilt from it, because its `country_code` is empty throughout (see below) and `registration_date` has become `age_years`, both fields FR-01 requires.
+The matrix is the holdout as the model receives it, and it is not what M6 replays: a request cannot be rebuilt from it, because `registration_date` has become `age_years`, which FR-01 requires as a date.
 The replay reads `data/processed/holdout_es.parquet`, which keeps all 2,402 rows, and has to filter to the supported makes itself or count the 47 refused requests as FR-04's 422s.
-The holdout's `country_code` stays empty in every one of those rows, because `ES` is still not a training level ([EDN-18](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)); the filter removes rows and leaves that encoding as it was.
+The holdout's `country_code` is `ES` in every one of those rows since #303, because `ES` is a training level now (the vocabulary takes the levels of the train rows); before it, with no `ES` row in train, it was empty throughout ([EDN-18](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)); the filter removes rows and leaves that encoding as it was.
 The 1,437 out-of-scope rows would **not** inflate the reported metrics - rare makes are harder, so a pooled figure computed over them is if anything pessimistic.
 The problem they pose is a different one: the reported population would not be the served population.
 

@@ -536,7 +536,7 @@ The listings come from the samples of the `monitoring_samples` stage, which CD b
 | Sample | Listings | What it is |
 |--------|----------|------------|
 | `control` | 20,000 | Listings of `train` outside the drift reference, drawn at random from the same rows, so a control window is i.i.d. with the reference and the drift job must not flag it |
-| `es` | 2,266 | Every listing of the `ES` holdout the API accepts (EDN-03), the market the model never saw, which the drift job must flag |
+| `es` | 2,266 | Every listing of the `ES` holdout the API accepts (EDN-03), the `ES` dealers the model never saw, which the drift job must flag |
 
 `--control N` sends the first N control listings, and `--then es` sends the ES listings after them, so a dashboard shows a clean before and after; `--then-count N` stops after N of them.
 The listings are in a random order, so any run of consecutive ones is a random sample of its set.

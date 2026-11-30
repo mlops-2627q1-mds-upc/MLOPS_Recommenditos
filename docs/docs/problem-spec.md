@@ -29,11 +29,11 @@ It does not forecast future prices.
   With the current data these are 11 makes covering 98.6 % of the used listings: BMW, Porsche, Mercedes-Benz, Audi, Alfa Romeo, Suzuki, Volvo, Honda, Hyundai, Aston Martin and Volkswagen.
   The model is fitted and evaluated on these makes only, and every feature matrix - the `ES` holdout's included - holds no other, because the `features` stage restricts each frame before it decides any level or column ([EDN-05](#decision-records)).
   The split itself stays lossless, so the listings of the other makes are still in its frames.
-- **Markets:** the model is trained on 7 countries (DE, IT, NL, BE, AT, FR, LU), with the country as a feature.
-  All `ES` listings are held out as the new-market drift scenario ([EDN-03](#decision-records), project brief section 3.2); they join the training data only after the drift is confirmed and the model is retrained.
-  The component accepts `ES` and treats it as an unknown country until then.
-  A consequence worth stating, because it looks like a defect: `country_code` is encoded over the levels the training rows hold, so the holdout's own country is not a level and its feature matrix has **no `country_code` at all**, in any row.
-  That is the scenario rather than a bug - the model genuinely has never seen that market - and it is the treatment [EDN-18](#decision-records) requires of an unseen value, which is why the `features` stage logs a warning naming any column a split leaves entirely empty instead of dropping or renaming it.
+- **Markets:** the model is trained on all 8 countries (DE, IT, NL, BE, AT, FR, LU, and ES), with the country as a feature.
+  The `ES` listings of 40 % of the `ES` sellers are held out as the new-market drift scenario ([EDN-03](#decision-records), [EDN-102](#decision-records), project brief section 3.2); the other `ES` sellers joined the training data with the retrain of 2026-11-05.
+  The component accepts exactly these 8 countries, so none is unknown to the model any more; before that retrain `ES` was one, and it was accepted with a warning.
+  A consequence worth stating, because it looks like a defect, for the models trained before that retrain: `country_code` is encoded over the levels the training rows hold, so a holdout whose country has no training row has **no `country_code` at all**, in any row.
+  That was the scenario rather than a bug - the model genuinely had never seen that market - and it is the treatment [EDN-18](#decision-records) requires of an unseen value, which is why the `features` stage logs a warning naming any column a split leaves entirely empty instead of dropping or renaming it.
 - **Price range used for training:** 500 EUR to 2M EUR; listings outside it are treated as data errors or collector outliers.
 - **Registration date up to the reference date:** 164 listings in the raw file are registered after the 2025-11-08 snapshot, which would give them a negative age.
   114 of them are new cars and fall outside the used-car scope anyway; the 27 that survive the scope filters are treated as data errors and dropped.
@@ -109,7 +109,7 @@ Added on top of the basic set, to measure what they are worth:
 ## 5. Evaluation protocol
 
 - Listings are deduplicated **before** anything is split off.
-- All `ES` listings are removed next and stored as a separate drift set ([EDN-03](#decision-records)).
+- The `ES` listings of 40 % of the `ES` sellers are removed next and stored as a separate drift set ([EDN-03](#decision-records), [EDN-102](#decision-records)); the models before the retrain of 2026-11-05 held out all `ES` listings.
   They are not used to evaluate the success criteria; their error and interval coverage are tracked by the monitoring in M6.
 - The remaining listings are split into train, validation, calibration and test sets **grouped by seller** (hashed dealer name; location for private sellers), so no seller appears in two sets.
   The exact split is documented in the dataset card and fixed by a seed in `params.yaml`.
