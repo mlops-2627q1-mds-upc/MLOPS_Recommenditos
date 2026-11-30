@@ -130,7 +130,7 @@ It indexes the `train` and `validation` frames and no other, so no listing of th
 It also reads the holdout, only for its sellers, and refuses an `ES` row of a held-out seller should a changed `split` ever let one through, because a replayed `ES` listing would then find its own dealer's listings among its comparables.
 Its contract, `COMPARABLES_SCHEMA` in the stage's module, selects the key features and the price, so no PII column (NFR-08) and not the `seller_group_id` pseudonym reaches the index; it is kept out of `recommenditos/schema.py` because every stage depends on that module, and a contract added there would rerun the whole pipeline.
 `age_years` is each listing's age on the snapshot date, from the function the `features` stage uses, and the rows are sorted by make, model, age, mileage and price, so a rerun writes the same bytes and the API breaks a tie the same way every time.
-Measured on the real snapshot (2026-10-20): 70,172 listings of 25 makes and 596 make-model pairs, 1.87 MiB on disk; how much memory the API spends on it is in the [API docs](api.md#comparables).
+Measured on the real snapshot (2026-10-20, the earlier index): 70,172 listings of 25 makes and 596 make-model pairs, 1.87 MiB on disk; the current index (md5 `8d7cbe4c`, measured 2026-11-30) holds 72,830 listings of 25 makes and 587 make-model pairs, 1.90 MiB; how much memory the API spends on it is in the [API docs](api.md#comparables).
 The stage tracks nothing to MLflow, like every stage but `train` and `evaluate`.
 
 Three stages draw the figures the report prints, so that each is built from the artefact it shows and `dvc repro` redraws it when that artefact changes.
