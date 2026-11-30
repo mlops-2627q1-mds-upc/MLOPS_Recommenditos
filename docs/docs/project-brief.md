@@ -221,9 +221,9 @@ client --> nginx (gateway) --> FastAPI (model bundle: LightGBM boosters, which g
 
          SQLite file in WAL mode on a shared volume: prediction log, feedback
          MLflow experiment tracking (DagsHub), not called by the API
-         Prometheus + Grafana (resources, latency, errors)                      M6
-         Better Stack (external availability check of /health, every 3 min)   M6
-         Alibi Detect job (input drift on logged requests, interval coverage)   M6
+         Prometheus + Alertmanager + Grafana (resources, latency, errors, alerts to Discord)   built
+         Better Stack (external availability check of /health, every 3 min, since 2026-11-04)  built
+         Alibi Detect job (input drift on logged requests, interval coverage)   built, every 15 min
 ```
 
 Everything runs via Docker Compose.
