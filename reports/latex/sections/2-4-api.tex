@@ -258,15 +258,15 @@ Compose (EDN-87) suffices for one host, without redundancy (NFR-05).
   \textbf{Lecturer feedback:} the lecturer reads the README and the docs while grading, so they must describe the API as it is served; a stale README sentence drew the one criticism of 2.2.1 in the first report.
 }
 
-The client contract is under \texttt{/v1}, so an incompatible change can ship as \texttt{/v2} beside it.
+The client contract is under \texttt{/v1}, so a breaking change can ship as \texttt{/v2} beside it.
 Prices and price ranges have separate endpoints (EDN-15).
 \texttt{POST /v1/predict} needs ten fields and returns a price with its explanation; \texttt{/v1/price-range} and \texttt{/v1/comparables} need only the make and return a 90\,\% range and similar listings.
-\texttt{GET /v1/makes} lists the accepted makes and their models; the internal \texttt{POST /v1/feedback} needs a key.
+\texttt{GET /v1/makes} lists the makes and their models; the internal \texttt{POST /v1/feedback} needs a key.
 \texttt{/}, \texttt{/health}, and \texttt{/metrics} have no version.
 
 \paragraph{Schemas, errors, and documentation.}
 The Pydantic request schemas refuse numbers sent as text (EDN-84) and unknown fields, such as misspelt ones.
-The model sets the accepted makes and categories; unseen model names and unseen ones of the 8 accepted countries only add a warning (EDN-18, FR-05).
+The model sets the accepted makes and categories; unseen model names and unseen accepted countries only add a warning (EDN-18, FR-05).
 Every API error is an RFC 9457 problem with the request ID; a 422 points to every invalid field and, for a value outside a fixed set, lists that set (EDN-84).
 FastAPI generates the OpenAPI document behind \href{http://nattech.fib.upc.edu:40520/docs}{\texttt{/docs}} and \texttt{/redoc}.
 Tests fail if a request or response lacks an example or our published copy is outdated.
