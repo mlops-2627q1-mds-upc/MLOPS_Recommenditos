@@ -63,7 +63,7 @@ A person can also deploy any pushed release by its SHA.
 \paragraph{Evidence.}
 The first four runs of \cref{tab:m5-runs} follow one change.
 \texttt{dvc.lock} still recorded Parquet files written by the previous pyarrow version (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/348}{\#348}), so a person started Retrain.
-Its result became pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361}{\#361}, which passed the same required checks, though its integration steps were skipped (\texttt{dvc.lock} alone does not match their filter); CD ran the suite and the scan before it pushed. Its deploy run ended 24 minutes after the merge.
+Its result became pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361}{\#361}, which passed the same required checks, though its integration steps were skipped (none of its files matches their filter); CD ran the suite and the scan before it pushed. Its deploy run ended 24 minutes after the merge.
 The last two runs failed.
 In the first, a download from DagsHub broke off before anything was built, so the VM kept the previous version; CD and Retrain now retry these transfers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/376}{\#376}).
 In the second, a drill, the smoke check pointed at a closed port, and the rollback job restored the previous release.

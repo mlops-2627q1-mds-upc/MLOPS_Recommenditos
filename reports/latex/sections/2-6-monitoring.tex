@@ -19,7 +19,7 @@ We watch the running system from two places (EDN-99, \href{https://github.com/ml
 Inside the Compose stack on the VM, Prometheus scrapes the API's own metrics, cAdvisor for each container's memory, CPU, and restarts, and node-exporter for the host's memory and disk, every 15 seconds; it keeps at most 2\,GB or 60 days, so that its storage cannot fill the disk (NFR-04).
 From outside, Better Stack requests the public \texttt{/health} every 3 minutes, because a monitor on the VM cannot report the VM itself being gone (EDN-10, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/226}{\#226}).
 From 2026-11-04 to 2026-11-05 it recorded 100\,\% availability and no incident (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}); the 5 seconds of 503 a deploy causes open no incident, since Better Stack opens one only when a failure lasts through its 3-minute confirmation period (\cref{sec:m6-feedback}).
-Grafana shows the figures on a provisioned dashboard, each against the limit a requirement sets, and is reachable only through an SSH tunnel, so that nothing new is public (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
+Grafana shows the figures on a provisioned dashboard, with the requirements' limits for latency, errors, and disk space, and is reachable only through an SSH tunnel, so that nothing new is public (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
 \Cref{tab:m6-risks} lists the failures we expect on one VM with one vCPU, 4\,GB of memory, and no swap, and what reports each.
 Fourteen Prometheus alerting rules post through Alertmanager to the team's Discord channel.
@@ -33,7 +33,7 @@ A latency or error alert fires only when the share over the last minute stays ab
     Failure & What reports it \\
     \midrule
     VM or network gone & Better Stack, from outside: an email 3 to 6 minutes after the API stops answering (alert path rehearsed on 2026-11-04). \\
-    API crashed or hung & Its healthcheck ends a hung process and Docker restarts it (NFR-05, EDN-93); rehearsed on the VM, \texttt{/health} answered again 19.0\,s after a hang and 19.8\,s after a reboot; \texttt{ApiDown} after 1 minute, \texttt{ContainerRestarting} at 3 restarts in 30 minutes. \\
+    API crashed or hung & Its healthcheck ends a hung process and Docker restarts it (NFR-05, EDN-93); rehearsed on the VM, \texttt{/health} answered again 19.0\,s after a hang and 19.8\,s after a reboot's boot time (\texttt{uptime -s}); \texttt{ApiDown} after 1 minute, \texttt{ContainerRestarting} at 3 restarts in 30 minutes. \\
     Slow answers & \texttt{PredictLatencyHigh} when more than 5\,\% of \texttt{/v1/predict} answers take over 250\,ms (NFR-02), read from the histogram bucket at the target; the same at 300\,ms for the other two endpoints. \\
     Server errors & \texttt{ErrorRateHigh} above 1\,\% of answers (NFR-03); \texttt{ServerErrors} at 5 in 15 minutes at any traffic, since outside a test the API is almost idle. \\
     Memory running out & \texttt{ContainerMemoryNearLimit} when a container's processes hold 85\,\% of its limit, \texttt{HostMemoryLow} below 512\,MiB on the host, where without swap the kernel would kill a process next. \\
@@ -74,7 +74,7 @@ The latency alerts need 20 answers a minute, so a slow API without traffic stays
   \textbf{Lecturer feedback:} show the signal itself, the drift job's output on the Spanish replay, and what a person did with it; the lecturer praised arguing a choice from measured criteria and their cost (lgbm-basic, SC-06, and energy in the first report).
 }
 
-The system has no real users, so its traffic is a replay of held-out listings that a person starts on the VM (EDN-100, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/227}{\#227}).
+The system has no real users, so its traffic is a replay of training listings and held-out Spanish ones that a person starts on the VM (EDN-100, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/227}{\#227}).
 It sends listings to the API as a client would and posts each listing's real price to the feedback endpoint (FR-10), so the prediction log holds both the requests and their labels.
 
 \paragraph{Data changes.}
@@ -89,7 +89,7 @@ The job stores every window with each feature's p-value in SQLite, so a finding 
 \begin{figure}[ht]
   \centering
   \includegraphics{es-replay-windows}
-  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). Dashed lines are the alert thresholds of the rule at the time of the replay, at each window's 1,000 answers and 500 ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control figures are in-sample; the test coverage of the model the replay ran against, before the retrain of \cref{sec:m6-feedback}, is 90.2\,\%, close to the nominal level.}
+  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). Dashed lines are the first model alert thresholds, deployed after the replay, at each window's 1,000 answers and 500 ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control figures are in-sample; the test coverage of the model the replay ran against, before the retrain of \cref{sec:m6-feedback}, is 90.2\,\%, close to the nominal level.}
   \label{fig:m6-replay}
 \end{figure}
 
