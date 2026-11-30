@@ -6,7 +6,7 @@ Better Stack checks the public `/health` from outside, so it notices when the VM
 Prometheus, inside the stack, keeps the figures of the API and of the machine it runs on ([Resource monitoring](#resource-monitoring)).
 The [drift job](#drift-job) compares what the API is asked with what the model was trained on.
 With no real users, its traffic is the [replay](#replay) of training listings and held-out `ES` listings.
-[Grafana](#grafana) shows Prometheus' figures, and its Service health dashboard draws the requirements' limits for latency, errors, and disk space beside them; [alerts](#alerts) post to the team's Discord before a limit is reached, each with what to do ([#225](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225)).
+[Grafana](#grafana) shows Prometheus' figures, and its Service health dashboard draws the requirements' limits for latency, errors, and disk space beside them; [alerts](#alerts) post to the team's Discord, each with what to do ([#225](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225)).
 Its second dashboard, [Model performance](#model-performance), shows the drift job's findings over time, and the [model alerts](#model-alerts) post them, each a reason to start the retraining of FR-15 ([#230](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/230)).
 
 ## Resource monitoring
