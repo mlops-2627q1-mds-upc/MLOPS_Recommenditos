@@ -64,8 +64,8 @@ CI runs all of them except \texttt{gitleaks} again on every file, and a separate
     Requirement matrix & Every requirement due by the current milestone has its evidence (\mbox{NFR-07}) \\
     Notebook lint (Pynblint) & The notebook rules (\cref{sec:m3-static-analysis}) \\
     Secret scan (gitleaks) & No secret in any commit of the history (EDN-71) \\
-    Integration (Compose stack) & The stack's images build, start, and pass the integration suite and the vulnerability scan (EDN-91, EDN-95) \\
-    Promotion gate & A change to \texttt{dvc.lock} that promotes a model has passed the release gate (EDN-12) \\
+    Integration (Compose stack) & The images build, start, and pass the integration suite and the scan (EDN-95) \\
+    Promotion gate & A promoted model has passed the release gate (EDN-12) \\
     Build docs & The documentation site builds \\
     Conventional commit PR title & The message of the squash commit \\
     \bottomrule
