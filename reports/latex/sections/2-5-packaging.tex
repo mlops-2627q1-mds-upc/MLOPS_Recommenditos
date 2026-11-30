@@ -16,14 +16,14 @@
 The API, nginx, and the monitoring of \cref{sec:m6} run as one Docker Compose stack, \texttt{deploy/\allowbreak compose.yaml} (EDN-87): eight services that run all the time, and a replay job that runs only when started.
 
 \begin{itemize}
-  \item \textbf{Portability.} The same Compose file runs on a laptop, in CI, and on the VM. The API image contains the model bundle and the index of comparable cars (EDN-08), and a small stack image carries the Compose file and the services' configuration (EDN-94). The VM needs Docker, \texttt{deploy.sh}, its \texttt{.env} file, and the runner of \cref{sec:m5-cicd}, but no repository, Python environment, or DagsHub token.
-  \item \textbf{Modularity.} Each service has one task. The drift job has its own image and lock file, because Alibi Detect 0.13 needs numpy~1 while the API runs on numpy~2. Only nginx publishes a port to the network. The prediction log, the metrics, and Grafana's data are in named volumes, which a release does not replace.
-  \item \textbf{Consistency.} Base and third-party images are pinned by tag and digest. The Python packages come from a runtime-only export of the lock file, and the install checks their hashes (EDN-47, EDN-106). Debian packages are not pinned: CD reinstalls them after each Debian publication (EDN-105), so security fixes arrive, but a rebuild is not byte-identical. The VM therefore runs the images that CD tested and never builds its own, and \texttt{/health} reports the \texttt{dvc.lock} hashes of its model and index (FR-12).
-  \item \textbf{Efficiency.} The API image is built in several stages and contains neither uv nor the build cache. It takes 723\,MB uncompressed, and NFR-04 allows 1\,GB (\cref{tab:m5-runs}). Its layers run from the least to the most often changed, so the VM downloads about 0.6\,MB of it for a code change and 17\,MB for a new model (compressed, measured on 2026-10-23). Every service has a memory and a process limit; the memory limits add up to 2,560\,MiB of the VM's 3.8\,GiB.
+  \item \textbf{Portability.} The same Compose file runs on a laptop, in CI, and on the VM. The API image contains the model (EDN-08) and a small stack image the configuration (EDN-94), so the VM needs no repository, Python environment, or DagsHub token.
+  \item \textbf{Modularity.} Each service has one task. The drift job has its own image and lock file, because Alibi Detect 0.13 needs numpy~1 while the API runs on numpy~2. Only nginx publishes a port to the network, and data is in named volumes that outlive a release.
+  \item \textbf{Consistency.} Base and third-party images are pinned by tag and digest. The Python packages come from a runtime-only export of the lock file, and the install checks their hashes (EDN-47, EDN-106). Debian packages are not pinned, so a rebuild is not byte-identical; CD reinstalls them after each Debian publication, for its security fixes (EDN-105). The VM therefore runs the images that CD tested, and \texttt{/health} reports the \texttt{dvc.lock} hashes of the model and index it serves (FR-12).
+  \item \textbf{Efficiency.} The multi-stage API image takes 723\,MB uncompressed, and NFR-04 allows 1\,GB (\cref{tab:m5-runs}). Its layers run from the least to the most often changed, so the VM downloads about 0.6\,MB of it for a code change and 17\,MB for a new model (compressed, measured on 2026-10-23). The services' memory limits add up to 2,560\,MiB of the VM's 3.8\,GiB.
 \end{itemize}
 
 Every container has a read-only root file system, no Linux capabilities, and no way to gain privileges, and the integration suite checks this on the running stack (EDN-95).
-All but cAdvisor run as a non-root user; cAdvisor needs root to read the Docker socket, and publishes no port.
+All but cAdvisor run as a non-root user; cAdvisor needs root to read the Docker socket.
 
 \subsubsection{CI/CD}
 \label{sec:m5-cicd}
@@ -35,36 +35,35 @@ All but cAdvisor run as a non-root user; cAdvisor needs root to read the Docker 
 }
 
 A merge to \texttt{main} starts CI, then CD, then Deploy, each only if the one before passed.
-Releasing needs neither the university's VPN nor a login on the VM.
 
 \paragraph{CI.}
 CI runs on every pull request and every push to \texttt{main}; \cref{tab:ci-checks} lists the checks a merge needs.
 Path filters skip the steps of a job and not the job itself, so a required check always reports a result.
 The integration job builds the images and starts the whole stack with a model fitted on synthetic data, because pull requests get no DagsHub token (EDN-91).
-It tests the alerting rules, calls the API through nginx, rehearses a rollback, and fails on a HIGH or CRITICAL vulnerability that has a fix (EDN-95).
+It tests the alerting rules and a rollback, calls the API through nginx, and fails on a HIGH or CRITICAL vulnerability that has a fix (EDN-95).
 Dependabot's weekly updates of packages, images, and actions pass the same checks; 22 of its pull requests were merged by 2026-11-30.
 
 \paragraph{CD and its build decision.}
 CD works on the commit that CI tested, which may no longer be the newest on \texttt{main} (EDN-91).
 It compares that commit with its parent, and builds nothing if every changed file is in \texttt{docs/} or \texttt{reports/} or is a top-level Markdown file.
-Because the rule lists what to skip, a path nobody thought of costs a needless build and cannot leave the VM on an old version (NFR-13).
+A path that nobody listed costs a needless build and never leaves the VM on an old version (NFR-13).
 Otherwise, CD pulls the real model, in the only step that receives the DagsHub token, and runs NFR-11's test (\cref{sec:m6-model-performance}).
 It builds the API, stack, and monitoring images, checks the API image's size, runs the integration suite against the versions in \texttt{dvc.lock}, and scans the images.
 Only then does it push them to the private registry GHCR, tagged with the commit's SHA.
 
 \paragraph{Deploy, smoke check, and rollback.}
 The VM's SSH port cannot be reached from outside the university's network, so a self-hosted runner on the VM connects out to GitHub (EDN-94).
-It checks out no repository code, is not in the \texttt{docker} group, and may use \texttt{sudo} only for \texttt{deploy.sh} with the commands \texttt{deploy}, \texttt{rollback}, and \texttt{status}.
-Deploys run one at a time, by SHA tag, and an automatic deploy never replaces a newer commit with an older one.
-\texttt{deploy.sh} pulls the images, checks the new Compose file against \texttt{.env} before it changes anything, and starts the stack; if the stack does not become healthy, it restores the previous images and stack files.
+It runs no repository code, is not in the \texttt{docker} group, and may use \texttt{sudo} only for \texttt{deploy.sh}.
+Deploys run one at a time, and an automatic one never replaces a newer commit with an older one.
+\texttt{deploy.sh} starts the images tagged with the commit's SHA, and restores the previous images and stack files if the stack does not become healthy.
 A smoke check on a GitHub-hosted runner then calls the public URL and compares the versions in \texttt{/health} with the commit's \texttt{dvc.lock}.
 If it fails, a job on the VM runs \texttt{deploy.sh rollback}; until then, users already get the new release.
-A person can also start Deploy with the SHA of any pushed release, for example to roll back.
+A person can also start Deploy with the SHA of any pushed release.
 
 \paragraph{Evidence.}
 The first four runs of \cref{tab:m5-runs} follow one change.
 \texttt{dvc.lock} still recorded Parquet files written by the previous pyarrow version (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/348}{\#348}), so a person started Retrain.
-Its result became pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361}{\#361}, which had to pass the same checks as a code change, the promotion gate among them; its deploy run ended 24 minutes after the merge.
+Its result became pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361}{\#361}, which had to pass the same checks as a code change; its deploy run ended 24 minutes after the merge.
 The last two runs failed.
 In the first, a download from DagsHub broke off before anything was built, so the VM kept the previous version; CD and Retrain now retry these transfers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/376}{\#376}).
 In the second, a drill, the smoke check pointed at a closed port, and the rollback job restored the previous release.
@@ -72,7 +71,7 @@ In the second, a drill, the smoke check pointed at a closed port, and the rollba
 \newcommand{\ActionsRun}[1]{\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/#1}{#1}}
 \begin{table}[ht]
   \centering\small
-  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}X@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.0cm}X@{}}
     \toprule
     Run & Start (UTC), duration & Result \\
     \midrule
@@ -83,8 +82,8 @@ In the second, a drill, the smoke check pointed at a closed port, and the rollba
     \addlinespace[2pt]
     CI \ActionsRun{44114568720} & 11-17 15:27, 11\,min 35\,s & Passed, integration steps included (6\,min 58\,s) \\
     \addlinespace[2pt]
-    CD \ActionsRun{44106106821} & 11-17 14:47, 4\,min 5\,s & Failed in \texttt{dvc pull}, also on this second attempt; Deploy skipped \\
-    Deploy \ActionsRun{41135373351} & 10-30 22:02 & Drill: the smoke check failed; \texttt{a09f496} ran again 46\,s after \texttt{fad73a7} had started (API image only, since stack images came on 2026-11-04) \\
+    CD \ActionsRun{44106106821} & 11-17 14:47, 4\,min 5\,s & Second attempt; \texttt{dvc pull} failed again, Deploy skipped \\
+    Deploy \ActionsRun{41135373351} & 10-30 22:02 & Drill: \texttt{fad73a7} failed the smoke check, and \texttt{a09f496} ran again 46\,s after it had started (API image only, as stack images came later) \\
     \bottomrule
   \end{tabularx}
   \caption{Runs of the pipeline in 2026, each number linked to its GitHub Actions run. The results come from the logs of the runs, and the times from the GitHub API.}
