@@ -238,15 +238,15 @@ One thread per process scores requests in order of arrival: for 8 callers in a c
   \item \textbf{Gateway} (EDN-13, EDN-87). nginx refuses \texttt{/feedback} and \texttt{/metrics} from outside. No public endpoint carries a secret, so NFR-09 needs no TLS.
   \item \textbf{Repository} (EDN-86). \texttt{PredictionStore} hides SQLite from the routes, but not from the drift job. PostgreSQL would cost a container, a secret, and memory.
   \item \textbf{Delayed labels} (EDN-13, EDN-101). The request ID joins an answer to the price observed later, so the monitor can compute the real error and the coverage.
-  \item \textbf{Separate serving dependencies} (EDN-11, EDN-47, EDN-85). A required check fails when serving code imports MLflow, \texttt{shap}, or MAPIE, which the API image leaves out.
+  \item \textbf{Separate serving dependencies} (EDN-11, EDN-47, EDN-85). A required check fails when serving code imports MLflow, \texttt{shap}, or MAPIE at startup, which the image omits.
 \end{itemize}
 
 \paragraph{Cloud provider.}
 \label{sec:m4-cloud}
-We deploy on the FIB Virtech virtual machine (4\,GB of memory, 20\,GB of disk), which the course provides free for the semester, so nobody needs a private cloud account (EDN-17).
-The course's other free options have at most as much memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
-The last two do not hold the API, Prometheus, Grafana, and the drift job, and the stack now adds nginx, Alertmanager, node-exporter, and cAdvisor.
-NFR-12 keeps the choice reversible: one command starts the system on a fresh machine, with no paid service.
+We deploy on the FIB Virtech virtual machine (4\,GB memory, 20\,GB disk), which the course provides free for the semester, so nobody needs a private cloud account (\mbox{EDN-17}).
+The course's free options have at most as much memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
+The last two do not hold the API, Prometheus, Grafana, and the drift job, and the stack adds nginx, Alertmanager, node-exporter, and cAdvisor.
+NFR-12 keeps the choice reversible: after a one-time setup, one command starts the system on a new machine, with no paid service.
 Compose (EDN-87) suffices for one host, without redundancy (NFR-05).
 
 \subsubsection{API design}
