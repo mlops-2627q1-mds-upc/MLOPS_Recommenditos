@@ -22,8 +22,8 @@ Recommenditos estimates what a used passenger car would be **asked for** on a Eu
 Given a description of a car it returns a point estimate of the listing price (UC1), and for a partial description a price interval with comparable listings (UC2).
 It is the model behind the project's API.
 
-**Status: the four ladder variants train, all six success criteria are measured for the candidate, it passes NFR-01's gate with SC-04 waived, and nothing is released yet.**
-The training procedure, the point metrics, SC-01 to SC-06 and the UC2 price range below are measured; SC-04 fails for every variant and is waived by EDN-62, which accepted the miss, so the gate passes for `lgbm-basic` alone, and the serving figures are measured only for the image size and the latency of `/predict`, while the API's memory under load is still _TBD_ here; the explanations are served (FR-08).
+**Status: the four ladder variants train, all six success criteria are measured for the candidate, it passes NFR-01's gate with SC-04 waived, and `lgbm-basic` has served on the VM since 2026-10-30.**
+The training procedure, the point metrics, SC-01 to SC-06 and the UC2 price range below are measured; SC-04 fails for every variant and is waived by EDN-62, which accepted the miss, so the gate passes for `lgbm-basic` alone, and the serving figures are measured for the image size, the API's memory and the latency of the three endpoints, the latency only on the stack before M6 (the check on the full stack is still owed); the explanations are served (FR-08).
 It follows the [Hugging Face annotated model card template](https://huggingface.co/docs/hub/model-card-annotated) and is a living document: the remaining placeholders are replaced as the `evaluate` stage's criteria and the API land.
 Sections that describe an intention rather than a fact carry the status markers **[decided]**, **[proposed]** and **[open]**, defined in the [project brief](project-brief.md).
 
@@ -54,9 +54,9 @@ The same trained booster serves the point estimate, its explanation and, through
   Categorical inputs use the English labels of the source data; the multilingual free-text fields are not used by the model (see [Out-of-Scope Use](#out-of-scope-use)).
 - **License:** MIT, the licence of this repository.
   The training data carries its own terms, see the [dataset card](dataset-card.md#licensing).
-- **Version:** none yet.
-  From the first release on, the served version is the one `dvc.lock` on `main` points to, reported by `GET /health` and verified in CI ([specification](specification.md) FR-12, EDN-08).
-- **Status:** `lgbm-basic` is the candidate, not released.
+- **Version:** the served version is the one `dvc.lock` on `main` points to, reported by `GET /health` (`model.version` and `model.trained_at`) and verified in CI ([specification](specification.md) FR-12, EDN-08).
+  Each promoted retrain replaces the weights ([#255](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/255), [#258](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/258), [#303](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303), [#361](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361)), and the results below are those of the latest, the retrain of 2026-11-14, which `/health` reported on 2026-11-30.
+- **Status:** `lgbm-basic` is the candidate, and the variant the VM has served since 2026-10-30 ([Deployment](deployment.md)); its weights are the version above.
   All four variants of the ladder fit, and all six success criteria are measured for the candidate: SC-01 to SC-03 pass for both LightGBM variants, SC-04 fails for all four on cars over 20 years and the miss is an accepted limitation (EDN-62, [Bias, Risks, and Limitations](#bias-risks-and-limitations)), SC-06 passes for both LightGBM variants (it failed for the earlier `lgbm-extended`), and SC-05 passes for the candidate, the one variant that carries the UC2 price range, and is not measured for the others. NFR-01's gate, with SC-04 waived by EDN-62, therefore passes for the candidate alone. Every number below comes from the pipeline run the committed `dvc.lock` records, on the real snapshot, with one MLflow run per variant ([Experiment tracking](#experiment-tracking) says how to find them).
 
 ### Model Sources
@@ -512,7 +512,7 @@ With no `MLFLOW_TRACKING_URI` the stage logs one line, writes the model normally
 #### Speeds, Sizes, Times
 
 Targets are set by the [requirements](requirements.md#2-non-functional-requirements); measured values replace them after Milestone 3.
-The latency, image and memory targets are **[proposed]** (NFR-02 to NFR-04); NFR-10's training-time target is agreed.
+The latency, image and memory targets are **[decided]** (NFR-02 to NFR-04, EDN-88); NFR-10's training-time target is agreed.
 
 | Property | Target | Measured |
 |---|---|---|
@@ -520,8 +520,8 @@ The latency, image and memory targets are **[proposed]** (NFR-02 to NFR-04); NFR
 | Hyperparameter search | no budget: run once per tuning decision, outside `dvc repro`, and reported apart from the final fit (NFR-10, EDN-73) | **391.3 s** of fitting and 3.6071 Wh for the 34 fits of issue #88's search: 112.3 s and 1.0864 Wh over 17 fits for `lgbm-basic`, 279.1 s and 2.5207 Wh over 17 fits for `lgbm-extended`, at `num_threads: 1` on an i7-1360P laptop, so its fit times are not comparable with the runner and i5-10210U figures above. Issue #117's `reg_lambda` search added 339.4 s and 2.2468 Wh over 8 fits on the same laptop (the `results/` record of each sweep's summary run in MLflow) |
 | Model artefact on disk | no target | 6.4 MB (`booster.txt`, 1,010 trees) for the candidate's point model, plus 33.8 MB for its three quantile boosters (4.8, 25.5 and 3.5 MB for 728, 4,263 and 519 trees at the 5 %, 50 % and 95 % quantiles), 8.0 MB (1,191 trees) for `lgbm-extended`, plus 23 KB and 88 KB of metadata and feature space respectively, in the bundles #303 promoted. About 6.3 and 6.7 MB per 1,000 trees, so the ceiling's worst case is about 34 MB |
 | API image, model and comparables index included | at most 1 GB, no GPU or deep-learning libraries (NFR-04) | **723 MB** (`docker image inspect`, uncompressed) in the CD run of 2026-11-17 on a GitHub Actions runner ([run 44116799200](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200), [Deployment](deployment.md#the-stack)) |
-| Resident memory of the API under load | below 1 GB (NFR-04) | _TBD_ |
-| Inference latency, p95 | 250 ms for `/predict` including the explanation, 300 ms for `/price-range` and `/comparables` (NFR-02) | `/predict`: p50 65 ms, p95 210 ms, on the target VM (1 vCPU, one worker) at 20 requests/s for 5 minutes, 2026-10-31 ([results](load-testing.md#run-it-on-the-vm)) |
+| Resident memory of the API under load | below 1 GB (NFR-04) | **295 MiB** at most (`docker stats`, mean 277 MiB), one worker, on the target VM (1 vCPU, 3.8 GiB), image 902de35, at 20 requests/s for 5 minutes, 2026-10-31; 609 MiB with two workers. 303 MiB (cAdvisor's working set) with the full M6 stack, one worker, on 2026-11-05, with the client on a laptop ([results](load-testing.md#run-it-on-the-vm)) |
+| Inference latency, p95 | 250 ms for `/predict` including the explanation, 300 ms for `/price-range` and `/comparables` (NFR-02) | p95 210 ms for `/predict` (p50 65 ms), 170 ms for `/price-range`, and 16 ms for `/comparables`, on the target VM (1 vCPU, one worker) at 20 requests/s for 5 minutes, with Locust on the VM, image 902de35, 2026-10-31, on the bare stack before M6. NFR-02's check on the full stack by that method is still owed; the run of 2026-11-05 had its client on a laptop and is no such check ([results](load-testing.md#run-it-on-the-vm)) |
 
 ## Evaluation
 
@@ -610,7 +610,7 @@ Whether the UC2 intervals cover each make equally, Mercedes-Benz above all since
 The criteria are defined in the [problem specification](problem-spec.md#8-success-criteria) (EDN-06, with SC-06 added by EDN-15).
 Both LightGBM variants are shown, because the choice between them is what the criteria decided: **`lgbm-basic` is the candidate this card puts forward** (EDN-62), not the variant with the lower pooled MdAPE.
 The numbers come from the pipeline run described under [the ladder](#the-experiment-ladder-as-measured), which is the one the committed `dvc.lock` records and the one the four MLflow runs hold.
-It is a **measured candidate, not a release**: the gate passes for it with SC-04 waived, and promotion is a human decision (EDN-12).
+It is the **candidate** in the sense of the release gate: the gate passes for it with SC-04 waived, and promotion is a human decision (EDN-12), the merge of a promotion pull request.
 
 | ID | Criterion | Target | `lgbm-basic` (the candidate) | `lgbm-extended` |
 |----|-----------|--------|------------------------------|-----------------|
