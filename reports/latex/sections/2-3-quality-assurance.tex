@@ -181,10 +181,10 @@ The behavioural tests run 64 cases.
 \paragraph{Traceability.}
 A test names the requirement it verifies with the marker \texttt{@pytest.\allowbreak mark.\allowbreak req}, and a required CI job builds a requirement-to-test matrix from the markers (NFR-07).
 The job fails when a requirement that is due by the current milestone has no evidence (EDN-44).
-Today 67 tests carry a marker.
-Of the 31 requirements, 3 are verified by a test (NFR-01, NFR-08, NFR-14), 3 are named by a test while the evidence they promise is a manual drill (NFR-06, NFR-07, NFR-10), 9 have a manual check with named evidence, and 16 have no evidence yet.
-Those 16 are all due in Milestone~4 or later.
-Of the six due by Milestone~3, NFR-01, 08, and 14 are verified by a test, and NFR-06, 07, and 15 name a manual check, which the gate sees named but cannot see run.
+At the end of Milestone~3, 67 tests carried a marker of their own\iffinalreport\ (\cref{sec:m4-api-testing} has today's counts)\fi.
+Of the 31 requirements, 3 were verified by a test (NFR-01, NFR-08, NFR-14), 3 were named by a test while the evidence they promise is a manual drill (NFR-06, NFR-07, NFR-10), 9 had a manual check with named evidence, and 16 had no evidence yet.
+Those 16 were all due in Milestone~4 or later.
+Of the six due by Milestone~3, NFR-01, 08, and 14 were verified by a test, and NFR-06, 07, and 15 named a manual check, which the gate sees named but cannot see run.
 
 \subsubsection{Data testing}
 \label{sec:m3-data-testing}
