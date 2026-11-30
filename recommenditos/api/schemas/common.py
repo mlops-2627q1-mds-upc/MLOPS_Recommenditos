@@ -158,7 +158,8 @@ CountryCode = Annotated[
     Field(
         max_length=MAX_NAME_LENGTH,
         description="ISO country code of the listing, one of the 8 countries of the data. "
-        "One the model was not trained on is accepted and reported in `warnings` (FR-05).",
+        "One the model was not trained on is accepted; `/v1/predict` and `/v1/price-range` "
+        "report it in `warnings` (FR-05).",
         examples=["DE"],
     ),
 ]

@@ -11,9 +11,9 @@ value the request schema refuses, or with a category the served bundle does not
 accept (FR-03, FR-04) is not a valid request and is left out, so that every
 error the load test counts is the API's.
 
-The test split holds the `ES` listings of the sellers that are not held out, and
-none of the held-out sellers' (EDN-102). M6's replay of `ES` listings is a
-different run, from the versioned samples of the `monitoring_samples` stage
+The test split holds part of the `ES` listings of the sellers that are not held
+out, and none of the held-out sellers' (EDN-102). M6's replay of `ES` listings
+is a different run, from the versioned samples of the `monitoring_samples` stage
 (`data/monitoring/`).
 
 Needs `uv run dvc pull data/processed/test.parquet models/lgbm-basic`, or the

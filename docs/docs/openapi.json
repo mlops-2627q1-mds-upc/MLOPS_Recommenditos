@@ -934,7 +934,7 @@
               {
                 "type": "string",
                 "maxLength": 50,
-                "description": "ISO country code of the listing, one of the 8 countries of the data. One the model was not trained on is accepted and reported in `warnings` (FR-05).",
+                "description": "ISO country code of the listing, one of the 8 countries of the data. One the model was not trained on is accepted; `/v1/predict` and `/v1/price-range` report it in `warnings` (FR-05).",
                 "examples": [
                   "DE"
                 ]
@@ -1748,7 +1748,7 @@
               {
                 "type": "string",
                 "maxLength": 50,
-                "description": "ISO country code of the listing, one of the 8 countries of the data. One the model was not trained on is accepted and reported in `warnings` (FR-05).",
+                "description": "ISO country code of the listing, one of the 8 countries of the data. One the model was not trained on is accepted; `/v1/predict` and `/v1/price-range` report it in `warnings` (FR-05).",
                 "examples": [
                   "DE"
                 ]
@@ -2438,7 +2438,7 @@
             "type": "string",
             "maxLength": 50,
             "title": "Country Code",
-            "description": "ISO country code of the listing, one of the 8 countries of the data. One the model was not trained on is accepted and reported in `warnings` (FR-05).",
+            "description": "ISO country code of the listing, one of the 8 countries of the data. One the model was not trained on is accepted; `/v1/predict` and `/v1/price-range` report it in `warnings` (FR-05).",
             "examples": [
               "DE"
             ]

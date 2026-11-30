@@ -243,7 +243,8 @@ DELIVERABLE ?= initial
 report:
 	reports/latex/build.sh draft
 
-# The LaTeX logs of the deliverable's two PDFs, which list each \tbd left
+# The LaTeX logs of the deliverable's two PDFs, which list each \tbd left. Their
+# line wrap can split a UTF-8 character, which grep without -a takes for binary data.
 SUBMISSION_LOGS = reports/latex/build/MLOps_Recommenditos_EDN.log \
 	reports/latex/build/MLOps_Recommenditos_$(if $(filter final,$(DELIVERABLE)),Final,Initial)_report.log
 
@@ -255,9 +256,10 @@ report-submit:
 	reports/latex/build.sh $(DELIVERABLE)
 	@for log in $(SUBMISSION_LOGS); do [ -f "$$log" ] || { \
 		echo "report-submit: $$log is missing, so its placeholders cannot be checked" >&2; exit 1; }; done; \
-	left=$$(grep -h 'Unfilled placeholder' $(SUBMISSION_LOGS) | sort -u); \
+	left=$$(grep -ah 'Unfilled placeholder' $(SUBMISSION_LOGS)) || [ $$? -eq 1 ] || { \
+		echo "report-submit: grep failed, so the placeholders cannot be checked" >&2; exit 1; }; \
 	if [ -n "$$left" ]; then \
-		echo "$$left"; \
+		printf '%s\n' "$$left" | sort -u; \
 		echo "report-submit: the placeholders above are still in the $(DELIVERABLE) submission (logs: $(SUBMISSION_LOGS))" >&2; \
 		exit 1; \
 	fi
