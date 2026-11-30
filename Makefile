@@ -147,7 +147,7 @@ SMOKE_URL ?= http://localhost:8080
 image:
 	docker build -t recommenditos-api:$(IMAGE_TAG) .
 
-## Build and start the API behind nginx on http://localhost:8080, waiting until healthy
+## Build and start the stack, with nginx on http://localhost:8080, waiting until every service runs, and is healthy where it has a healthcheck
 .PHONY: stack
 stack:
 	$(COMPOSE) up -d --build --wait
