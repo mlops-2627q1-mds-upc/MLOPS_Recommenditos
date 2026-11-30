@@ -104,7 +104,7 @@ A body with every field at its bound is at most 9.8 KB (9,804 bytes for `/v1/com
 The values a categorical field accepts come from the loaded bundle, not from the code: the supported makes from its metadata (FR-04), the levels of `fuel_category`, `transmission`, `body_type`, `drive_train` and `seller_type` from its feature space (FR-03).
 `/docs` lists them as enums, and a 422 for such a field lists them in `allowed`.
 `country_code` accepts the 8 countries of the data.
-A country or a `model` the training data does not hold, `ES` today, is answered and reported in `warnings` (FR-05).
+A country or a `model` the training data does not hold is answered and reported in `warnings` (FR-05); `ES` was such a country until the FR-15 retrain promoted in [#303](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303).
 
 ### The explanation
 
@@ -189,7 +189,7 @@ A bundle without interval models, such as `lgbm-extended`, serves `/v1/predict` 
 ### Comparables
 
 `POST /v1/comparables` takes the body of `/v1/price-range` plus `k`, how many listings to return: 5 when left out, at most 20, and a `k` outside 1 to 20 is a 422 like any other invalid field.
-It answers with listings of the training and validation data, never of `ES` (EDN-03) or the test and calibration splits, each with its price in EUR and its key features, and none with a PII column (NFR-08).
+It answers with listings of the training and validation data, never of the `ES` holdout (EDN-03, EDN-102) or the test and calibration splits, each with its price in EUR and its key features, and none with a PII column (NFR-08).
 A listing is comparable when it has the request's `make` and `model`, its age differs by at most 2 years from the car's and its mileage by at most 25 % of the car's (FR-09).
 The listing's age is its age on the snapshot date, the age its price was asked at; the car's is its age today, as the model computes it.
 The snapshot is from 2025-11-08, so the window today lies about a year earlier in registration date than the car's own: a car registered in 2020 matches listings registered from about 2017 to 2021.
