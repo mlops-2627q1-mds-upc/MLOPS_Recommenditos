@@ -1,11 +1,11 @@
 % Self-evaluation / retrospective. Only built into the final report
 % (report.tex inputs this file inside \iffinalreport), so it costs the initial
-% delivery no pages; it is drafted now so the team has something to react to.
-% Owner: the whole team, in the laboratory session. Everything below is a draft
-% assembled from the sprint records in docs/docs/scrum/sprints.md so that the
-% team has a starting point, not finished text. The \tbd right after the heading
-% says so in the PDF as well, and `make report-submit` counts it, so the draft
-% cannot reach a submission unnoticed.
+% delivery no pages.
+% 3.1 and 3.2 are assembled from the sprint records in
+% docs/docs/scrum/sprints.md, the EDN, and the issues. The team has not
+% confirmed them. The \tbd right after the heading says so in the PDF as well,
+% and `make report-submit` counts it, so the section cannot reach a submission
+% unconfirmed unnoticed.
 \section{Self-evaluation of the project (retrospective)}
 \label{sec:retrospective}
 \guidance{
@@ -15,51 +15,61 @@
   Explain which concepts we used from which other courses.
 }
 
-\tbd{DRAFT for the whole team to confirm and extend in the laboratory session. Everything below is assembled from the sprint records and retrospective notes in \texttt{docs/docs/scrum/sprints.md}, which cover sprint~1 and the start of sprint~2 only. It is a starting point for the retrospective, not its outcome: the team confirms, corrects, and extends it together, and each member supplies their own part of \cref{sec:retro-courses}.}
+\tbd{DRAFT. \Cref{sec:retro-challenges,sec:retro-lessons} are assembled from the records up to 2026-11-10, plus later facts marked with their EDN entry or issue. The team still has to confirm them.}
+
+The \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/sprints.md}{sprint records} end on 2026-11-10, with the review of sprint~7 and the plan of sprint~8.
+They mark the retrospectives of sprints~1 to~6 as confirmed by the team.
+The retrospective of sprint~7 is an unconfirmed draft, and we say so where we use it.
 
 \subsection{Challenges, barriers, and opportunities}
 \label{sec:retro-challenges}
 
-\paragraph{The pipeline is sequential, and five people are not.}
-The single largest barrier was structural rather than technical.
-Download feeds preprocessing, which feeds validation, the split, the features, the training, and the evaluation, so for as long as none of the contracts between the stages existed, only one person could work on the pipeline at a time.
-Sprint~1 showed what that costs: seven pull requests were open simultaneously, two of them with merge conflicts, and nothing could be built on the data contract while its own pull request was open.
-Sprint~2 was cut around the barrier instead of around the milestones, by landing the shared contracts first: one ticket delivered every DVC stage as a running stub, \texttt{params.yaml}, the schema contract, and a synthetic fixture, and it unblocked eight tickets at once.
-The same cut gave each remaining ticket its own files, which is why one owner per file also became the rule for this report.
+\paragraph{A sequential pipeline.}
+In sprint~1, seven pull requests were open at the same time and blocked each other.
+Nothing could be built on the data contract until its pull request was merged.
+Sprint~2 therefore started with the shared contracts (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/32}{\#32}): every DVC stage as a running stub, \texttt{params.yaml}, the schema, and a synthetic fixture.
+Eight other pipeline tickets waited only for this one, and the pipeline ran on the real data the day after it was merged.
 
-\paragraph{Evidence that stops being true.}
-Several decisions were taken on measurements committed to the repository, and then a later scope decision changed the data under them.
-When we dropped the listings registered after the snapshot date, the committed analysis outputs behind two EDN entries no longer reproduced, and re-running them changed one requirement's configuration from passing to failing.
-Three successive written forms of the drift requirement were refuted by measurement in this way, the last because the detector's significance level and the requirement's false-alarm promise were the same number by construction and nobody had noticed.
-The opportunity in it is the one the course is about: a requirement that has been measured is worth more than one that has been agreed, and the cost of finding out late is a re-run rather than a rewrite.
+\paragraph{Evidence and premises.}
+Removing the listings registered after the snapshot date meant that analyses cited in the EDN no longer reproduced.
+The new run for NFR-11 flagged 2.3 of 20 control windows for drift instead of 0.7 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/47}{\#47}).
+The removed rows had only changed the random split, and the estimate had never been stable.
+At a significance level of 0.05, the test's false-alarm rate was already the 1 in 20 that NFR-11 allows, so the level is now 0.005 (EDN-14).
 
-\paragraph{Contradictions between our own documents.}
-Two of them surfaced in review rather than in use: the requirements declared the raw data would never be re-hosted while the project brief still called that question open and the data-versioning page showed the opposite example; and the requirements treated the deployment target as settled in eight places while the brief listed it as open.
-Each was a decision made by writing rather than by deciding.
+Two decisions about DagsHub also failed a later check.
+The privacy premise of the raw-data decision was false (EDN-07, now part of EDN-25): DagsHub refuses anonymous access to public repositories too, and ours were public (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/28}{\#28}).
+The other decision chose the repository that was best in sync with GitHub, but Lukas's question showed that its owner was not on the team, and it was withdrawn the same day (EDN-19).
 
-\paragraph{Premises nobody had checked.}
-Two decisions were reached on a premise that turned out to be false, both within the same week.
-The raw-data decision rested on the DagsHub repository being private, which it was not; anonymous access is refused for public and private repositories alike, so the observation behind it had no discriminating power.
-And the choice of which DagsHub repository to use was taken on measurements that were all correct, about a repository belonging to somebody who is not on the team.
-In both cases the check that settled it was one API call and was available before the decision rather than after it.
+\paragraph{Uneven distribution of work.}
+The retrospectives of sprints~1 and~2 call the work unevenly distributed, and those of sprints~3 and~5 call it concentrated.
+The account that opens an agent's pull request does not show who did the thinking, as the retrospective of sprint~2 notes, so this section does not count pull requests per member.
+\Cref{tab:retro-actions} shows how the action items on ownership ended.
+All five members had their own parts of the presentation of Milestones~1 to~3, assigned when sprint~4 was planned.
+Kevin finalised the first report and stood in as scrum master on 2026-10-27 and 2026-11-10.
+From 2026-10-27, Kevin, Mark, and Michal shared the VM ticket (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/134}{\#134}), and Mark created the VM on 2026-10-30.
 
-\paragraph{An uneven distribution of work in sprint~1, and what we changed.}
-The sprint~1 retrospective records that in that first sprint almost every commit on \texttt{main} came from one person.
-Because the laboratory grade carries an individual factor based on contributions, the team treated that as a finding to act on rather than as an observation, and turned it into an action item in the same session: every member owns at least one pipeline stage and writes the report section for the practice they built.
-The sprint~2 plan is cut that way, with the download and preprocess stages, the split and features stages, the training stage and its emissions tracking, the Great Expectations suites, and the evaluate stage each assigned to a different member, and the section ownership of this report follows the same rule of one owner per file.
-This is a statement about sprint~1 and the correction it produced, not about the delivery as a whole; whether the correction held is what the sprints after it show.
-\tbd{the team's own account of how the distribution developed over sprints~2 and~3, and whether the action item worked}
+\paragraph{External dependencies: the VM and the dataset.}
+Access to the VM was a known risk from the planning of sprint~2, but had no ticket until 2026-10-20.
+Only the lecturers can request the VM, and it was not available in sprint~5, so the deployment, the load test, and CD moved to sprint~6.
+We built and tested the API locally in the meantime, so the smoke check and the load test were ready when the VM came.
+The VM's SSH port answers only from the UPC network, so CD deploys through a runner on the VM that may only run \texttt{deploy.sh} (EDN-94).
+On its one vCPU, \texttt{/predict} took 210\,ms at p95, so NFR-02's target rose from 200 to 250\,ms (EDN-88).
+The dataset set another limit: four premium brands make up 82.9\,\% of its rows, and four of the 11 supported makes have too few test rows for SC-04 to check them.
 
-\paragraph{External dependencies we do not control.}
-The dataset's licence contradicts itself on its own upstream record, and we chose to report both readings rather than wait for the author.
-The data itself is the standing limitation: four premium brands are 82.9\,\% of it, which is why the scope had to become an explicit rule and why part of the quality gate is blind to four of the eleven supported makes.
+\paragraph{Problems that appeared only in operation.}
+The first retrain on a GitHub runner put the Ridge baseline outside NFR-06's tolerance, because its result depended on the thread count and the CPU.
+Two pull requests pinned both (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/253}{\#253}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/256}{\#256}), and a third dependence on the CPU was fixed in sprint~7 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/259}{\#259}).
+The retraining rehearsal on the VM showed two flaws in how the monitoring judges a window (\cref{sec:m6-feedback}).
+After the sprint records end, EDN-107 and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/368}{\#368} describe a false memory alert.
+It fired for about 4 of 7 days while the memory of the API's own processes stayed flat, because the alert also counted kernel caches.
+Since \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/369}{\#369} of 2026-11-17, it counts only the processes' own memory.
 
-\paragraph{Opportunities we took.}
-Holding a whole country out of training turned the monitoring milestone from a simulation into a measurement, because every held-out listing carries a real price.
-Making the data source a parameter meant a synthetic fixture could unblock five people without anyone being able to ship a model trained on fabricated data unnoticed.
-And writing the decisions down as they were taken, with their alternatives, meant the report can cite reasoning rather than reconstruct it.
-
-\tbd{the team's additions for Milestones 4 to 6: what the deployment, the packaging, and the monitoring turned out to cost, and which of the risks above actually materialised}
+\paragraph{Opportunities.}
+Every listing in the Spanish holdout has a price, so monitoring can measure the model's error on a new market (EDN-03).
+Since the retrain of the rehearsal, only the listings of 40\,\% of the Spanish sellers are held out (EDN-102).
+Neither model of the rehearsal had seen them.
+Once the API was done, sprint~5 also took on the CI half of Milestone~5, before the VM was available.
+The retrospectives of sprints~1 and~5 note that decisions were recorded as they were made.
 
 \subsection{Lessons learned and what we would do differently}
 \label{sec:retro-lessons}
