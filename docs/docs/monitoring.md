@@ -11,11 +11,11 @@ Its second dashboard, [Model performance](#model-performance), shows the drift j
 
 ## Resource monitoring
 
-Three services of `deploy/compose.yaml` run beside the API and nginx, on a laptop, in CI and on the VM alike ([EDN-99](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md), [#224](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/224)):
+Three services of `deploy/compose.yaml` report on resources, beside the API, nginx, and the services of the sections below, on a laptop, in CI and on the VM alike ([EDN-99](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md), [#224](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/224)):
 
 | Service | What it reports | Memory limit |
 |---------|-----------------|--------------|
-| `prometheus` | Scrapes the four targets below every 15 s and stores the samples; its own figures too (TSDB size, failed scrapes) | 384 MiB |
+| `prometheus` | Scrapes the six targets below every 15 s and stores the samples; its own figures too (TSDB size, failed scrapes) | 384 MiB |
 | `cadvisor` | Per container: CPU, memory against the container's limit, the start time and block I/O | 192 MiB |
 | `node-exporter` | The host: memory, CPU, load, and the free bytes of each file system, the root's among them | 64 MiB |
 
@@ -27,6 +27,8 @@ Prometheus scrapes, by Compose service name and inside the Compose network:
 | `cadvisor` | `cadvisor:8080` | What the API cannot see of itself: its container's memory and CPU, and its restarts |
 | `node` | `node-exporter:9100` | Whether the VM runs out of memory or disk (NFR-04) |
 | `prometheus` | `localhost:9090` | Whether Prometheus itself keeps up and how much disk its TSDB takes |
+| `alertmanager` | `alertmanager:9093` | Whether Alertmanager is up, and whether its notifications reach Discord (`alertmanager_notifications_failed_total`) |
+| `grafana` | `grafana:3000` | Whether Grafana is up |
 
 The configuration is [`deploy/prometheus/prometheus.yml`](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/deploy/prometheus/prometheus.yml), mounted read-only, and it travels with every release like the other stack files ([The stack files on the VM](deployment.md#the-stack-files-on-the-vm)).
 `make prometheus-check` runs `promtool check config` on it with the stack's own Prometheus image, and CI's integration job runs it before it starts the stack.
@@ -766,7 +768,7 @@ A figure with too few labels is left out of the file, not written as 0, so a pan
   The table therefore holds at most the requests the log holds.
   The log's 2 GB hold 820,000 answers of the replay's full listings (2,445 bytes each) or 3.1 million of the ten required fields alone (637 bytes each), so the table stays at about 100 MB with the replay's traffic and at about 380 MB in the worst case.
 - `windows` and `window_features` take about 2.7 KB a window of 1,000 requests, and stay: they are the evidence for the report and for retraining.
-  At 5 requests a second around the clock, which only a replay sends, that is 1.2 MB a day and 0.4 GB a year, against the 20 GB disk with at least 8 GB free.
+  At 5 requests a second around the clock, which only a replay sends, that is 1.2 MB a day and 0.4 GB a year, against the 20 GB disk, of which NFR-04 keeps at least 4 GB free ([DiskFreeLow](#diskfreelow)).
 - `window_performance` takes about 110 bytes a window (measured with `dbstat` over 1,000 rows) and stays too; a pass recomputes only the windows that are not final, at most those of the last seven days.
 - `runs` keeps the last 10,000 passes, 104 days of one every 15 minutes: 0.8 MB with one failed pass in ten.
 

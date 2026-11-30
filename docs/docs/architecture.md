@@ -179,7 +179,7 @@ flowchart TB
     b_dagshub[("<b>DagsHub</b><br/>DVC remote, MLflow")]
     b_dvc["<b>DVC pipeline</b><br/>[dvc repro]"]
     b_ci["<b>CI</b> [GitHub Actions]<br/>tests, Serving runtime,<br/>Promotion gate, Integration"]
-    b_laptop["<b>Team laptop</b><br/>make image"]
+    b_laptop["<b>Team laptop</b><br/>make image,<br/>docker build"]
     b_cd["<b>CD</b> [GitHub Actions]<br/>build, push, deploy"]
     b_image[("<b>Release images</b> [GHCR]<br/>API (runtime, bundle, index),<br/>stack files, monitoring")]
     b_vm["<b>FIB Virtech VM</b><br/>deploy.sh"]
@@ -188,7 +188,7 @@ flowchart TB
     b_dvc -->|"dvc.lock, metrics.json<br/>in a pull request"| b_ci
     b_ci -->|"merge to main"| b_cd
     b_dvc -->|"models/lgbm-basic"| b_laptop
-    b_laptop -.->|"fallback: docker save, ssh,<br/>docker load of the API and stack image"| b_vm
+    b_laptop -.->|"fallback: docker save, ssh,<br/>docker load of all three images"| b_vm
     b_cd -->|"dvc pull, build, push"| b_image
     b_image -->|"deploy.sh pulls all three"| b_vm
 ```
@@ -416,7 +416,7 @@ flowchart TB
     d_uptime -.->|"/health"| d_nat
     d_nat -->|"host port 8080"| d_proxyc
     d_laptop -.->|"SSH tunnel<br/>to Grafana"| d_vm
-    d_laptop -.->|"fallback: docker save, ssh, docker load<br/>of the API and stack image"| d_vm
+    d_laptop -.->|"fallback: docker save, ssh, docker load<br/>of the release's three images"| d_vm
     d_ghcr -->|"deploy.sh pulls the release's<br/>three images"| d_vm
     d_proxyc -->|"api:8000"| d_apic
     d_replayc -->|"valuations"| d_proxyc
@@ -443,7 +443,7 @@ flowchart TB
   Everything else in the API container is the image, mounted read-only ([Deployment](deployment.md#the-stack)).
 - **How the image gets there.** CD builds the API image in GitHub Actions and pushes it to GHCR with a stack image and a monitoring image of the same tag; the stack image holds the commit's `compose.yaml`, `nginx.conf` and configuration folders, and `deploy/deploy.sh` on the VM pulls all three and starts them, so the VM needs neither the repository, DVC nor a DagsHub token, and its stack files never drift from the release ([Deployment](deployment.md#the-stack-files-on-the-vm)).
   The Deploy workflow's jobs on the VM run on a self-hosted runner there, which may run nothing but `deploy.sh` and hands it the job's token for the private package; the smoke check runs from outside ([EDN-94][edn]).
-  Rolling back is starting the previous tag with its stack files, which `deploy.sh` does on its own when a new tag does not come up healthy; when GHCR cannot be reached, a laptop can stream the API image and the stack image with `docker save | ssh docker load`, but `deploy.sh` still pulls the monitoring image of a release that has one from GHCR, and stops with nothing changed when it cannot ([Fallback without GHCR](deployment.md#every-deploy)).
+  Rolling back is starting the previous tag with its stack files, which `deploy.sh` does on its own when a new tag does not come up healthy; when GHCR cannot be reached, a laptop can build the three images and stream them with `docker save | ssh docker load`, and `deploy.sh` then finds all three on the VM and pulls none of them ([Fallback without GHCR](deployment.md#every-deploy)).
 
 ## Patterns
 

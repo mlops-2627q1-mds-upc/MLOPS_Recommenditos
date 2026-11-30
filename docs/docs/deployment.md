@@ -292,11 +292,11 @@ Verified on 2026-10-30 by the first bootstrap and deploy ([#134](https://github.
 
 ### How the image gets there
 
-[Continuous delivery](#continuous-delivery) pushes the release of every merge to GHCR, and the VM pulls it from there: `deploy/deploy.sh` on the VM pulls the commit's API image and stack image, logged in with a token it is handed for those pulls, and starts them.
+[Continuous delivery](#continuous-delivery) pushes the release of every merge to GHCR, and the VM pulls it from there: `deploy/deploy.sh` on the VM pulls the commit's API, stack, and monitoring images, logged in with a token it is handed for those pulls, and starts them.
 The VM therefore needs Docker, `deploy.sh`, the stack's `.env` and the [runner](#turn-continuous-deployment-on), and none of the repository, uv, DVC, a DagsHub token or a lasting registry credential, which would otherwise sit on a shared university machine.
 The stack files reach it with every release ([The stack files on the VM](#the-stack-files-on-the-vm)).
 It also keeps the DVC cache and the build cache off the VM's 20 GB disk (NFR-04).
-When GHCR cannot be reached, a laptop builds the image and streams it to the VM with `docker save | ssh docker load` instead ([Every deploy](#every-deploy)).
+When GHCR cannot be reached, a laptop builds the three images and streams them to the VM with `docker save | ssh docker load` instead ([Every deploy](#every-deploy)).
 
 ### First time: bootstrap a fresh VM
 
@@ -368,23 +368,30 @@ The drill's tags are full commit SHAs, the only tags `deploy.sh` accepts.
 On a laptop on 2026-10-22, `deploy.sh deploy` of the broken tag returned 7 s after it started, with the previous tag serving again; on the VM on 2026-10-30 the same drill by hand took 8.2 s ([measurements](#the-stack)).
 CI's integration job runs beside the `Tests` job, which took 5 minutes on the pull request that added the drill, so the drill does not lengthen a CI run.
 
-**Fallback without GHCR.** From the repository root, at the commit to deploy, after `uv run dvc pull models/lgbm-basic data/processed/comparables.parquet`, the release is built locally, given the names the VM's `.env` expects and streamed to the VM:
+**Fallback without GHCR.** CD builds three images of a release, and so does the laptop: the API image, the stack image, and the monitoring image of [the replay and the drift job](monitoring.md#replay).
+From the repository root, at the commit to deploy, after `uv run dvc pull models/lgbm-basic data/processed/comparables.parquet data/monitoring` (the monitoring image bakes `data/monitoring/` in, and its build fails without it), the release is built locally, given the names the VM's `.env` expects and streamed to the VM:
 
 ```bash
 TAG=$(git rev-parse HEAD)
-IMAGE=ghcr.io/mlops-2627q1-mds-upc/mlops_recommenditos/api
-STACK=ghcr.io/mlops-2627q1-mds-upc/mlops_recommenditos/stack
+NAMESPACE=ghcr.io/mlops-2627q1-mds-upc/mlops_recommenditos
+IMAGE=$NAMESPACE/api
+STACK=$NAMESPACE/stack
+MONITORING=$NAMESPACE/monitoring
 make image IMAGE_TAG=$TAG                    # recommenditos-api:<full commit SHA>
 docker tag recommenditos-api:$TAG $IMAGE:$TAG
 docker build -f deploy/stack.Dockerfile -t $STACK:$TAG deploy
-docker save $IMAGE:$TAG $STACK:$TAG | gzip | ssh recommenditos@<vm> docker load
+docker build -f monitoring/Dockerfile -t $MONITORING:$TAG .
+docker save $IMAGE:$TAG $STACK:$TAG $MONITORING:$TAG | gzip | ssh recommenditos@<vm> docker load
 ssh recommenditos@<vm> ./deploy.sh deploy $TAG
 make smoke SMOKE_URL=http://<vm-host>:<port>
 ```
 
-`deploy.sh` finds both images on the VM and pulls neither.
+The commands are CD's build steps without CD's cache and labels: `deploy.sh` reads no label, and the build argument `DEBIAN_ARCHIVE_STATE` only keys the cache of the apt layer, so a local build leaves it out.
+`deploy.sh` looks for every image of the release in its namespace, the three of them, and pulls each one the VM lacks, with the registry token when it is given one.
+With all three loaded it pulls none of them; it stops with "pulling <image> failed; nothing changed" when one is missing and GHCR cannot be reached, so a laptop that sends only two images fails at the third.
+The images of other registries (nginx, Prometheus, cAdvisor, node-exporter, Alertmanager, Grafana) are not in that namespace: `docker compose up` pulls those itself when the VM lacks them, which needs their registries, and nothing here has checked that the VM has them.
 On Windows, run these in Git Bash or WSL: Windows PowerShell 5 corrupts binary data in a pipe.
-Without either, save to a file instead: `docker save -o api.tar $IMAGE:$TAG`, `scp api.tar recommenditos@<vm>:`, `ssh recommenditos@<vm> docker load -i api.tar`.
+Without either, save to a file instead: `docker save -o release.tar $IMAGE:$TAG $STACK:$TAG $MONITORING:$TAG`, `scp release.tar recommenditos@<vm>:`, `ssh recommenditos@<vm> docker load -i release.tar`.
 
 ### A release that needs a new variable in `.env`
 
@@ -480,7 +487,7 @@ Prometheus publishes no port; [Monitoring](monitoring.md#reachable-only-inside-t
 
 After a change to `.env`, `./deploy.sh deploy <the tag that runs>` starts the stack again with it, with the stack files that run.
 `rollback` goes back one step, to the tag and the stack files that ran before the last deploy; to go further back, deploy an older tag.
-After a successful deploy, `deploy.sh` removes the API and stack images of the tags it deployed before, except the one that runs and the previous one, since each costs disk, of which there is 20 GB; any other tag can be pulled again.
+After a successful deploy, `deploy.sh` removes the images of the tags it deployed before (the API, stack, and monitoring image of each), except the one that runs and the previous one, since each costs disk, of which there is 20 GB; any other tag can be pulled again.
 It leaves the images of Prometheus, cAdvisor and node-exporter alone, so after an update of one, its old version stays until `docker image prune` removes the images no container uses (366 MB for the three on 2026-11-04).
 
 ### Turn continuous deployment on
