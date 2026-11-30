@@ -173,8 +173,7 @@ The observed prices reach only the monitor: no pipeline stage reads the predicti
 The Retrain workflow runs only from \texttt{main} and only when a person starts it (EDN-92).
 On a GitHub-hosted runner it runs \texttt{dvc repro}, logs the runs to MLflow on DagsHub, pushes the artefacts to the DVC remote and the new \texttt{dvc.lock} to a branch, and its summary gives the gate verdict and a link that opens the prefilled promotion pull request.
 A person opens that pull request and, after a review, merges it, which promotes the model; a required check blocks the merge unless the committed \texttt{metrics.json} says the gate passed for the model \texttt{params.yaml} promotes, so a rejected model cannot be merged by mistake.
-The merge to \texttt{main} starts CI, then CD, which bakes the model into the image (EDN-08) and runs NFR-11's test on the new monitoring samples before it pushes, then Deploy, whose smoke check holds \texttt{/health} to the model version that \texttt{dvc.lock} records and puts the previous release back when it fails.
-A rollback is the same Deploy workflow started with the previous release tag.
+\Cref{sec:m5-cicd} describes the release that follows a merge, and the rollback.
 Automating the whole loop would need a trigger that starts Retrain on an alert and a step that opens and merges the promotion pull request when the gate passes; the gate and the required check already stop a rejected model.
 EDN-12 keeps a person at both points instead.
 
