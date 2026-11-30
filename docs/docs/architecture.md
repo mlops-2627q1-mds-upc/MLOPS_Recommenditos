@@ -56,6 +56,7 @@ flowchart LR
     u_team --- u_deploy
     u_retrain -.->|"«include»"| u_gate
     u_watch --- u_better
+    u_retrain --- u_gha
     u_gate --- u_gha
     u_deploy --- u_gha
     u_gate ~~~ u_better
@@ -65,7 +66,8 @@ flowchart LR
 ```
 
 - **End users.** A seller values a car they own (UC1); a buyer asks what a car with the fields they care about costs and which listings are like it (UC2); both reach the API only through nginx.
-- **The team.** Retraining and promotion are started by a person; the promotion gate is a required check that GitHub Actions runs on the pull request, and it has to pass before the merge (FR-15, [EDN-12][edn]).
+- **The team.** A person starts the Retrain workflow by hand; GitHub Actions reproduces the pipeline on a GitHub-hosted runner, and the person opens and merges the promotion pull request (FR-15, [EDN-12][edn], [EDN-92][edn]).
+  The promotion gate is a required check that GitHub Actions runs on that pull request, and it has to pass before the merge.
   Every merge to `main` that changes more than `docs/`, `reports/` and the Markdown files at the top level is deployed by CD, which runs on GitHub Actions and puts the previous tag back when the new one fails its smoke check (NFR-13).
 - **Replay and watching.** There are no real users who report the price a car sold at, so the team starts the replay job by hand: it sends held-out listings through nginx as valuations (`/v1/predict` and `/v1/price-range`) and their observed prices as feedback (NFR-11).
   `/v1/feedback` is called from inside the Compose network by the replay job and by the integration suite.
@@ -413,13 +415,13 @@ flowchart TB
     d_user -->|"HTTP, port 40520"| d_nat
     d_uptime -.->|"/health"| d_nat
     d_nat -->|"host port 8080"| d_proxyc
-    d_laptop -.->|"SSH tunnel"| d_graf
+    d_laptop -.->|"SSH tunnel<br/>to Grafana"| d_vm
     d_laptop -.->|"fallback: docker save, ssh, docker load<br/>of the API and stack image"| d_vm
     d_ghcr -->|"deploy.sh pulls the release's<br/>three images"| d_vm
     d_proxyc -->|"api:8000"| d_apic
     d_replayc -->|"valuations"| d_proxyc
     d_replayc -->|"feedback"| d_apic
-    d_prom -.->|"scrapes /metrics"| d_apic
+    d_prom -.->|"scrapes<br/>/metrics"| d_apic
     d_graf -.->|"queries"| d_prom
     d_prom -->|"webhook"| d_discord
     d_apic --- d_tmpfs
