@@ -1368,30 +1368,31 @@ How to add an entry:
 
 ### EDN-95: CI fails on fixable image vulnerabilities, and the containers run locked down
 
-> **Revised on 2026-11-30**: nginx comes from upstream's new repository.
+> **Revised on 2026-11-30**: new nginx repository.
 >
 - **Date:** 2026-10-22
 - **Milestone:** M5: Model Packaging
 - **Activity / Topic:** CI/CD, Security, Containerization
 - **Participants:** @lukas2510 delegated the M5 work under his account; the AI wrote #199 and #200, chose the implementation and merged PRs #210 and #212; @lukas2510 chose nginx's new image on 2026-11-30
-- **Decision:** trivy scans the stack's images in every integration run that builds them and in CD before the push.
+- **Decision:** trivy scans the stack's images in every integration run building them and in CD before pushing.
   It fails on fixable HIGH or CRITICAL findings and counts the others; the tool refuses `.trivyignore` entries without reason and expiry.
   A canary scan of a 2023 image must fail.
   Dependabot moves pinned images; nginx's is upstream's new `nginx/nginx-unprivileged`.
-  Every service runs read-only, without capabilities, and with `no-new-privileges` and memory and process limits.
+  Every service runs read-only, without capabilities, with `no-new-privileges` and memory and process limits.
 - **Alternatives considered:**
-  - `aquasecurity/trivy-action`: its tags were moved to a credential stealer ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)), so trivy is a release binary pinned by SHA-256.
-  - Waiting for the VM load test (#143): laptop measurements sufficed, and the VM run kept 768 MiB.
-  - Our own nginx image with `apk upgrade` ([PR #238](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/238)): a second image to maintain, and it leaves nginx at 1.30.6.
+  - `aquasecurity/trivy-action`: its tags were moved to a credential stealer ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)), so trivy is a SHA-256-pinned release binary.
+  - Waiting for the VM load test (#143): laptop measurements sufficed, and it kept 768 MiB.
+  - Own nginx image with `apk upgrade` ([PR #238](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/238)): a second image to maintain, still on nginx 1.30.6.
   - Accepting nginx's six findings: keeps the vulnerable version.
   - Official `nginx` slim image: not unprivileged, so user, pid, and temp paths need our configuration.
-- **Rationale:** Counting unfixed findings keeps Debian's open CVEs from blocking pull requests.
-  nginx 1.30.8 fixes the six findings without changing its configuration.
+- **Rationale:** Counting unfixed findings keeps Debian's open CVEs from blocking PRs.
+  The API's 768 MiB limit is 1.2 to 1.3 times its two-worker laptop peak (606 to 634 MiB), below NFR-04's 1 GB.
+  nginx 1.30.8 fixes the six findings without configuration changes.
 - **AI involvement:** Alternative generation, Alternative assessment, Solution generation, Other: wrote the issues
 - **Response to AI:** Accepted
-- **Assessment of the AI contribution:** AI wrote the issues, built the scan, Dependabot file, and hardening, chose how to install and run trivy, measured the limits, and merged the pull requests.
+- **Assessment of the AI contribution:** AI wrote the issues, scan, Dependabot file, and hardening, chose how to install and run trivy, measured the limits, and merged the PRs.
   Two independent review agents raised five should-fix points, all fixed; no human code review.
-  For nginx, AI found the archived repository and compared four options; Lukas took the recommended one unchanged.
+  AI found nginx's repository archived and compared four options; Lukas took the recommendation unchanged.
   The orchestrator re-checked both repositories' status, the digest, and [upstream's move](https://github.com/nginx/docker-nginx-unprivileged/pull/428), not the findings' reachability.
 - **AI interaction evidence:** Claude Code sessions of 2026-10-22.
   Scope prompt: "please look at what is needed for milestone 5. also look at the demo repo and what is in it. then create issues for M5" (translated from German).
