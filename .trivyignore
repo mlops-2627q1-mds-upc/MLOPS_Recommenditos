@@ -89,15 +89,6 @@ CVE-2026-28377 exp:2027-01-31
 # Quadratic time parsing crafted HTML, a denial of service: no binary that runs parses HTML a stranger sends.
 CVE-2026-78661 exp:2027-01-31
 
-# musl and zlib in the Alpine layers of nginx-unprivileged:1.30-alpine-slim and
-# cAdvisor v0.60.6 (deploy/compose.yaml): Alpine has the fixes, but no image of
-# either tag is rebuilt with them on 2026-11-07, and building our own nginx
-# image was ruled out (EDN-95).
-# musl's regcomp() with an untrusted regular expression: nginx compiles its regular expressions, all from its own configuration, with PCRE2 and imports no regcomp; neither cadvisor nor its libpfm imports it.
-CVE-2026-107891 exp:2027-01-31
-# zlib's gzwrite()/gzprintf() path: nginx imports zlib's deflate and inflate but no gz* function, cadvisor links no zlib. The API and monitoring images take the fixed zlib1g (Dockerfile), and CVE-2026-76844, fixed by the same package and not accepted, still fails the scan if zlib1g regresses there.
-CVE-2026-85091 exp:2027-01-31
-
 # krb5-libs 1.22.1-r0 in the Alpine layer of cAdvisor v0.60.6
 # (deploy/compose.yaml): Alpine ships the fix in 1.22.3-r0, but no image of the
 # tag is rebuilt with it on 2026-11-11. Nothing that runs in the container loads
