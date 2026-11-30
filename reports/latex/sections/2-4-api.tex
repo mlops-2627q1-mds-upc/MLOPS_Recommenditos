@@ -19,6 +19,196 @@
 
 \tbd{logical and physical architecture with diagrams}
 
+% The five diagrams of this section are drawn here in TikZ, with the colours of
+% recommenditos/plots.py, as the loop of Section 2.6.3 is. `system view` holds
+% the styles they share; they exist only inside a picture that names it.
+\newcommand{\kw}[1]{\guillemotleft#1\guillemotright}
+\tikzset{
+  system view/.style={
+    font=\sffamily\scriptsize, text=figink,
+    ln/.style={draw=figinksecondary, line width=0.6pt},
+    box/.style={draw=figmuted, line width=0.5pt, align=center, inner sep=2pt},
+    ml/.style={fill=figmark!20},
+    lab/.style={font=\sffamily\scriptsize\itshape, text=figinksecondary, align=center, inner sep=1pt},
+    flow/.style={ln, -{Stealth[length=2mm]}},
+    dep/.style={ln, dashed, -{Straight Barb[length=1.6mm]}},
+  },
+}
+% A stick figure: \actor{node name}{its chest}{its label}. An association starts
+% at its (name-e) or (name-w).
+\newcommand{\actor}[3]{%
+  \draw[ln] (#2) ++(0,1.9mm) circle[radius=1mm] ++(0,-1mm) -- ++(0,-2.7mm) coordinate (#1-hip)
+    (#1-hip) -- ++(-1.4mm,-2.1mm) (#1-hip) -- ++(1.4mm,-2.1mm)
+    (#2) ++(-1.7mm,0) coordinate (#1-w) -- ++(3.4mm,0) coordinate (#1-e);
+  \node[align=center, inner sep=1pt, anchor=north] at ([yshift=-2.3mm]#1-hip) {#3};}
+% The top and side faces of a UML node (a box in 3D). Call it after the node and
+% before the nodes inside it: on a background layer, a filled parent hides them.
+\newcommand{\cube}[1]{\draw[draw=figmuted, line width=0.5pt, fill=figmuted!15]
+  (#1.north west) -- ++(1.5mm,1.5mm) -| ([shift={(1.5mm,1.5mm)}]#1.south east)
+  -- (#1.south east) -- (#1.north east) -- cycle (#1.north east) -- ++(1.5mm,1.5mm);}
+
+\begin{figure}[ht]
+  \begin{minipage}[b]{57mm}
+    \centering
+    \begin{tikzpicture}[system view, x=1mm, y=1mm]
+      \draw[draw=figmuted, line width=0.5pt] (-16,7) rectangle (16,-51.5);
+      \node[anchor=north, inner sep=2pt] at (0,7) {\textbf{Recommenditos system}};
+      \foreach \n/\y/\t in {value/0/Value a car, range/-6.3/Get a price range,
+        comparables/-12.6/Find comparables, replay/-18.9/Replay listings,
+        watch/-25.2/Watch the service, deploy/-31.5/Deploy or roll back,
+        retrain/-37.8/Retrain and promote, gate/-47.4/Pass the gate} {
+        % The label is a node of its own, because an ellipse that holds it would be too wide.
+        \node[box, ellipse, inner sep=0pt, minimum width=29.6mm, minimum height=5.3mm] (\n) at (0,\y) {};
+        \node[inner sep=0pt] at (0,\y) {\strut\t};}
+      \draw[dep] (retrain) -- node[lab, right, xshift=1pt] {\kw{include}} (gate);
+      \actor{seller}{-22.4,2.3}{Seller}
+      \actor{buyer}{-22.4,-10.2}{Buyer}
+      \actor{team}{-22.4,-30.6}{Team\\member}
+      \actor{better}{22.9,-21}{\kw{system}\\Better\\Stack}
+      \actor{github}{22.9,-43.2}{\kw{system}\\GitHub\\Actions}
+      \foreach \a/\u in {seller/value, buyer/range, buyer/comparables,
+        team/replay, team/watch, team/deploy, team/retrain}
+        \draw[ln] (\a-e) -- (\u.west);
+      \foreach \a/\u in {better/watch, github/deploy, github/retrain, github/gate}
+        \draw[ln] (\a-w) -- (\u.east);
+    \end{tikzpicture}
+    \caption{Use cases. Sellers and buyers ask about cars. Running and improving the system is the team's work, with two outside services. The replay covers the feedback endpoint.}
+    \label{fig:m4-use-cases}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{99mm}
+    \centering
+    \begin{tikzpicture}[system view, x=36.2mm, y=23.5mm,
+        part/.style={box, rounded corners=2pt, text width=25mm, minimum height=13.6mm},
+      ]
+      \node[part, ml] (pipeline) at (0,0) {\kw{ML}\\\textbf{DVC pipeline}\\trains, evaluates};
+      \node[part, ml] (bundle) at (1,0) {\kw{ML}\\\textbf{Model bundle}\\\textbf{and index}\\pinned by \texttt{dvc.lock}};
+      \node[part, ml] (gate) at (2,0) {\kw{ML}\\\textbf{Promotion gate}\\required check on\\the pull request};
+      \node[part, ml] (monitor) at (0,-1) {\kw{ML}\\\textbf{Monitor}\\drift, error, and\\coverage};
+      \node[part, ml] (mlflow) at (1,-1) {\kw{ML}\\\textbf{MLflow}\\one run per\\model variant};
+      \node[part] (cicd) at (2,-1) {\textbf{CI and CD}\\test, build,\\and deploy};
+      \node[part] (log) at (0,-2) {\textbf{Prediction log}\\SQLite};
+      \node[part] (api) at (1,-2) {\textbf{nginx, API routes}\\check, answer,\\and log};
+      \node[part, ml] (served) at (2,-2) {\kw{ML}\\\textbf{ServedModel}\\and the index of\\comparables};
+      \draw[flow] (pipeline) -- (bundle);
+      \draw[flow] (bundle) -- (gate);
+      \draw[flow] (gate) -- node[lab, left, xshift=-1pt] {merge = promotion} (cicd);
+      \draw[flow] (cicd) -- node[lab, left, xshift=-1pt] {image} (served);
+      \draw[flow] (served) -- node[lab, above] {result} (api);
+      \draw[flow] (api) -- node[lab, above] {row} (log);
+      \draw[flow] (log) -- node[lab, right, xshift=1pt] {answers and\\observed prices} (monitor);
+      \draw[flow] ([xshift=-10mm]monitor.north) -- node[lab, right, xshift=1pt] {alert: a person\\starts Retrain} ([xshift=-10mm]pipeline.south);
+      \draw[flow] ([yshift=-4mm]pipeline.east) -- ++(4.7mm,0) |- (mlflow.west);
+    \end{tikzpicture}
+    \caption{Logical view. A merge promotes a model, and the routes reach the model only through \texttt{ServedModel}. \kw{ML} and a tint mark a part that trains, evaluates, holds, serves, or monitors the model, or holds the data the API answers from. An arrow shows what flows or starts next; \cref{fig:m6-loop} has the steps.}
+    \label{fig:m4-logical}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[system view, x=1mm, y=1mm,
+      container/.style={box, fill=white, text width=19mm, minimum height=9mm},
+      outside/.style={box, fill=white, text width=19mm, minimum height=9mm},
+    ]
+    \node[box, fill=white, minimum width=89mm, minimum height=54mm] (vm) at (0,2) {}; \cube{vm}
+    \node[anchor=north west] at (vm.north west) {\kw{device} \textbf{FIB VM}};
+    \node[box, fill=white, minimum width=85mm, minimum height=46.4mm] (compose) at (-0.5,0) {}; \cube{compose}
+    \node[anchor=north west] at (compose.north west) {\kw{execution environment} \textbf{Docker Compose}};
+    \node[container] (proxy) at (-30.6,13.6) {\textbf{proxy}\\nginx};
+    \node[container] (api) at (-0.5,13.6) {\textbf{api}\\FastAPI, model};
+    \node[container] (log) at (29.6,13.6) {\textbf{prediction-log}\\SQLite volume};
+    \node[container] (alertmanager) at (-30.6,-1.6) {\textbf{alertmanager}};
+    \node[container] (prometheus) at (-0.5,-1.6) {\textbf{prometheus}};
+    \node[container] (monitor) at (29.6,-1.6) {\textbf{monitor}\\drift job};
+    \node[container] (grafana) at (-30.6,-16.8) {\textbf{grafana}};
+    \node[container] (exporters) at (29.6,-16.8) {\textbf{node-exporter},\\\textbf{cadvisor}};
+    \foreach \n/\x/\y/\t in {clients/-69.7/13.6/{\textbf{Users},\\\textbf{Better Stack},\\\textbf{smoke check}},
+      discord/-69.7/-1.6/\textbf{Discord}, laptop/-69.7/-16.8/\textbf{Team laptop},
+      ghcr/67.7/18.5/{\textbf{GHCR}\\image registry},
+      actions/67.7/0.5/{\textbf{GitHub Actions}\\CI, CD, Retrain},
+      dagshub/67.7/-19/{\textbf{DagsHub}\\DVC, MLflow}} {
+      \node[outside] (\n) at (\x,\y) {\t}; \cube{\n}}
+    \draw[flow] ([xshift=1.5mm]clients.east) -- (proxy);
+    \draw[flow] (alertmanager) -- ([xshift=1.5mm]discord.east);
+    \draw[flow] ([xshift=1.5mm]laptop.east) -- (grafana);
+    \foreach \y/\t in {13.6/HTTP\\40520, -1.6/webhook, -16.8/SSH\\tunnel}
+      \node[lab, anchor=north] at (-51.2,\y-0.5) {\t};
+    \draw[flow] (proxy) -- (api);
+    \draw[ln] (api) -- node[lab, above] {file} (log);
+    \draw[ln] (monitor) -- node[lab, right, xshift=1pt] {file} (log);
+    \draw[ln] (monitor) -- node[lab, right, xshift=1pt] {file} (exporters);
+    \draw[flow] (prometheus) -- node[lab, right, xshift=1pt] {scrape} (api);
+    \draw[flow] (prometheus) -- node[lab, above] {alerts} (alertmanager);
+    \draw[flow] (grafana.east) -| node[lab, above, pos=0.25] {query} ([xshift=-4mm]prometheus.south);
+    \draw[flow] ([xshift=4mm]prometheus.south) |- node[lab, above, pos=0.75] {scrape} (exporters.west);
+    \foreach \n/\t in {ghcr/pull, actions/runner}
+      \draw[flow] ([xshift=1.5mm]vm.east |- \n) -- node[lab, below, yshift=-1pt, pos=0.45] {\t} (\n);
+    \draw[flow] ([yshift=1.5mm]actions.north) -- node[lab, right, xshift=1pt] {push} (ghcr);
+    \draw[flow] (actions) -- node[lab, right, xshift=1pt] {data,\\runs} ([yshift=1.5mm]dagshub.north);
+  \end{tikzpicture}
+  \caption{Deployment. One VM runs the whole stack, and its only public entry is nginx; the university's NAT forwards port 40520 to its port 8080. The VM has no link to DagsHub, so a model arrives only inside an image. Flat boxes are containers, except the volume. An arrow points from the side that opens the connection, over HTTP inside Compose and HTTPS to outside services unless labelled; a line without an arrowhead is a shared file. The smoke check runs on GitHub's side after each deploy. Not drawn: the replay, and Prometheus's scrapes of itself, Alertmanager, and Grafana.}
+  \label{fig:m4-deployment}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[system view, x=1mm, y=1mm,
+      class/.style={box, rectangle split, rectangle split parts=2,
+        rectangle split part align={center,left}, text width=#1, inner sep=2.5pt},
+      plain/.style={box, text width=#1, inner sep=2.5pt},
+      end/.style={ln, -{Triangle[open, length=2.6mm, width=2.6mm]}},
+    ]
+    \node[plain=21mm] (routes) at (0,-15.5) {\kw{module}\\\textbf{routes}};
+    \node[class=30mm, ml] (served) at (44,0) {\kw{ML}\\\textbf{ServedModel}\nodepart{two}load(), faults(),\\value(), price\_range()};
+    \node[class=35mm, ml] (lightgbm) at (92,0) {\kw{ML}\\\textbf{LightGBMModel}\nodepart{two}log\_price\_contributions()};
+    \node[class=20mm, ml] (model) at (134.5,0) {\kw{ML}\\\textbf{Model}\nodepart{two}predict\_eur()};
+    \node[class=30mm, ml] (index) at (44,-15.5) {\kw{ML}\\\textbf{ComparablesIndex}\nodepart{two}load(), search()};
+    \node[class=30mm] (log) at (44,-29) {\textbf{PredictionLog}\nodepart{two}record()};
+    \node[class=35mm] (store) at (92,-29) {\kw{protocol}\\\textbf{PredictionStore}\nodepart{two}record\_answer(),\\record\_feedback()};
+    \node[plain=20mm] (sqlite) at (134.5,-29) {\textbf{SqliteStore}};
+    \foreach \c in {served, index, log} \draw[dep] (routes.east) -- (\c.west);
+    \draw[dep] (routes.south) |- node[lab, above, pos=0.75] {feedback} ([yshift=-10.5mm]log.center) -| ([xshift=-12mm]store.south);
+    \draw[ln, {Diamond[length=3mm, width=1.8mm]}-] (served) -- (lightgbm);
+    \draw[end] (lightgbm) -- (model);
+    \draw[ln, -{Straight Barb[length=1.6mm]}] (log) -- (store);
+    \draw[end, dashed] (sqlite) -- (store);
+  \end{tikzpicture}
+  \caption{The main classes of the API, with \kw{ML} as in \cref{fig:m4-logical}. The routes are functions. They reach the model only through \texttt{ServedModel}, and the API stores answers and observed prices only through \texttt{PredictionStore}.}
+  \label{fig:m4-classes}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[system view, x=33mm, y=1mm,
+      head/.style={box, minimum height=5.5mm, anchor=south, text width=25mm},
+      call/.style={ln, -{Triangle[length=1.8mm, width=1.6mm]}},
+    ]
+    \foreach \i/\t in {0/Client, 1/nginx, 2/API route, 3/ServedModel, 4/PredictionLog} {
+      \node[head] (head\i) at (\i,0) {\textbf{\t}};
+      \draw[ln, dashed] (head\i.south) -- (\i,-41.5);}
+    \draw[call] (0,-5) -- node[lab, above] {POST /v1/predict} (1,-5);
+    \draw[call] (1,-5) -- node[lab, above] {POST /v1/predict} (2,-5);
+    % A UML note: a box with a folded corner, joined to its lifeline.
+    \draw[box, fill=white] (2.1,-7) -- (2.9,-7) -- ++(1.5mm,-1.5mm) |- (2.1,-11.5) -- cycle;
+    \draw[box] (2.9,-7) |- ++(1.5mm,-1.5mm);
+    \draw[ln, dashed] (2,-9.25) -- (2.1,-9.25);
+    \node[anchor=west, inner sep=2pt] at (2.1,-9.35) {invalid listing: 422};
+    \draw[call] (2,-16) -- node[lab, above] {value(listing)} (3,-16);
+    \draw[dep] (3,-20.5) -- node[lab, above] {price, explanation} (2,-20.5);
+    \draw[call] (2,-25) -- node[lab, above, pos=0.25] {record(listing, answer)} (4,-25);
+    \draw[ln] (-0.42,-27.5) rectangle (4.42,-40.5);
+    \draw[ln, fill=white] (-0.42,-27.5) -- ++(8mm,0) -- ++(0,-2.5) -- ++(-1.5mm,-1.5) -- (-0.42,-31.5) -- cycle;
+    \node[anchor=north west, inner sep=2pt] at (-0.42,-27.5) {\textbf{alt}};
+    \foreach \y/\guard/\reply in {-32.5/row written/{200, price}, -39/StoreError/{503, no price}} {
+      \node[lab, anchor=base west] at (3.08,\y) {[\guard]};
+      \draw[dep] (2,\y) -- node[lab, above] {\reply} (1,\y);
+      \draw[dep] (1,\y) -- node[lab, above] {\reply} (0,\y);}
+    \draw[ln, dashed] (-0.42,-34) -- (4.42,-34);
+  \end{tikzpicture}
+  \caption{A valuation. The API answers 200 only after the answer's row is in the prediction log, which \texttt{PredictionLog} writes through \texttt{SqliteStore}. If it cannot write the row, the client gets a 503 and no price (NFR-03). nginx sends a 503 of its own only while the API does not answer.}
+  \label{fig:m4-valuation}
+\end{figure}
+
 \paragraph{Cloud provider.}
 \label{sec:m4-cloud}
 We deploy on the FIB Virtech virtual machine that the course provides (EDN-17).
