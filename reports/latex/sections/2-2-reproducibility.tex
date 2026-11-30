@@ -47,7 +47,7 @@ Squash merge is the only merge method, so \texttt{main} has one commit per pull 
 With squash merge the pull request title becomes the commit message, so the commit message format of Conventional Commits \cite{conventional-commits} is checked twice: by a \texttt{commit-msg} hook locally and by a CI check on the title.
 
 Sixteen hooks are configured to run before a commit, and a seventeenth checks the commit message.
-They run \texttt{ruff} as linter and formatter, \texttt{mypy} for types (two hooks), \texttt{nbstripout} for removing notebook outputs, \texttt{hadolint}, \texttt{actionlint}, and \texttt{shellcheck} for Dockerfiles, workflows, and shell scripts, and \texttt{gitleaks} for finding secrets.
+They run \texttt{ruff} as linter and formatter, \texttt{mypy} for types (two hooks), \texttt{nbstripout} for notebook outputs, \texttt{hadolint}, \texttt{actionlint}, and \texttt{shellcheck} for Dockerfiles, workflows, and shell scripts, and \texttt{gitleaks} for secrets.
 The remaining seven check trailing whitespace, final newlines, YAML and TOML syntax, merge-conflict markers, line endings, and files over 1\,MB.
 CI runs the sixteen except \texttt{gitleaks} again on every file, and a separate CI job scans the whole history for secrets.
 
