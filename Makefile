@@ -250,8 +250,12 @@ SUBMISSION_LOGS = reports/latex/build/MLOps_Recommenditos_EDN.log \
 ## Build submission PDFs without guidance, and fail while a \tbd is left (the PDFs stay): make report-submit DELIVERABLE=initial|final
 .PHONY: report-submit
 report-submit:
+	@case "$(DELIVERABLE)" in initial|final) ;; *) \
+		echo "report-submit: DELIVERABLE must be initial or final, not '$(DELIVERABLE)'" >&2; exit 1 ;; esac
 	reports/latex/build.sh $(DELIVERABLE)
-	@left=$$(grep -h 'Unfilled placeholder' $(SUBMISSION_LOGS) | sort -u); \
+	@for log in $(SUBMISSION_LOGS); do [ -f "$$log" ] || { \
+		echo "report-submit: $$log is missing, so its placeholders cannot be checked" >&2; exit 1; }; done; \
+	left=$$(grep -h 'Unfilled placeholder' $(SUBMISSION_LOGS) | sort -u); \
 	if [ -n "$$left" ]; then \
 		echo "$$left"; \
 		echo "report-submit: the placeholders above are still in the $(DELIVERABLE) submission (logs: $(SUBMISSION_LOGS))" >&2; \
