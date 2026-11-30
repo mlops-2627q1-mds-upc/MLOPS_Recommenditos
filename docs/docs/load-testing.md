@@ -76,7 +76,7 @@ On a VM CodeCarbon may not find the virtual CPU in its TDP table and fall back t
 ## Run it locally
 
 ```bash
-uv run dvc pull data/processed/test.parquet models/lgbm-basic
+uv run dvc pull data/processed/test.parquet models/lgbm-basic data/processed/comparables.parquet data/monitoring
 make loadtest-bodies
 WEB_CONCURRENCY=2 make stack
 make loadtest LOADTEST_DURATION=60s LOADTEST_OUT=reports/loadtest/<name> \
