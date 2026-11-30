@@ -18,7 +18,8 @@ A solid arrow is a request or a write; a dashed arrow is a read, a scrape or a c
 ## Use cases
 
 Mermaid has no use-case diagram, so this one is a flowchart drawn as one: the actors stand outside the system boundary, the use cases are the rounded shapes inside it, and a plain line joins an actor to a use case it takes part in.
-It shows the three kinds of user the rest of the page serves: the end users of the public API, the team that changes the model and the code, and the monitoring that watches the running service.
+The boundary is the whole system, so the replay job and the drift job are parts of it, not actors.
+The actors are the three kinds of user the rest of the page serves, the sellers and buyers of the public API and the team that runs and changes the system, and two outside services that take part in it, Better Stack and GitHub Actions.
 
 ```mermaid
 flowchart LR
@@ -27,44 +28,48 @@ flowchart LR
         u_seller["<b>Seller</b><br/>«actor», end user"]
         u_buyer["<b>Buyer</b><br/>«actor», end user"]
         u_team["<b>Team member</b><br/>«actor»"]
-        u_cd["<b>CD</b><br/>«actor», GitHub Actions"]
-        u_replay["<b>Replay job</b><br/>«actor»"]
-        u_monitor["<b>Monitoring</b><br/>«actor», Better Stack,<br/>Prometheus, drift job"]
     end
 
-    subgraph u_system["Price component"]
-        u_uc1(["Value an owned car<br/>UC1, /v1/predict"])
-        u_uc2(["Get a price range<br/>UC2<br/>/v1/price-range"])
-        u_comp(["Find comparable listings<br/>UC2<br/>/v1/comparables"])
+    subgraph u_system["Recommenditos system"]
+        u_uc1(["Value a car<br/>UC1, /v1/predict"])
+        u_uc2(["Get a price range<br/>UC2, /v1/price-range"])
+        u_comp(["Find comparables<br/>UC2, /v1/comparables"])
+        u_replay(["Replay listings<br/>NFR-11"])
+        u_watch(["Watch the service<br/>NFR-05, FR-14"])
         u_retrain(["Retrain and promote a model<br/>FR-15"])
         u_gate(["Pass the promotion gate<br/>NFR-01"])
         u_deploy(["Deploy or roll back an image<br/>NFR-13"])
-        u_feedback(["Report an observed price<br/>/v1/feedback"])
-        u_watch(["Check health, scrape metrics<br/>/health, /metrics"])
-        u_drift(["Report drift, error, coverage<br/>FR-14"])
+    end
+
+    subgraph u_right[" "]
+        direction TB
+        u_better["<b>Better Stack</b><br/>«actor», «system»"]
+        u_gha["<b>GitHub Actions</b><br/>«actor», «system»"]
     end
 
     u_seller --- u_uc1
     u_buyer --- u_uc2
     u_buyer --- u_comp
+    u_team --- u_replay
+    u_team --- u_watch
     u_team --- u_retrain
     u_team --- u_deploy
-    u_cd --- u_deploy
     u_retrain -.->|"«include»"| u_gate
-    u_replay --- u_uc1
-    u_replay --- u_uc2
-    u_replay --- u_feedback
-    u_monitor --- u_watch
-    u_monitor --- u_drift
+    u_watch --- u_better
+    u_gate --- u_gha
+    u_deploy --- u_gha
+    u_gate ~~~ u_better
 
     classDef bare fill:none,stroke:none
-    class u_left bare
+    class u_left,u_right bare
 ```
 
 - **End users.** A seller values a car they own (UC1); a buyer asks what a car with the fields they care about costs and which listings are like it (UC2); both reach the API only through nginx.
-- **The team.** Retraining and promotion are started by a person and pass the promotion gate before the merge (FR-15, [EDN-12][edn]); every merge to `main` is deployed by CD, which puts the previous tag back when the new one fails its smoke check (NFR-13).
-- **Monitoring and the replay job.** There are no real users who report the price a car sold at, so the replay job sends held-out listings through nginx as valuations (`/v1/predict` and `/v1/price-range`) and their observed prices as feedback (NFR-11); monitoring checks `/health` and `/metrics`, and the drift job reports drift, error and interval coverage per window (FR-14).
+- **The team.** Retraining and promotion are started by a person; the promotion gate is a required check that GitHub Actions runs on the pull request, and it has to pass before the merge (FR-15, [EDN-12][edn]).
+  Every merge to `main` that changes more than `docs/`, `reports/` and the Markdown files at the top level is deployed by CD, which runs on GitHub Actions and puts the previous tag back when the new one fails its smoke check (NFR-13).
+- **Replay and watching.** There are no real users who report the price a car sold at, so the team starts the replay job by hand: it sends held-out listings through nginx as valuations (`/v1/predict` and `/v1/price-range`) and their observed prices as feedback (NFR-11).
   `/v1/feedback` is called from inside the Compose network by the replay job and by the integration suite.
+  Watching the service has three parts: Better Stack checks `/health` from outside, the team reads Grafana and the alerts in Discord, and the drift job, which Compose starts and which loops every 15 minutes, reports drift, error and interval coverage per window (FR-14).
 
 ## Logical view
 
@@ -96,18 +101,21 @@ flowchart TB
         l_mlflow[("<b>Experiment tracking</b><br/>[MLflow on DagsHub]")]
         l_bundle[("<b>Model bundle</b><br/>models/lgbm-basic,<br/>pinned by dvc.lock")]
         l_index[("<b>Comparables index</b><br/>[ComparablesIndex] listings,<br/>pinned by dvc.lock")]
+        l_ref[("<b>Drift reference</b><br/>10,000 training listings,<br/>pinned by dvc.lock")]
         l_gate{"<b>Promotion gate</b><br/>required CI check"}
         l_pipe -->|"params, metrics"| l_mlflow
         l_pipe -->|"writes"| l_bundle
         l_pipe -->|"builds"| l_index
+        l_pipe -->|"samples"| l_ref
         l_pipe -->|"evaluate: metrics.json, dvc.lock"| l_gate
     end
 
-    l_train -->|"merge to main, CD bakes the bundle and index into the image"| l_serve
+    l_train -->|"merge to main, CD bakes the bundle and index into the API image,<br/>the drift reference into the monitoring image"| l_serve
     l_serve -.->|"drift alert: a person starts the Retrain workflow"| l_train
+    l_ref -.->|"compared with each window"| l_drift
 
     classDef ml fill:#e3eefa,stroke:#2a6db0,color:#0b2e4f
-    class l_pipe,l_mlflow,l_bundle,l_index,l_gate,l_served,l_drift ml
+    class l_pipe,l_mlflow,l_bundle,l_index,l_ref,l_gate,l_served,l_drift ml
 ```
 
 - **Model registry.** There is none at run time ([EDN-08][edn]): `dvc.lock` on `main` pins the bundle the image is built with, so merging a pull request that changes it promotes a model, and `/health` reports the bundle's `dvc.lock` hash (FR-12).
@@ -143,6 +151,8 @@ flowchart TB
         log[("<b>Prediction log, feedback</b><br/>SQLite, WAL, volume")]
     end
 
+    monitor -.->|"reads, joins"| log
+    monitor -->|"latest window, textfile"| nodeexp
     client -->|"HTTP"| proxy
     uptime -.->|"/health"| proxy
     proxy -->|"other paths"| api
@@ -155,11 +165,9 @@ flowchart TB
     alertm -->|"webhook"| discord
     grafana -.->|"queries"| prom
     team -.->|"tunnel"| grafana
-    api -->|"loads at start"| bundle
-    api -->|"looks up"| comparables
+    api -.->|"loads at start"| bundle
+    api -.->|"looks up"| comparables
     api -->|"writes"| log
-    monitor -.->|"reads, joins"| log
-    monitor -->|"latest window, textfile"| nodeexp
 ```
 
 ### Build and delivery
@@ -169,27 +177,29 @@ flowchart TB
     b_dagshub[("<b>DagsHub</b><br/>DVC remote, MLflow")]
     b_dvc["<b>DVC pipeline</b><br/>[dvc repro]"]
     b_ci["<b>CI</b> [GitHub Actions]<br/>tests, Serving runtime,<br/>Promotion gate, Integration"]
-    b_laptop["<b>Team laptop</b><br/>make image<br/>fallback"]
+    b_laptop["<b>Team laptop</b><br/>make image"]
     b_cd["<b>CD</b> [GitHub Actions]<br/>build, push, deploy"]
     b_image[("<b>Release images</b> [GHCR]<br/>API (runtime, bundle, index),<br/>stack files, monitoring")]
+    b_vm["<b>FIB Virtech VM</b><br/>deploy.sh"]
 
     b_dvc <-->|"data, models, runs"| b_dagshub
     b_dvc -->|"dvc.lock, metrics.json<br/>in a pull request"| b_ci
     b_ci -->|"merge to main"| b_cd
     b_dvc -->|"models/lgbm-basic"| b_laptop
-    b_laptop -->|"docker build,<br/>the API image"| b_image
+    b_laptop -.->|"fallback: docker save, ssh,<br/>docker load of the API and stack image"| b_vm
     b_cd -->|"dvc pull, build, push"| b_image
+    b_image -->|"deploy.sh pulls all three"| b_vm
 ```
 
 | Container | Responsibility | Code |
 |-----------|----------------|-------------|
 | **Gateway** (nginx 1.30, unprivileged) | The only service whose port is reachable from outside the host; answers `/feedback` and `/metrics` with 403; sets security headers; its own 403, 413 and 503 are RFC 9457 problems without an `instance` (the request ID is in the `X-Request-ID` header), and a browser that accepts `text/html` gets an HTML page for the 503 | `deploy/nginx.conf` |
-| **Price API** (FastAPI, uvicorn; `WEB_CONCURRENCY` workers) | Validates and prices a request and explains the price (FR-08); `/v1/predict`, `/v1/price-range`, `/v1/comparables`, `/v1/makes`, `/v1/feedback`, `/`, `/health`, `/metrics`, `/docs` | `recommenditos/api/` |
+| **Price API** (FastAPI, uvicorn; `WEB_CONCURRENCY` workers) | Validates and prices a request and explains the price (FR-08); `/v1/predict`, `/v1/price-range`, `/v1/comparables`, `/v1/makes`, `/v1/feedback`, `/health`, `/metrics`, `/docs`; at `/` the web page, plain files in the image ([EDN-96][edn]) | `recommenditos/api/` |
 | **Model bundle** (directory in the image) | UC1 and UC2 boosters, interval offsets, feature pipeline; `/health` reports its `dvc.lock` hash (FR-12) | `Dockerfile`, `modeling/model.py` |
 | **Comparables index** (`data/processed/comparables.parquet`, copied into the image) | The training and validation listings `/v1/comparables` searches (FR-09) | `recommenditos/data/build_comparables.py` (stage `comparables`), `recommenditos/api/comparables.py` |
 | **Prediction log and feedback** (SQLite in WAL mode, named volume) | One row per answer (FR-13) and per observed price (FR-10), joined by request ID (FR-14) | `api/prediction_log.py` |
 | **Replay job** (service `replay`, Compose profile) | Started by hand: sends control listings and the `ES` holdout as `/v1/predict` and `/v1/price-range` requests through nginx, and each observed price to `/v1/feedback` at `api:8000` (NFR-11, EDN-100) | `monitoring/`, [Replay](monitoring.md#replay) |
-| **Drift job** (service `monitor`, Alibi Detect, loop container) | Every 15 minutes, input drift per window of logged requests, then error and interval coverage from the window's feedback (FR-14, EDN-14, EDN-101); stores the results in `monitor.db` and hands the latest to node-exporter's textfile collector | `monitoring/`, [Drift job](monitoring.md#drift-job) |
+| **Drift job** (service `monitor`, Alibi Detect, loop container) | Every 15 minutes, input drift per window of logged requests against the drift reference (10,000 training listings, stage `monitoring_samples`, baked into the monitoring image), then error and interval coverage from the window's feedback (FR-14, EDN-14, EDN-101); stores the results in `monitor.db` and hands the latest to node-exporter's textfile collector | `monitoring/`, [Drift job](monitoring.md#drift-job) |
 | **Prometheus, cAdvisor, node-exporter** | Prometheus scrapes the API's `/metrics`, cAdvisor (per container), node-exporter (the host), Alertmanager, Grafana and itself inside the network every 15 s and keeps at most 2 GB or 60 days; no published port (NFR-04, EDN-99) | `deploy/compose.yaml`, `deploy/prometheus/`, [Monitoring](monitoring.md#resource-monitoring) |
 | **Alertmanager** | Takes the alerts that Prometheus' tested rules fire and posts them to the team's Discord, each with what to do (#225, EDN-99); Grafana's own alerting is off; no published port | `deploy/alertmanager/`, [Alerts](monitoring.md#alerts) |
 | **Grafana** | Two provisioned dashboards, Service health and Model performance; its port is published on the host's `127.0.0.1` only and reached through an SSH tunnel | `deploy/grafana/`, [Grafana](monitoring.md#grafana) |
@@ -197,7 +207,7 @@ flowchart TB
 | **DVC pipeline** | Turns the raw listings into the model bundle, its metrics and the gate's verdict | `dvc.yaml`, [pipeline](pipeline.md) |
 | **DagsHub** | DVC remote for data and models; hosted MLflow for every run | [data versioning](data-versioning.md) |
 | **CI** (GitHub Actions) | On every pull request: lint, tests on Linux and Windows, Serving runtime, Promotion gate, integration tests through nginx | `.github/workflows/ci.yml` |
-| **CD** (GitHub Actions, GHCR) | On a merge to `main`, `cd.yml` builds and pushes three images, the API image, the stack image, which carries the commit's stack files, and the monitoring image of the replay and the drift job; `deploy.yml` then deploys them to the VM, runs the smoke check and puts the previous release back if it fails (NFR-13) | `.github/workflows/cd.yml` and `deploy.yml`; deploying to the VM has been on since 2026-10-30 ([Deployment](deployment.md#turn-continuous-deployment-on)) |
+| **CD** (GitHub Actions, GHCR) | On a merge to `main` that changes more than `docs/`, `reports/` and the Markdown files at the top level (a merge that touches only those is not built or deployed), `cd.yml` builds and pushes three images, the API image, the stack image, which carries the commit's stack files, and the monitoring image of the replay and the drift job; `deploy.yml` then deploys them to the VM, runs the smoke check and puts the previous release back if it fails (NFR-13) | `.github/workflows/cd.yml` and `deploy.yml`; deploying to the VM has been on since 2026-10-30 ([Deployment](deployment.md#turn-continuous-deployment-on)) |
 
 The API calls no other service at request time: no DagsHub, no MLflow.
 The state it keeps outside the image is the prediction log on its volume and the workers' metric files in a tmpfs, so a worker or the whole container can be restarted or replaced without losing a request's context.
@@ -206,7 +216,7 @@ The state it keeps outside the image is the prediction log on its volume and the
 
 The main classes of `recommenditos/api/` and the model they load from `recommenditos/modeling/`, with the members the routes use; the ML classes have the blue fill of the logical view.
 `FeatureSpace` is defined in `recommenditos/data/build_features.py`, the one class here outside `api/` and `modeling/`.
-The routes are functions, not classes, so they are drawn as one box: FastAPI hands each of them the objects the app holds through `Depends` (`api/dependencies.py`).
+The routes are functions, not classes, so they are drawn as one box: FastAPI hands each of them but `makes` the objects the app holds through `Depends` (`api/dependencies.py`); `makes` reads the answer that startup stored in `app.state.makes`.
 
 ```mermaid
 classDiagram
@@ -403,9 +413,9 @@ flowchart TB
     d_user -->|"HTTP, port 40520"| d_nat
     d_uptime -.->|"/health"| d_nat
     d_nat -->|"host port 8080"| d_proxyc
-    d_laptop -->|"docker save, ssh, docker load"| d_apic
     d_laptop -.->|"SSH tunnel"| d_graf
-    d_ghcr -->|"deploy.sh pulls the release's<br/>three images, on a merge to main"| d_vm
+    d_laptop -.->|"fallback: docker save, ssh, docker load<br/>of the API and stack image"| d_vm
+    d_ghcr -->|"deploy.sh pulls the release's<br/>three images"| d_vm
     d_proxyc -->|"api:8000"| d_apic
     d_replayc -->|"valuations"| d_proxyc
     d_replayc -->|"feedback"| d_apic
@@ -431,7 +441,7 @@ flowchart TB
   Everything else in the API container is the image, mounted read-only ([Deployment](deployment.md#the-stack)).
 - **How the image gets there.** CD builds the API image in GitHub Actions and pushes it to GHCR with a stack image and a monitoring image of the same tag; the stack image holds the commit's `compose.yaml`, `nginx.conf` and configuration folders, and `deploy/deploy.sh` on the VM pulls all three and starts them, so the VM needs neither the repository, DVC nor a DagsHub token, and its stack files never drift from the release ([Deployment](deployment.md#the-stack-files-on-the-vm)).
   The Deploy workflow's jobs on the VM run on a self-hosted runner there, which may run nothing but `deploy.sh` and hands it the job's token for the private package; the smoke check runs from outside ([EDN-94][edn]).
-  Rolling back is starting the previous tag with its stack files, which `deploy.sh` does on its own when a new tag does not come up healthy; a laptop can still stream an image with `docker save | ssh docker load`.
+  Rolling back is starting the previous tag with its stack files, which `deploy.sh` does on its own when a new tag does not come up healthy; when GHCR cannot be reached, a laptop can stream the API image and the stack image with `docker save | ssh docker load`, but `deploy.sh` still pulls the monitoring image of a release that has one from GHCR, and stops with nothing changed when it cannot ([Fallback without GHCR](deployment.md#every-deploy)).
 
 ## Patterns
 
@@ -487,6 +497,7 @@ The entries in the [EDN][edn] that shape this architecture:
 | EDN-93 | A hung API is ended by its healthcheck and restarted by Docker |
 | EDN-94 | CD deploys releases through a VM runner that may only run `deploy.sh` |
 | EDN-95 | CI fails on fixable image vulnerabilities, and the containers run locked down |
+| EDN-96 | The web page ships in the API image as plain files, without a framework |
 | EDN-99 | Prometheus and two exporters in every stack, Grafana through SSH, alerts to Discord |
 | EDN-100 | Held-out listings are replayed by hand from a Compose profile |
 | EDN-101 | A loop container tests each window for drift and keeps the results in SQLite |
