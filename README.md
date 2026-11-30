@@ -17,7 +17,7 @@ It covers two use cases:
 
 We train on the [AutoScout24 Car Listings Dataset (2025 snapshot)](https://zenodo.org/records/17643343): about 118,000 listings from 8 European countries.
 The scope is used passenger cars of the makes with enough data behind them, which is mostly premium brands.
-The Spanish listings of 40 % of the Spanish sellers are held out as a "new market", so we can show that our monitoring actually detects drift and that retraining fixes it.
+The Spanish listings of 40 % of the Spanish sellers are held out as a "new market", so we can show that our monitoring actually detects drift and that retraining lowers the error on these listings.
 
 The course grades how well we apply MLOps practices, not model accuracy.
 So we focus on clean, reproducible and well-justified engineering: data and model versioning, experiment tracking, testing, a containerised API, CI/CD and monitoring.

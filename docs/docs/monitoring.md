@@ -204,7 +204,7 @@ The job writes its results into node-exporter's [textfile collector](#the-textfi
 | Input drift, Drifted features | Whether any of the 23 features is below p 0.005 / 23, and how many are | [DriftDetected](#driftdetected) |
 | Real MdAPE | The window's MdAPE over its labelled answers, the alert's ceiling and the test MdAPE of its countries | [ModelErrorHigh](#modelerrorhigh) |
 | Range coverage | The share of the window's labelled ranges that hold the observed price, the alert's floor and the nominal level | [ModelCoverageLow](#modelcoveragelow) |
-| ES share | The window's share of `ES` listings, the market the model was not trained on | - |
+| ES share | The window's share of `ES` listings | - |
 | Labelled answers and ranges | The window's answers and ranges with an observed price, red below the 200 and 300 a figure needs | - |
 | Window | Its number in `monitor.db` and when its last request was answered | - |
 | Last successful pass | How long ago a pass of the job last succeeded, red after 45 minutes | [MonitorStale](#monitorstale) |
