@@ -10,8 +10,8 @@ running API as a client would, and reports each listing's real price to
   so i.i.d. with the drift reference: normal traffic, a window of which the
   drift job must not flag (NFR-11). The model was fitted on them, so their
   error and coverage are in-sample and optimistic;
-- then, with `--then es`, the listings of the `ES` holdout (EDN-03), the market
-  the model never saw, which the drift job must flag.
+- then, with `--then es`, the listings of the `ES` holdout (EDN-03), the `ES`
+  dealers the model never saw, which the drift job must flag.
 
 Each listing is sent with the body the sample holds, the fields its listing has
 and nothing else, so the prediction log records what such a client sends

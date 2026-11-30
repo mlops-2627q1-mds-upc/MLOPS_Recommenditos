@@ -1275,8 +1275,8 @@ stages:
       size: 3589
     - path: recommenditos/api/schemas/common.py
       hash: md5
-      md5: d6412cab36c9589208460bfc13be430f
-      size: 13119
+      md5: 4bef8da22c76cb9ae1250dae440bf633
+      size: 13094
     - path: recommenditos/api/schemas/partial_listing.py
       hash: md5
       md5: c671fd1f9af94613f0a0bf317912b240
