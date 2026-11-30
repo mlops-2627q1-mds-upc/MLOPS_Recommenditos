@@ -198,12 +198,13 @@ No filter is relaxed, so a car outside every window gets an empty list; a `model
 Fields other than these four are checked like everywhere else and do not change which listings come back.
 
 The example of the OpenAPI document, a BMW 320 registered 2019-06 with 60,000 km and `k` 3, gets three listings of 2018 to 2020 with 59,000 to 60,000 km.
-The Golf of P1 above gets an empty list: of the 70,172 listings, 54 are Volkswagen Golfs, and none of them lies within the car's age and mileage window.
+The Golf of P1 above gets an empty list: of the 72,830 listings, 54 are Volkswagen Golfs, and none of them lies within the car's age and mileage window.
 
 The answer names the index it searched, `index.version` and `index.listings`, as `/health` does: the version is the md5 `dvc.lock` records for `data/processed/comparables.parquet`, which the `comparables` stage writes ([pipeline](pipeline.md#stages)).
 A service whose `RECOMMENDITOS_COMPARABLES_FILE` names no file values listings, answers `/v1/comparables` with a 503 problem and reports `"comparables": null` on `/health`.
 
-The real index holds 70,172 listings and takes 1.87 MiB on disk, which is what it adds to the image.
+The real index holds 72,830 listings and takes 1.90 MiB on disk, which is what it adds to the image.
+The following figures were measured on 2026-10-20, on the earlier index of 70,172 listings (1.87 MiB), and not repeated on the current one.
 A process that has built the app around `lgbm-basic` holds 338.7 MiB resident with the index and 272.9 MiB without it, so the index costs every uvicorn worker about 65.9 MiB of NFR-04's 1 GB container cap; it is read on one thread, because Arrow's thread pool added about 40 MiB more.
 Measured in-process with `TestClient` on the shared development laptop under a load average of about 3.5, over 1,200 requests built from test listings, 300 each make only, make and model, P1, and P1 with `k` 20, a request took p50 5.0 ms and p95 5.9 ms, with no shape above p95 6.0 ms; 2.7 % of the P1 requests got an empty list (`reports/analysis/comparables_footprint.py`).
 That is inside NFR-02's 300 ms, which the load test on the target VM checks.
