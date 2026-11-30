@@ -37,8 +37,8 @@ The removed rows had only changed the random split, and the estimate had never b
 At a significance level of 0.05, the test's false-alarm rate was already the 1 in 20 that NFR-11 allows, so the level is now 0.005 (EDN-14).
 
 Two decisions about DagsHub also failed a later check.
-The privacy premise of the raw-data decision was false (EDN-07, now part of EDN-25): DagsHub refuses anonymous access to public repositories too, and ours were public (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/28}{\#28}).
-The other decision chose the repository that was best in sync with GitHub, but Lukas's question showed that its owner was not on the team, and it was withdrawn the same day (EDN-19).
+The privacy premise of the raw-data decision was false (EDN-07, now part of EDN-25): DagsHub refuses anonymous access to public repositories too, and both mirrors of our repository were public (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/28}{\#28}).
+The other decision chose the mirror that was best in sync with GitHub, but Lukas's question showed that its owner was not on the team, and it was withdrawn the same day (EDN-19).
 
 \paragraph{Uneven distribution of work.}
 The retrospectives of sprints~1 and~2 call the work unevenly distributed, and those of sprints~3 and~5 call it concentrated.
@@ -56,7 +56,7 @@ The VM's SSH port answers only from the UPC network, so CD deploys through a run
 On its one vCPU, \texttt{/predict} took 210\,ms at p95, so NFR-02's target rose from 200 to 250\,ms (EDN-88).
 The dataset set another limit: four premium brands make up 82.9\,\% of its rows, and four of the 11 supported makes have too few test rows for SC-04 to check them.
 
-\paragraph{Problems that appeared only in operation.}
+\paragraph{Problems found by running the system.}
 The first retrain on a GitHub runner put the Ridge baseline outside NFR-06's tolerance, because its result depended on the thread count and the CPU.
 Two pull requests pinned both (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/253}{\#253}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/256}{\#256}), and a third dependence on the CPU was fixed in sprint~7 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/259}{\#259}).
 The retraining rehearsal on the VM showed two flaws in how the monitoring judges a window (\cref{sec:m6-feedback}).
@@ -74,32 +74,72 @@ The retrospectives of sprints~1 and~5 note that decisions were recorded as they 
 \subsection{Lessons learned and what we would do differently}
 \label{sec:retro-lessons}
 
-\paragraph{Land the contracts before the work that depends on them.}
-The single change that made the project move was landing the schema, the parameters, and the fixture as one ticket before anybody started on a stage.
-We would do that first next time rather than after a sprint of pull requests blocking each other.
+\Cref{tab:retro-actions} lists the action items of the retrospectives and how they ended.
+It leaves out the item to hold the ceremonies on Wednesdays, which was withdrawn on 2026-10-06.
+The recorded changes below come from these items.
 
-\paragraph{Measure a requirement before committing to it, not after.}
-Every requirement that made a claim about the data rather than about the system was wrong on first writing.
-Writing the acceptance criterion as something a script can run, and then running it, is what caught that; doing it after the requirement was agreed is what made it expensive.
+\begin{table}[ht]
+  \centering\small
+  \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.19\textwidth}@{}}
+    \toprule
+    Set in & Action item & Outcome & Record \\
+    \midrule
+    1 & Land the shared contracts first & Met in sprint~2 & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/32}{\#32}, retro~2 \\
+    \addlinespace[2pt]
+    1, 2 & Reserve EDN numbers on \texttt{main} first & Not met in sprint~2, met in sprints~3 and~5 & Retros~2, 3, and~5 \\
+    \addlinespace[2pt]
+    1 & Re-run analyses when the data scope changes & Two re-runs on record, but not one for every change & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/47}{\#47}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/344}{\#344} \\
+    \addlinespace[2pt]
+    1 & Every member owns a pipeline stage and writes its report section & Not carried out as planned: two tickets changed owner, and section owners were dropped & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/25}{\#25}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/38}{\#38}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/122}{\#122} \\
+    \addlinespace[2pt]
+    1, 3 & Every ticket gets its labels, milestone, and owner when it is written & Not always met; \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/117}{\#117} was corrected in sprint~5 & Retros~3, 5, and~7 (draft) \\
+    \addlinespace[2pt]
+    2, 3 & Every member owns a ticket in sprint~3, and one in Milestone~4 & Not met either time & Retros~3 and~5 \\
+    \addlinespace[2pt]
+    2 & Finish \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/88}{\#88} and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/89}{\#89} before \mbox{2026-10-13} & Met on 2026-10-12 & Retro~3 \\
+    \addlinespace[2pt]
+    3 & Every part of the sprint goal gets a ticket with an owner before the sprint & Not met in sprints~6 and~7 & Retros~6 and~7 (draft) \\
+    \addlinespace[2pt]
+    4, 5 & The VM gets a ticket with an owner, then three owners & Met, VM created on 2026-10-30 & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/134}{\#134}, retro~6 \\
+    \addlinespace[2pt]
+    5, 6 & Report section 2.4 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145}{\#145}) and the sprint~4 records (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/146}{\#146}) get owners & Not met: \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/146}{\#146} was closed without one, and the owner of \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145}{\#145} was still to be agreed on 2026-11-10 & Review~7, plan~8 \\
+    \addlinespace[2pt]
+    2, 3, 4, 7 & Check course dates; set an earlier cut-off for reported numbers; merge the report before the freeze and close its ticket the same day; agree the remaining owners and start the drafts & No outcome in the sprint records & None \\
+    \bottomrule
+  \end{tabularx}
+  \caption{The action items of the retrospectives of sprints~1 to~7. Set in: the sprint whose retrospective set the item. Retro, review, and plan, with the sprint's number: its entry in the sprint records. The retrospective of sprint~7 is an unconfirmed draft.}
+  \label{tab:retro-actions}
+\end{table}
 
-\paragraph{State the premise a decision rests on, and verify it.}
-Both decisions that had to be withdrawn were withdrawn for a premise, not for a measurement.
-The rule we now follow is to name the premise in the decision record and check it before recording, because the check is nearly always cheaper than the retraction.
+\paragraph{Put shared contracts first.}
+The retrospective of sprint~2 says that this worked.
+The recorded change is to land the contracts first, and to cut the tickets so that each one owns its files.
 
-\paragraph{A check has to sit where the value is consumed.}
-The synthetic fixture's first version was wrong in a way its own tests could not see, because the tests asserted that each edge case existed in the raw frame while the stages consume them after preprocessing, which deleted most of them.
-Asserting that each case survives the rules, rather than that it exists, is the form of the test that has signal.
-This also became the rule for working with coding agents: a ticket handed to an agent needs a local oracle, and an agent's claim decides nothing until it has been checked at the point the value is used.
+\paragraph{Name the owners before the sprint starts.}
+None of the items that should have spread the work across the whole team was carried out as planned.
+The VM item, with three named owners for one ticket, was met.
+The records give no reason for the difference.
+The recorded change is a ticket for every part of the sprint goal, with an owner and a criterion for when it is done.
 
-\paragraph{Make the process trace a by-product of the work.}
-Labels, milestones, and owners assigned when a ticket is written cost nothing; assigned at the sprint review they cost a reconstruction from the git history, and six tickets of sprint~1 never got them at all.
-The same applies to the ceremonies: holding them in the one session where the whole team is present is worth more than holding them on the day a document happened to name.
+\paragraph{Check a claim before relying on it.}
+NFR-11 first claimed properties of the data that nobody had measured (EDN-14).
+EDN-14, EDN-19, and EDN-107 also record wrong AI proposals or diagnoses, which measurements or Lukas's question corrected.
+Our \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/working-agreements.md}{working agreements} say that an agent's claim that decides something is checked before it is written down.
+Tests need the same care: the first tests of the synthetic fixture found every edge case in the raw data, but preprocessing would have deleted several of them (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
+The tests now check that the cases survive preprocessing.
 
-\paragraph{Reserve shared identifiers centrally.}
-Two branches handed out the same EDN identifier, and since the report cites those identifiers they cannot be renumbered afterwards without breaking the citation.
-Reserving the number on \texttt{main} before opening the branch is one line of process for a class of merge conflict that cannot be resolved cheaply.
+\paragraph{Test the whole chain on the target system.}
+The records show that the dependence on the CPU, the two flaws in judging a window, and the false memory alert were found on a GitHub runner or on the VM.
 
-\tbd{the team's additions after Milestones 4 to 6, and the one or two changes each member would make to how we worked}
+\paragraph{Keep the trace while working.}
+Six tickets of sprint~1 were closed without labels or milestones, and its trace had to be assembled from the git history.
+Two branches took the number EDN-19, so one entry was renumbered to EDN-27.
+The recorded changes are to complete each ticket when it is written, and to reserve EDN numbers in a small pull request of their own.
+
+\paragraph{Stop changes before a deadline.}
+The candidate model changed on the last day of sprint~3, after the report draft.
+The last pull request of the first report was merged two days into the freeze window.
+The recorded changes are to stop changes to reported numbers one day before the sprint ends, and to merge the last change before the freeze starts.
 
 \subsection{Concepts from other courses}
 \label{sec:retro-courses}
