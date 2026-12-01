@@ -38,7 +38,7 @@ A latency or error alert fires only when the share over the last minute stays ab
     Server errors & \texttt{ErrorRateHigh} above 1\,\% of answers (NFR-03); \texttt{ServerErrors} at 5 in 15 minutes at any traffic, since outside a test the API is almost idle. \\
     Memory running out & \texttt{ContainerMemoryNearLimit} when a container's processes hold 85\,\% of its limit, \texttt{HostMemoryLow} below 512\,MiB on the host, where without swap the kernel would kill a process next. \\
     Disk filling up & \texttt{DiskFreeLow} below NFR-04's 4\,GB floor, which is headroom and leaves time to act. \\
-    Monitoring itself failing & \texttt{TargetDown} for an exporter that cannot be scraped, \texttt{MonitorStale} for a drift job without a successful pass in 45 minutes. \\
+    Monitoring itself failing & \texttt{TargetDown} for a monitoring target that cannot be scraped, \texttt{MonitorStale} for a drift job without a successful pass in 45 minutes. \\
     \bottomrule
   \end{tabularx}
   \caption{What the resource monitoring expects to go wrong, and how it reports it. Thresholds and runbook: \texttt{docs/docs/monitoring.md}.}
