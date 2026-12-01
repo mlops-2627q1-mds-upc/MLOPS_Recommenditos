@@ -39,7 +39,7 @@ For the details, see:
 | Lukas Häußler | [@lukas2510](https://github.com/lukas2510) | <lukas.haeussler@estudiantat.upc.edu> | Product Owner, Scrum Master |
 | Kevin Adameit | [@kadameit](https://github.com/kadameit) | <kevin.adameit@estudiantat.upc.edu> | Development Team |
 | Urszula Sawczuk | [@ulasawczuk](https://github.com/ulasawczuk) | <urszula.wanda.sawczuk@estudiantat.upc.edu> | Development Team |
-| Michal Dudek | [@michudud04](https://github.com/michudud04) | <michal.feliks.dudek@estudiant.upc.edu> | Development Team |
+| Michal Dudek | [@michudud04](https://github.com/michudud04) | <michal.feliks.dudek@estudiantat.upc.edu> | Development Team |
 | Mark Atzberger | [@W11W11W11](https://github.com/W11W11W11) | <mark.welf.atzberger@estudiant.upc.edu> | Development Team |
 
 For questions about the project, reach out by email or open an issue.
