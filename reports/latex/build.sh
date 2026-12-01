@@ -22,7 +22,7 @@ summary() {
 	tbd=$(grep 'Unfilled placeholder' "build/$1.log" | sort -u | wc -l | tr -d ' ')
 	spare=$(sed -n 's/^Report: space left on the last page: //p' "build/$1.log")
 	body=$(sed -n 's/^Report: pages before the appendix: //p' "build/$1.log")
-	echo ">>> reports/latex/build/$1.pdf: $pages pages${body:+ ($body before the EDN appendix)}, $tbd distinct unfilled placeholders${spare:+, $spare left on the last page}"
+	echo ">>> reports/latex/build/$1.pdf: $pages pages${body:+ ($body before the appendix)}, $tbd distinct unfilled placeholders${spare:+, $spare left on the last page}"
 }
 
 # Intermediate files from another TeX Live version (e.g. Docker vs. a local
