@@ -22,7 +22,7 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{discord-memory-alert.png}
-  \caption{ContainerMemoryNearLimit firing and resolving for the API on 2026-11-17, while the rule still divided the working set, which counts kernel caches, by the memory limit. A resolved post repeats the last value that fired. These alerts were false, and the rule now divides the memory of the container's processes (EDN-107).}
+  \caption{ContainerMemoryNearLimit firing and resolving for the API on 2026-11-17, while the rule still divided the working set, which counts kernel caches, by the memory limit. A resolved post shows the last value measured while the alert fired, which was still above 90\,\%. These alerts were false, and the rule now divides the memory of the container's processes (EDN-107).}
   \label{fig:app-discord-memory}
 \end{figure}
 
@@ -40,16 +40,18 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
   \label{fig:app-grafana-model}
 \end{figure}
 
-\begin{figure}[ht]
+% web-page-{form,result}.png: the two columns of one full-length capture of the live page at twice the screen resolution.
+\begin{figure}[p]
   \centering
-  \includegraphics[width=\textwidth]{web-page-estimate.png}
-  \caption{The \href{http://nattech.fib.upc.edu:40520}{web page} on 2026-12-01 with its example listing: the estimate and its 90\,\% range, with the eight similar listings as circles.}
-  \label{fig:app-web-estimate}
+  % A frame, because the page's near-white background has no edge on paper.
+  {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{web-page-form.png}}}
+  \caption{The form of the \href{http://nattech.fib.upc.edu:40520}{web page} on 2026-12-01, filled with its example listing and with the optional details open. Its options and number limits come from \texttt{/openapi.json}, and the Model field suggests the model names that \texttt{/v1/makes} lists for the chosen make.}
+  \label{fig:app-web-form}
 \end{figure}
 
-\begin{figure}[ht]
+\begin{figure}[p]
   \centering
-  \includegraphics[width=0.85\textwidth]{web-page-explanation.png}
-  \caption{The same estimate further down the page: what moved it, detail by detail, and the closest listings with their asking prices.}
-  \label{fig:app-web-explanation}
+  {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{web-page-result.png}}}
+  \caption{The answer to that listing on the same page: the estimate and its 90\,\% range with the eight similar listings as circles, what moved the estimate, and the closest listings with their asking prices. The last line names the model version and the request.}
+  \label{fig:app-web-result}
 \end{figure}

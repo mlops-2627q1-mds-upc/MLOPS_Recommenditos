@@ -270,7 +270,8 @@ The model sets the accepted makes and categories; unseen model names and unseen 
 Every API error is an RFC 9457 problem with the request ID; a 422 points to every invalid field and, for a value outside a fixed set, lists that set (EDN-84).
 FastAPI generates the OpenAPI document behind \href{http://nattech.fib.upc.edu:40520/docs}{\texttt{/docs}} and \texttt{/redoc}.
 Tests fail if a request or response lacks an example or our published copy is outdated.
-The \href{http://nattech.fib.upc.edu:40520}{web page} (EDN-96, \cref{fig:app-web-estimate,fig:app-web-explanation}) offers all three valuations.
+For people without an HTTP client, the API serves a \href{http://nattech.fib.upc.edu:40520}{web page} at \texttt{/} (EDN-96, \cref{fig:app-web-form,fig:app-web-result}).
+It calls the same \texttt{/v1} endpoints as any other client and shows all three valuations, and its form offers only what the served model accepts, from \texttt{/openapi.json} and \texttt{/v1/makes}.
 
 \begin{table}[ht]
   \centering\small
