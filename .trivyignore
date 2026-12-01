@@ -12,7 +12,7 @@
 # presentation of 2026-12-15 and the end of the course, so the scan cannot
 # turn main red while the project is graded; it is the date of the next
 # review that the scan forces.
-# CVE-2026-137181 was added after that check, on 2026-12-01.
+# CVE-2026-137181 and CVE-2026-124709 were added after that check, on 2026-12-01.
 
 # node-exporter v1.12.1 and cAdvisor v0.60.6 (deploy/compose.yaml), still the
 # newest releases on 2026-11-07, are built with Go and libraries older than
@@ -57,10 +57,10 @@ CVE-2026-97031 exp:2027-01-31
 GHSA-hrxh-6v49-42gf exp:2027-01-31
 
 # Grafana 13.3.0 (deploy/compose.yaml), still the newest release on
-# 2026-11-07: apart from CVE-2026-78661 (x/net/html, see below) and
-# CVE-2026-137181 (OpenFGA, the next block), every HIGH finding is in a backend
-# binary of a data source plugin it bundles, none in Grafana's own binary or in
-# its Prometheus plugin
+# 2026-11-07: apart from CVE-2026-78661 (x/net/html, see below),
+# CVE-2026-137181 (OpenFGA) and CVE-2026-124709 (OpenSSL), the next two blocks,
+# every HIGH finding is in a backend binary of a data source plugin it bundles,
+# none in Grafana's own binary or in its Prometheus plugin
 # (gpx_grafana-prometheus-datasource), the one plugin process that runs. The Go
 # stdlib findings CVE-2026-111943, CVE-2026-78667, CVE-2026-78669 and
 # CVE-2026-97031 above match nine of them as well: the Jaeger, Loki, MSSQL,
@@ -78,16 +78,25 @@ CVE-2026-21728 exp:2027-01-31
 # github.com/grafana/tempo in the bundled Tempo plugin, fixed in Tempo 2.10.3: the plugin is off.
 CVE-2026-28377 exp:2027-01-31
 
-# OpenFGA 1.18.3 in Grafana's own binary, in 13.3.1 as in 13.3.2, the newest
-# release on 2026-12-01. From the source of v13.3.1: Grafana builds its OpenFGA
-# server in two places only, behind the experimental toggle `zanzana`, off by
-# default, and as the target `zanzana-server` of `grafana server target`. From
-# the configuration: deploy/compose.yaml sets neither. The integration suite
-# checks the toggle and the target of the running Grafana
-# (tests/integration/test_deployed_grafana.py). Accepted until a Grafana release
-# with OpenFGA 1.23.0 or newer.
-# Wrong access decisions after a timeout or a cancelled check: without the toggle or the target, Grafana builds no OpenFGA server that decides anything.
+# OpenFGA v1.18.3 in Grafana's own binary (grafana/grafana 13.3.1, and 13.3.2,
+# the newest release on 2026-12-01), fixed in OpenFGA 1.23.0, which no Grafana
+# release ships yet. A deadline that expires during a check can grant access.
+# Grafana embeds OpenFGA for Zanzana, its new authorization engine. With the
+# pinned image's defaults it logs "Zanzana is not enabled" but still starts the
+# embedded service. Grafana listens on 127.0.0.1 only and is reached through the
+# SSH tunnel, where anonymous users are Viewers anyway and sign-up is off.
+# Accepted until a Grafana release with the fix, which Dependabot proposes.
+# OpenFGA wrong authorization result after a deadline: Grafana is reachable only through the SSH tunnel.
 CVE-2026-137181 exp:2027-01-31
+
+# libssl3 and libcrypto3 3.5.9 in the Alpine layer of the nginx proxy and of
+# Grafana (deploy/compose.yaml): Alpine ships the fix in 3.5.9-r2 on 2026-12-01,
+# and neither image is rebuilt with it that day. The flaw is in OpenSSL's QUIC
+# server alone (OpenSSL rates it Low). nginx listens on plain HTTP (deploy/nginx.conf)
+# with no QUIC listener, and Grafana is a Go binary that does not use OpenSSL.
+# Accepted until rebuilt images, which Dependabot proposes.
+# QUIC server memory growth from rejected streams: nothing in the stack runs an OpenSSL QUIC server.
+CVE-2026-124709 exp:2027-01-31
 
 # golang.org/x/net/html before 0.62.0 in every Go binary of the stack
 # (deploy/compose.yaml): no release of Prometheus (v3.16.0 included),

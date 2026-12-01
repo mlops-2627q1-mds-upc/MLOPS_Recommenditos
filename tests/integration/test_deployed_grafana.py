@@ -151,8 +151,8 @@ def test_grafana_runs_no_bundled_data_source_but_prometheus(grafana):
 
 @pytest.mark.req("NFR-09")
 def test_grafana_does_not_build_its_openfga_server(grafana):
-    """`.trivyignore` accepts CVE-2026-137181 because Grafana builds its OpenFGA server only
-    with the `zanzana` toggle or as the `zanzana-server` target.
+    """`.trivyignore` accepts CVE-2026-137181, a flaw in OpenFGA. By its source, Grafana
+    builds its OpenFGA server only with the `zanzana` toggle or as the `zanzana-server` target.
 
     Grafana sets the metric from the value that its gate reads, for every toggle it knows, on
     or off. So a missing line means that the toggle was renamed or removed, and fails too.
