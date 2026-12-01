@@ -25,24 +25,36 @@
 % \tableofcontents prints from the .toc file.
 \makeatletter
 \newcounter{apxpageoffset}
+% Each appendix counts its pages from 1, as A-1, A-2, ..., because the appended
+% PDF prints its own page numbers from 1, and the contents and the viewer show
+% that, not the report's page counter.
+\newcommand{\appendixpagenumbers}{%
+  \clearpage
+  \setcounter{apxpageoffset}{\value{page}}%
+  \addtocounter{apxpageoffset}{-1}%
+  \renewcommand{\thepage}{\thesection-\the\numexpr\value{page}-\value{apxpageoffset}\relax}%
+}
+\newcommand{\appendixline}[2]{{\Large #1\quad #2\par}\medskip}
+\newcommand{\listappendix}[1]{%
+  \immediate\write\@auxout{\string\@writefile{apx}{\string\appendixline{\thesection}{\unexpanded{#1}}}}%
+}
+% \appendixsection{title}{label} starts an appendix written in LaTeX.
+\newcommand{\appendixsection}[2]{%
+  \appendixpagenumbers
+  \section{#1}\label{#2}%
+  \listappendix{#1}%
+}
 \newcommand{\appendixpdf}[3]{%
   \IfFileExists{#2}{%
-    % The appended PDF prints its own page numbers from 1, so its pages count
-    % as A-1, A-2, ... and the contents and the viewer show that, not the
-    % report's page counter.
-    \clearpage
-    \setcounter{apxpageoffset}{\value{page}}%
-    \addtocounter{apxpageoffset}{-1}%
-    \renewcommand{\thepage}{\thesection-\the\numexpr\value{page}-\value{apxpageoffset}\relax}%
+    \appendixpagenumbers
     \includepdf[pages=-, addtotoc={1, section, 1, {#1}, #3}]{#2}%
   }{%
     \clearpage
     \section{#1}\label{#3}
     \tbd{#1: the PDF was not found. Build with build.sh, which builds it first.}%
   }%
-  \immediate\write\@auxout{\string\@writefile{apx}{\string\appendixline{\thesection}{\unexpanded{#1}}}}%
+  \listappendix{#1}%
 }
-\newcommand{\appendixline}[2]{{\Large #1\quad #2\par}\medskip}
 \newcommand{\appendixdivider}{%
   \clearpage
   \vspace*{\fill}
@@ -101,6 +113,9 @@
 \appendix
 % A divider page, so the reader sees where the report ends and the appendices begin.
 \appendixdivider
+\iffinalreport
+  \input{sections/appendix-screenshots}
+\fi
 \appendixpdf{Engineering Decision Notebook}{build/\EdnJob.pdf}{app:edn}
 
 \end{document}

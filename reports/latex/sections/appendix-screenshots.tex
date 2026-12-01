@@ -1,0 +1,55 @@
+% Screenshots that show the tools in use, as proof for the report's sections that name them.
+% The Discord shots crop out the member list and the account's other servers.
+\appendixsection{Screenshots of the system in use}{app:screenshots}
+
+These screenshots show the tools of the report in use, not only configured, and the report's sections refer to them.
+Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{discord-github-feed.png}
+  \caption{The team's Discord server on 2026-12-01, with its channels for information, Scrum, discussion, and GitHub. In \#notifications, the GitHub app posts every issue and pull request of the repository.}
+  \label{fig:app-discord-server}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{discord-drift-alerts.png}
+  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow, below them, names window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
+  \label{fig:app-discord-drift}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{discord-memory-alert.png}
+  \caption{ContainerMemoryNearLimit firing and resolving for the API on 2026-11-17, while the rule still divided the working set, which counts kernel caches, by the memory limit. These alerts were false, and the rule now divides the memory of the container's processes (EDN-107).}
+  \label{fig:app-discord-memory}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{grafana-service-health-vm-loadtest.png}
+  \caption{The whole Service health dashboard on the VM, 23:05 to 23:15 UTC on 2026-11-04, during NFR-03's load test. \Cref{fig:m6-service-health} shows two of its panels.}
+  \label{fig:app-grafana-service}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{grafana-model-performance-local.png}
+  \caption{The Model performance dashboard on a laptop's stack on 2026-11-04, after 2,000 control listings and then 1,500 \texttt{ES} listings. The \texttt{ES} listings come from sellers kept out of training, to test the monitor, so the drift is intended. The \texttt{ES} window drifted in 14 features, and its real MdAPE and range coverage crossed their alert lines.}
+  \label{fig:app-grafana-model}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{web-page-estimate.png}
+  \caption{The \href{http://nattech.fib.upc.edu:40520}{web page} on 2026-12-01 with its example listing: the estimate, and its 90\,\% range with the eight similar listings as circles.}
+  \label{fig:app-web-estimate}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.85\textwidth]{web-page-explanation.png}
+  \caption{The same estimate further down the page: what moved it, detail by detail, and the closest listings with their asking prices.}
+  \label{fig:app-web-explanation}
+\end{figure}

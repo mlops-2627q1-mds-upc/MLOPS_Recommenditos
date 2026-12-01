@@ -22,7 +22,7 @@ From 2026-11-04 to 2026-11-05 it recorded 100\,\% availability and no incident (
 Grafana shows the figures on a provisioned dashboard, with the requirements' limits for latency, errors, and disk space, and is reachable only through an SSH tunnel, so that nothing new is public (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
 \Cref{tab:m6-risks} lists the failures we expect on one VM with one vCPU, 4\,GB of memory, and no swap, and what reports each.
-Fourteen Prometheus alerting rules post through Alertmanager to the team's Discord channel.
+Fourteen Prometheus alerting rules post through Alertmanager to the team's Discord channel (\cref{fig:app-discord-drift,fig:app-discord-memory}).
 Every message carries what to do, from the runbook in the monitoring documentation, and a link to its dashboard panel, and every rule has unit tests (\texttt{promtool test rules}) for the series that must fire it and those that must not.
 A latency or error alert fires only when the share over the last minute stays above the target for 5 minutes, with at least 20 answers a minute: a share over 5 minutes would fire after a spike shorter than a minute, such as the CPU spike of a drift pass on the one vCPU, and post a firing and a resolved message for nothing.
 
@@ -46,7 +46,7 @@ A latency or error alert fires only when the share over the last minute stays ab
 \end{table}
 
 \paragraph{Under load.}
-\Cref{fig:m6-service-health} shows the dashboard during a run of NFR-03's load test, 20 requests per second for five minutes, against the VM with the full stack running (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-11-05-full-stack.md}{\texttt{reports/loadtest/}}).
+\Cref{fig:m6-service-health} shows the dashboard (whole in \cref{fig:app-grafana-service}) during a run of NFR-03's load test, 20 requests per second for five minutes, against the VM with the full stack running (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-11-05-full-stack.md}{\texttt{reports/loadtest/}}).
 The rate was reached and none of the 6,013 requests failed, so NFR-03's rate and error targets hold with the monitoring added.
 The API used 64\,\% of the vCPU on average and the seven other containers together less than 2\,\%; the API's memory peaked at 303\,MiB of its 768\,MiB limit, and the disk had 12.1\,GB free.
 NFR-02 was not re-run with the full stack by the method EDN-88 decided, a Locust test on the VM: this run's client was on a laptop, and its p95 of 280\,ms for \texttt{/v1/predict} includes the internet and nginx, so it does not measure NFR-02.
@@ -83,7 +83,7 @@ Each of the 23 features gets its own Alibi Detect test: \texttt{KSDrift} for the
 A window is flagged when any feature is below $p = 0.005/23$ (NFR-11, EDN-14, which absorbed EDN-26 and EDN-29).
 We measured these settings before building the job: windows of 100 requests show three drifted features in at most 82\,\% of trials, and the usual level of 0.05 would make the false-alarm rate equal to the 1 in 20 control windows NFR-11 allows.
 \texttt{model} is left out, because its 349 levels are too many for a chi-square test on 1,000 requests.
-The job stores every window with each feature's p-value in SQLite, so a finding can be investigated after the fact, and exports the latest window to Prometheus.
+The job stores every window with each feature's p-value in SQLite, so a finding can be investigated after the fact, and exports the latest window to Prometheus for a Grafana dashboard (\cref{fig:app-grafana-model}).
 
 % figures/es-replay-windows.pdf: drawn by reports/analysis/es_replay_figure.py from reports/monitoring/vm-es-replay-2026-11-04.json.
 \begin{figure}[ht]
