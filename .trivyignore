@@ -83,9 +83,9 @@ CVE-2026-28377 exp:2027-01-31
 # pinned image's defaults it logs "Zanzana is not enabled" but still starts the
 # embedded service. Grafana listens on 127.0.0.1 only and is reached through the
 # SSH tunnel, where anonymous users are Viewers anyway and sign-up is off.
-# Accepted for one month, until a Grafana release with the fix.
+# Accepted until a Grafana release with the fix, which Dependabot proposes.
 # OpenFGA wrong authorization result after a deadline: Grafana is reachable only through the SSH tunnel.
-CVE-2026-137181 exp:2026-12-31
+CVE-2026-137181 exp:2027-01-31
 
 # golang.org/x/net/html before 0.62.0 in every Go binary of the stack
 # (deploy/compose.yaml): no release of Prometheus (v3.16.0 included),
