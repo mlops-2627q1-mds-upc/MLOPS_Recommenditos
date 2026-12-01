@@ -423,7 +423,7 @@ On a busy API that stays above NFR-03's 1 %, [ErrorRateHigh](#errorratehigh) fol
 Less than NFR-04's 4 GB are free on the host's root file system.
 
 1. `docker system df` and `sudo du -xh -d1 /var/lib/docker`: images, volumes or container logs?
-2. Old image versions: `docker image prune` without `-a`, after the check in [Roll back, inspect, clean up](deployment.md#roll-back-inspect-clean-up); never with `-a`, which removes the previous release's images.
+2. Old image versions: follow the steps in [Remove old third-party images](deployment.md#remove-old-third-party-images), which say when not to prune; never run `docker image prune -a`, which removes the images that `rollback` needs.
 3. Prometheus' TSDB is capped at 2 GB and the prediction log is pruned to its own cap; if one of them is larger, that cap is broken: open an issue.
 
 #### HostMemoryLow

@@ -499,14 +499,41 @@ So after an update of one of them, its old version stays on the disk until it is
 
 Never run `docker image prune -a` on the VM.
 It removes every image that no container uses, the API, stack, and monitoring image of the previous tag among them.
-`rollback` needs those: it starts the previous release with `compose up --no-build` and has no registry login, and the GHCR packages are private (`deploy.sh`'s header).
-After the prune, the previous release cannot come back until a deploy pulls it again.
+`rollback` needs the API and the monitoring image (its stack files are in `stacks/`): it starts the previous release with `compose up --no-build` and has no registry login, and the GHCR packages are private (`deploy.sh`'s header).
+After such a prune, do not run `rollback`; deploy the previous tag with a registry token instead, which pulls its images ([Every deploy](#every-deploy)).
+`-a` also removes the running release's stack image, which no container uses, so `./deploy.sh deploy <the tag that runs>` after a change to `.env` fails without a registry token and changes nothing.
 
-`docker image prune` without `-a` removes only dangling images that no container uses; Docker's documentation defines a dangling image as one without a tag.
-Inferred: an image pulled as `tag@sha256:...` counts as dangling, because the VM's prune on 2026-12-01 removed 1.9 GB of old Grafana, Prometheus, Alertmanager, cAdvisor, and nginx images and kept the running release and the rollback release ([comment on #384](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/384#issuecomment-7308614501)).
-Before it, check which images the previous release's stack files name (`stacks/<hash>/compose.yaml`, with the hash that `.deploy-previous-stack` holds).
-An image that the last deploy replaced belongs to the rollback too.
-Inferred from `start` in `deploy.sh`, which does not check that the images exist: after a prune removes such an image, `rollback` makes Compose pull it from its registry, which needs the network and takes the time of the pull.
+#### Remove old third-party images
+
+`docker image prune` without `-a` removes every dangling image that no container uses, and cannot spare one.
+On the VM (Docker 28.1.1, the classic image store) these include the images pulled as `tag@sha256:...`: Docker stores them under the digest only ([`favorDigest`](https://github.com/moby/moby/blob/v28.1.1/reference/store.go#L107-L123)), and the prune takes every image without a tag ([`ImagesPrune`](https://github.com/moby/moby/blob/v28.1.1/daemon/images/image_prune.go#L99-L113)).
+The containerd image store does not count them as dangling ([`isDanglingImage`](https://github.com/moby/moby/blob/v28.1.1/daemon/containerd/soft_delete.go#L72-L75)), so there this prune leaves them.
+
+An image that the last deploy replaced belongs to the rollback, although no container uses it.
+On the VM, as `recommenditos`, this check prints the third-party images that only the previous release names:
+
+```bash
+comm -23 <(grep -o 'image: .*@sha256:.*' "stacks/$(cat .deploy-previous-stack)/compose.yaml" | sort) \
+         <(grep -o 'image: .*@sha256:.*' stack/compose.yaml | sort)
+```
+
+1. Wait until no deploy is running.
+   Then the last line of `deploy-history.log` must say `ok`, and `docker compose -p recommenditos ps` must list every service of `stack/compose.yaml` except `replay`.
+   If not, do not prune; go to step 4.
+2. Run the check.
+   Skip it if `.deploy-previous-stack` does not exist, as after a `rollback`: then no other stack files are left to go back to.
+3. If the check printed nothing, not even an error, or was skipped, run `docker image prune` (never with `-a`), and stop here.
+4. Otherwise, do not prune.
+   Compare `docker image ls --digests` with both `compose.yaml` files, and remove only third-party images whose digest is in neither, one at a time: `docker image rm <repo>@<digest>`, never with `-f`.
+   Docker does not delete an image that a container uses.
+
+If a third-party image of the previous release is missing anyway, `rollback` makes Compose pull it, which needs the network (inferred from `start` in `deploy.sh`, which does not check the images, and from Compose 2.35.1's source).
+If that pull fails:
+
+- `rollback` exits with 2, and `.env` and `stack` already point to the previous release.
+- Inferred from Compose's source: it stops before it changes a container ([`create`](https://github.com/docker/compose/blob/v2.35.1/pkg/compose/create.go#L83-L119)), so the release that you wanted to replace keeps running.
+  `./deploy.sh status` names its image in the line `the api container runs ...`; the line `running:` shows the tag in `.env`.
+- Run `./deploy.sh rollback` again when the registry answers; it keeps the record of the previous release until it succeeds.
 
 ### Turn continuous deployment on
 
