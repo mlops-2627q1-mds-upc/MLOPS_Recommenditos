@@ -19,10 +19,10 @@ We watch the running system from two places (EDN-99, \href{https://github.com/ml
 Inside the Compose stack on the VM, Prometheus scrapes the API's own metrics, cAdvisor for each container's memory, CPU, and restarts, and node-exporter for the host's memory and disk, every 15 seconds; it keeps at most 2\,GB or 60 days, so that its storage cannot fill the disk (NFR-04).
 From outside, Better Stack requests the public \texttt{/health} every 3 minutes, because a monitor on the VM cannot report the VM itself being gone (EDN-10, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/226}{\#226}).
 From 2026-11-04 to 2026-11-05 it recorded 100\,\% availability and no incident (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}); the 5 seconds of 503 a deploy causes open no incident, since Better Stack opens one only when a failure lasts through its 3-minute confirmation period (\cref{sec:m6-feedback}).
-Grafana shows the figures on a provisioned dashboard, with the requirements' limits for latency, errors, and disk space, and is reachable only through an SSH tunnel, so that nothing new is public (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
+Grafana shows the figures on a provisioned dashboard (\cref{fig:app-grafana-service}), with the requirements' limits for latency, errors, and disk space, and is reachable only through an SSH tunnel, so that nothing new is public (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
 \Cref{tab:m6-risks} lists the failures we expect on one VM with one vCPU, 4\,GB of memory, and no swap, and what reports each.
-Fourteen Prometheus alerting rules post through Alertmanager to the team's Discord channel.
+Fourteen Prometheus alerting rules post through Alertmanager to the team's Discord channel (\cref{fig:app-discord-drift,fig:app-discord-memory}).
 Every message carries what to do, from the runbook in the monitoring documentation, and a link to its dashboard panel, and every rule has unit tests (\texttt{promtool test rules}) for the series that must fire it and those that must not.
 A latency or error alert fires only when the share over the last minute stays above the target for 5 minutes, with at least 20 answers a minute: a share over 5 minutes would fire after a spike shorter than a minute, such as the CPU spike of a drift pass on the one vCPU, and post a firing and a resolved message for nothing.
 
@@ -83,7 +83,7 @@ Each of the 23 features gets its own Alibi Detect test: \texttt{KSDrift} for the
 A window is flagged when any feature is below $p = 0.005/23$ (NFR-11, EDN-14, which absorbed EDN-26 and EDN-29).
 We measured these settings before building the job: windows of 100 requests show three drifted features in at most 82\,\% of trials, and the usual level of 0.05 would make the false-alarm rate equal to the 1 in 20 control windows NFR-11 allows.
 \texttt{model} is left out, because its 349 levels are too many for a chi-square test on 1,000 requests.
-The job stores every window with each feature's p-value in SQLite, so a finding can be investigated after the fact, and exports the latest window to Prometheus.
+The job stores every window with each feature's p-value in SQLite, so a finding can be investigated after the fact, and exports the latest window to Prometheus for a Grafana dashboard (\cref{fig:app-grafana-model}).
 
 % figures/es-replay-windows.pdf: drawn by reports/analysis/es_replay_figure.py from reports/monitoring/vm-es-replay-2026-11-04.json.
 \begin{figure}[ht]
@@ -188,7 +188,7 @@ The retrain took 8.5 minutes, and the release 24 minutes from the merge to the f
     \toprule
     Step & UTC & Result \\
     \midrule
-    Finding & 12:10 & \texttt{ES} windows 13 and 14 flagged in 14 and 15 of the 23 features, MdAPE 9.09 and 9.16\,\%; \texttt{DriftDetected}, \texttt{ModelErrorHigh}, and \texttt{ModelCoverageLow} posted to Discord. \\
+    Finding & 12:10 & \texttt{ES} windows 13 and 14 flagged in 14 and 15 of the 23 features, MdAPE 9.09 and 9.16\,\%; \texttt{DriftDetected}, \texttt{ModelErrorHigh}, and \texttt{ModelCoverageLow} posted to Discord (\cref{fig:app-discord-drift}). \\
     Retrain & 12:34 to 12:42 & Started by a person, every stage forced (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/42028216667}{run 42028216667}), on the split that trains on 60\,\% of the \texttt{ES} sellers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}). The gate passed for \texttt{lgbm-basic}: MdAPE 6.80\,\%, SC-05 coverage 91.8\,\%, in its band of 88 to 92\,\%. The booster equals the one of a dry run on a laptop with another CPU. \\
     Promotion & 14:29 to 15:33 & Pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303}{\#303}, opened and merged by a person after an independent agent review; the gate check passed. \\
     Release & 15:33 to 15:58 & CI, CD, and Deploy passed, with NFR-11's test on the new samples and the smoke check; \texttt{/health} named model \texttt{2a60912b} from 15:57. \\
