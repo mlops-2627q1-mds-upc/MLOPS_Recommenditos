@@ -68,12 +68,13 @@ Verified facts (profiled on 2026-09-22, re-verified on 2026-09-29 against the Ze
 
 Decision and reasoning: [EDN-03](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md).
 
-We hold out all AutoScout24 `ES` listings (8,015, 6.8 % of the rows) as a "new market" the model has never seen.
+We hold out the `ES` listings of 40 % of the AutoScout24 `ES` sellers as a "new market" whose dealers the model has never seen: 2,402 of the 6,079 `ES` listings that survive cleaning (the raw file has 8,015, 6.8 % of its 118,382 rows).
+Until the retrain of 2026-11-05 the whole country was held out (EDN-03, EDN-102).
 Schema, scrape date and source portal stay the same, so any drift the monitoring detects on these listings comes from the market itself.
 
-- The split stage of the DVC pipeline removes `ES` after deduplication and before the train/validation/calibration split, and writes it as its own versioned artefact.
-  No `ES` row reaches training, validation or conformal calibration.
-- In M6 we replay the `ES` listings against the API as simulated traffic.
+- The split stage of the DVC pipeline removes the held-out `ES` listings after deduplication and before the train/validation/calibration split, and writes them as their own versioned artefact.
+  No held-out `ES` row reaches training, validation or conformal calibration.
+- In M6 we replay the held-out `ES` listings against the API as simulated traffic.
   Alibi Detect should flag the input drift, and because every replayed listing has a price, we can also show the real MAE and interval coverage getting worse in Grafana.
   The replay's listings and the drift reference are versioned by the `monitoring_samples` stage in `data/monitoring/`: a 10,000-listing reference and an i.i.d. 20,000-listing control from `train`, and every `ES` listing the API accepts ([The monitoring samples](pipeline.md#the-monitoring-samples)).
   The replay is the Compose service `replay` behind a profile, in the monitoring image, started by hand locally or on the VM; it shifts each `registration_date` by the whole months since 2025-11-08, so ages match training ([Replay](monitoring.md#replay)), **[decided]**, [EDN-100](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md).
@@ -216,7 +217,8 @@ client --> nginx (gateway) --> FastAPI (model bundle: LightGBM boosters, which g
                                  |-- /v1/makes        (model names per make, for the web form)
                                  |-- /v1/feedback     (internal only: the proxy refuses it
                                  |                     from outside; reported prices, no real
-                                 |                     users, so replayed from the ES holdout)
+                                 |                     users, so replayed from training and
+                                 |                     held-out ES listings)
                                  '-- /, /health, /metrics (Prometheus; /metrics internal only)
 
          SQLite file in WAL mode on a shared volume: prediction log, feedback

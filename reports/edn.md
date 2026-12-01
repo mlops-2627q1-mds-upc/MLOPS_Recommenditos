@@ -1368,35 +1368,39 @@ How to add an entry:
 
 ### EDN-95: CI fails on fixable image vulnerabilities, and the containers run locked down
 
-> **Revised on 2026-11-07**: two unreachable nginx findings are accepted; the decision stands.
+> **Revised on 2026-11-30**: new nginx repository.
 >
 - **Date:** 2026-10-22
 - **Milestone:** M5: Model Packaging
 - **Activity / Topic:** CI/CD, Security, Containerization
-- **Participants:** @lukas2510 delegated the M5 work under his account; the AI wrote #199 and #200, chose the implementation and merged PRs #210 and #212
-- **Decision:** trivy scans the stack's images in every integration run that builds them and in CD before the push.
-  It fails on HIGH or CRITICAL findings that have a fix and counts the others; `.trivyignore` takes a finding only with a reason and an expiry, which the scan tool enforces.
+- **Participants:** @lukas2510 delegated the M5 work under his account; the AI wrote #199 and #200, chose the implementation and merged PRs #210 and #212; @lukas2510 chose nginx's new image on 2026-11-30
+- **Decision:** trivy scans the stack's images in every integration run building them and in CD before pushing.
+  It fails on fixable HIGH or CRITICAL findings and counts the others; the tool refuses `.trivyignore` entries without reason and expiry.
   A canary scan of a 2023 image must fail.
-  Dependabot moves pinned images.
-  Both containers run read-only, without capabilities, with `no-new-privileges` and limits on memory and processes.
+  Dependabot moves pinned images; nginx's is upstream's new `nginx/nginx-unprivileged`.
+  Every service runs read-only, without capabilities, with `no-new-privileges` and memory and process limits.
 - **Alternatives considered:**
-  - `aquasecurity/trivy-action`: its tags were moved to a credential stealer in March 2026 ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)), so trivy is the release binary, pinned by SHA-256.
-  - Waiting for the VM load test (#143): laptop measurements sufficed, and the VM run kept 768 MiB (EDN-88).
-  - Our own nginx image with `apk upgrade` ([PR #238](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/238)): maintaining a second image outweighs the slim image's two findings ([PR #271](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/271)), whose affected functions nginx never calls ([PR #331](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/331)).
-- **Rationale:** Counting unfixed findings keeps unpatched Debian CVEs from blocking pull requests.
-  The canary fails the October 2023 Python image with 93 fixable findings; the API image has none.
-  The API peaked at 606 to 634 MiB; 768 MiB is 1.2 to 1.3 times that, below NFR-04's 1 GB.
+  - `aquasecurity/trivy-action`: its tags were moved to a credential stealer ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)), so trivy is a SHA-256-pinned release binary.
+  - Waiting for the VM load test (#143): laptop measurements sufficed, and it kept 768 MiB.
+  - Own nginx image with `apk upgrade` ([PR #238](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/238)): a second image to maintain, still on nginx 1.30.6.
+  - Accepting nginx's six findings: keeps the vulnerable version.
+  - Official `nginx` slim image: not unprivileged, so user, pid, and temp paths need our configuration.
+- **Rationale:** Counting unfixed findings keeps Debian's open CVEs from blocking PRs.
+  The API's 768 MiB limit is 1.2 to 1.3 times its two-worker laptop peak (606 to 634 MiB), below NFR-04's 1 GB.
+  nginx 1.30.8 fixes the six findings without configuration changes.
 - **AI involvement:** Alternative generation, Alternative assessment, Solution generation, Other: wrote the issues
 - **Response to AI:** Accepted
-- **Assessment of the AI contribution:** AI wrote the issues and built the scan, the Dependabot file and the hardening; it chose how trivy is installed and run, measured the limits and merged the pull requests.
+- **Assessment of the AI contribution:** AI wrote the issues, scan, Dependabot file, and hardening, chose how to install and run trivy, measured the limits, and merged the PRs.
   Two independent review agents raised five should-fix points, all fixed; no human code review.
+  AI found nginx's repository archived and compared four options; Lukas took the recommendation unchanged.
+  The orchestrator re-checked both repositories' status, the digest, and [upstream's move](https://github.com/nginx/docker-nginx-unprivileged/pull/428), not the findings' reachability.
 - **AI interaction evidence:** Claude Code sessions of 2026-10-22.
   Scope prompt: "please look at what is needed for milestone 5. also look at the demo repo and what is in it. then create issues for M5" (translated from German).
   Implementation prompt: "use the orchestrate skill and solve M4. don't do the report yet, I want to do it at the end. also solve bugs that exist right now or come up meanwhile and are urgent" (translated from German).
-  Question of 2026-11-07 (translated, paraphrased): "EDN-95 says nginx's slim image has no findings and therefore rejects our own nginx image with 'apk upgrade'. Since today's trivy database it has two (musl regcomp, zlib gz_vacate); per readelf nginx calls none of the affected functions. #331 accepts them until 2026-12-04. How to proceed?"
-  Orchestrator briefing (core, paraphrased): "Check every accepted entry of PR #331 against its advisory and its reachability; an acceptance that hides something reachable and fixable is a blocker."
-  Lukas answered: "Accept, update EDN-95: the slim image stays, the two unreachable findings stand in .trivyignore with a reason and an expiry; EDN-95 is rewritten to state today's facts (decision unchanged, reason: a second image to maintain outweighs two unreachable findings). Dependabot brings the rebuilt digest once nginx publishes it." (translated from German)
-- **Other evidence:** [Issue #199](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/199), [issue #200](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/200), [PR #212](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/212), [PR #210](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/210), [deployment docs](../docs/docs/deployment.md#vulnerabilities-and-dependency-updates).
+  Question of 2026-11-30 (translated, paraphrased): "nginx: A the new repository with nginx 1.30.8, B accept the findings in .trivyignore for a limited time, C build our own image, or D the official nginx slim image? And should it go into the EDN? I would update EDN-95 and add no new entry."
+  Orchestrator briefing (core, paraphrased): "Re-run the repository's scan on the pinned nginx image, which CI fails on six findings. For each, say with evidence whether our configuration reaches it; find the published images with the fix, whether the scan also stops CD, and whether EDN-95's reasons against our own image still hold. Change nothing, run no exploit, and end with two to four options and a recommendation."
+  Lukas answered: "A: new repository, nginx 1.30.8 (recommended). It fixes the vulnerabilities, and the scan finds nothing fixable in the new image; build options, configuration, and user are the same; Dependabot can propose updates again. Against: a new source whose signature was not verified; the integration tests still have to run; the proxy probably restarts briefly on deploy." (translated)
+- **Other evidence:** [Issue #199](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/199), [PR #212](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/212), [PR #210](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/210), [deployment docs](../docs/docs/deployment.md#vulnerabilities-and-dependency-updates).
 - **In LaTeX:** yes
 
 ### EDN-96: The web page ships in the API image as plain files, without a framework

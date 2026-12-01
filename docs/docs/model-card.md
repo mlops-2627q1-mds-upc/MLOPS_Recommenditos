@@ -104,9 +104,9 @@ The scope is defined by the [problem specification](problem-spec.md#2-scope) and
 - **Supported makes only:** makes with at least 300 listings in the cleaned used-car data, counted after removing the `ES` holdout and before the split, and computed by the pipeline rather than hard-coded (EDN-05).
   With the current data that is 11 makes covering 98.6 % of the used listings.
   A make outside that list is **refused, not guessed**, and the refusal names what is supported ([specification](specification.md) FR-04).
-- **Markets:** trained on 7 countries (DE, IT, NL, BE, AT, FR, LU) with `country_code` as a feature.
-  All `ES` listings are held out as the new-market drift scenario (EDN-03).
-  The API accepts `ES` and passes it to the model as an unknown country, with a warning on the response, until the model is retrained with it (FR-05, EDN-18).
+- **Markets:** trained on all 8 countries (DE, IT, NL, BE, AT, FR, LU, and ES, which is 3.7 % of the training rows) with `country_code` as a feature.
+  The `ES` listings of 40 % of the `ES` sellers are held out as the new-market drift scenario (EDN-03, EDN-102); the models before the retrain of 2026-11-05 held out every `ES` listing and trained on no `ES` row.
+  The API accepts exactly these 8 countries (FR-03), so none reaches the model as unknown; a `model` the training data lacks still does, with a warning on the response (FR-05, EDN-18).
 - **Required and optional inputs:** UC1 requires the ten facts a car's owner knows without research; UC2 requires only the make.
   Which fields those are, and why, is fixed in [specification](specification.md) FR-01 and FR-02 (EDN-15).
   Leaving an optional field out is allowed and bounded by SC-06.
@@ -250,7 +250,7 @@ The pipeline is built in Milestone 2; these steps are fixed by decisions already
 3. **Deduplicate**, before anything is split off, on a composite key rather than on `vin`, which is only 34 % filled ([dataset card](dataset-card.md#known-data-issues)).
 4. **Hold out `ES`** as the new-market drift set (EDN-03).
    It never reaches training, validation or calibration.
-   From FR-15's retrain on, only the `ES` listings of 40 % of the `ES` sellers are held out and the other sellers' are split like any other (EDN-102); the model this card describes was trained before it, on no `ES` row.
+   From FR-15's retrain on, only the `ES` listings of 40 % of the `ES` sellers are held out and the other sellers' are split like any other (EDN-102); the model this card describes is a retrain on that split, so the only `ES` rows it trained on are the ones in its train set.
 5. **Restrict to supported makes** (EDN-05), computed by `split` from the cleaned data and applied by `features` to every frame, the `ES` holdout included, before any level or column is decided.
 6. **Drop PII, identifiers, leaking and redundant columns** as listed in the [problem specification](problem-spec.md#4-features).
    `seller_company_name` survives only as a hash, as the split's grouping key.

@@ -19,7 +19,6 @@ It is made for a laptop or desktop screen and holds its layout down to a window 
 
 The files are part of the `recommenditos` package, so they ship in the API image and reach the VM with every deploy, and a rollback puts the matching page back with the API.
 nginx needs no change: its `location /` already passes every path but `/feedback` and `/metrics` to the API ([Deployment](deployment.md#the-stack)).
-A change to `deploy/nginx.conf` only reaches the VM by running the bootstrap again, which is why the page does not depend on one.
 
 `GET /` answers with the page when the request's `Accept` header names `text/html` with at least the weight of `application/json`, as a browser's does.
 Every other client, curl, an HTTP library or an uptime monitor, gets the JSON index as before, and both answers say `Vary: Accept`.
@@ -138,7 +137,7 @@ Contrast is listed under [The design](#the-design); both animations are switched
 The page marks every request it sends with the header `X-Client: web-ui`.
 Two other kinds of test traffic are marked the same way: the integration suite, which `make smoke` runs against the VM after every deploy, sends `X-Client: smoke`, and the load test (`tools/loadtest/locustfile.py`) sends `X-Client: loadtest`.
 The prediction log stores the mark in the column `client` of `predictions`, which is NULL for every other request ([API docs](api.md#what-a-record-holds)).
-M6's drift job compares real requests with the training data, so it leaves these three marks out; it keeps a fourth, `replay`, the replay of held-out listings that M6 sends as stand-in traffic ([Reading the log](api.md#reading-the-log)):
+M6's drift job compares real requests with the training data, so it leaves these three marks out; it keeps a fourth, `replay`, the replay of training listings and held-out `ES` listings that M6 sends as stand-in traffic ([Reading the log](api.md#reading-the-log)):
 
 ```sql
 SELECT inputs FROM predictions
@@ -152,7 +151,6 @@ The mark is a convention, not a control: a client can send it or leave it out, s
 
 The page adds no rate limit, and nginx has none.
 A limit per client address cannot be set without risk: the load test sends NFR-03's 20 requests per second from one address ([Load testing](load-testing.md)), and whether the FIB port forwarding keeps the clients' own addresses has not been checked.
-A change to `deploy/nginx.conf` also reaches the VM only through the bootstrap.
 The page itself sends one estimate, three requests, at a time.
 
 ## Work on it

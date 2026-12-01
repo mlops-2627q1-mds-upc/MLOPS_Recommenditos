@@ -139,7 +139,7 @@ services:
     # The slim variant: nginx with its core modules only, without the optional
     # modules (image filter, XSLT, GeoIP, njs) and the libraries they pull in,
     # such as fontconfig and libexpat, none of which a proxy uses.
-    image: nginxinc/nginx-unprivileged:1.30-alpine-slim@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6
+    image: nginx/nginx-unprivileged:1.30-alpine-slim@sha256:bb9e3d088ffe714630d4b7bc8f76dd27dd905b24c4436819069555db5fd81e00
     depends_on:
       api:
         condition: service_healthy
