@@ -76,6 +76,17 @@ CVE-2026-21728 exp:2027-01-31
 # github.com/grafana/tempo in the bundled Tempo plugin, fixed in Tempo 2.10.3: the plugin is off.
 CVE-2026-28377 exp:2027-01-31
 
+# OpenFGA v1.18.3 in Grafana's own binary (grafana/grafana 13.3.1, and 13.3.2,
+# the newest release on 2026-12-01), fixed in OpenFGA 1.23.0, which no Grafana
+# release ships yet. A deadline that expires during a check can grant access.
+# Grafana embeds OpenFGA for Zanzana, its new authorization engine. With the
+# pinned image's defaults it logs "Zanzana is not enabled" but still starts the
+# embedded service. Grafana listens on 127.0.0.1 only and is reached through the
+# SSH tunnel, where anonymous users are Viewers anyway and sign-up is off.
+# Accepted for one month, until a Grafana release with the fix.
+# OpenFGA wrong authorization result after a deadline: Grafana is reachable only through the SSH tunnel.
+CVE-2026-137181 exp:2026-12-31
+
 # golang.org/x/net/html before 0.62.0 in every Go binary of the stack
 # (deploy/compose.yaml): no release of Prometheus (v3.16.0 included),
 # Alertmanager, node-exporter, cAdvisor or Grafana is built with 0.62.0 on
