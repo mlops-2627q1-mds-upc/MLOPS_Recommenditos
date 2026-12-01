@@ -30,7 +30,7 @@ Every issue carries one milestone label, one area label and an owner, so the boa
 
 - **Milestone labels** `M1` to `M6` name the course milestone the work belongs to.
 - **Area labels** `area:data`, `area:model`, `area:api`, `area:ci`, `area:docs` and `area:report` name the part of the project the work touches.
-- **GitHub milestones** group the issues by delivery: *1st delivery (M1-M3)*, due 2026-10-19, and *2nd delivery (M4-M6)*, whose due date is not announced yet.
+- **GitHub milestones** group the issues by delivery: *1st delivery (M1-M3)*, due 2026-10-19, and *2nd delivery (M4-M6)*, due 2026-12-14.
   The date is the report deadline on Atenea, which the course changed from the one in the [lab schedule](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/references/MLOps-lab.md).
 
 ## Roles
