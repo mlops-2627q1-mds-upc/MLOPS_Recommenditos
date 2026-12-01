@@ -42,6 +42,7 @@ Path filters skip the steps of a job and not the job itself, so a required check
 The integration job builds the images and starts the whole stack with a model fitted on synthetic data, because pull requests get no DagsHub token (EDN-91).
 It tests the alerting rules and a rollback, calls the API through nginx, and fails on a HIGH or CRITICAL vulnerability that has a fix (EDN-95).
 Dependabot's weekly updates of packages, images, and actions pass the same checks; 22 pull requests were merged by 2026-11-30.
+Nobody can push to \texttt{main} directly, so every change, a retrained model included, reaches it as a pull request that teammates can review next to its checks, and the GitHub app posts each pull request and issue to the team's Discord (\cref{fig:app-discord-server}), where the alerts of \cref{sec:m6-resources} arrive too.
 
 \paragraph{CD and its build decision.}
 CD works on the commit that CI tested, which may no longer be the newest on \texttt{main} (EDN-91).

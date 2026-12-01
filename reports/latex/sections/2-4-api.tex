@@ -268,7 +268,7 @@ Prices and price ranges have separate endpoints (EDN-15).
 The Pydantic request schemas refuse numbers sent as text (EDN-84) and unknown fields, such as misspelt ones.
 The model sets the accepted makes and categories; unseen model names and unseen accepted countries only add a warning (EDN-18, FR-05).
 Every API error is an RFC 9457 problem with the request ID; a 422 points to every invalid field and, for a value outside a fixed set, lists that set (EDN-84).
-FastAPI generates the OpenAPI document behind \href{http://nattech.fib.upc.edu:40520/docs}{\texttt{/docs}} and \texttt{/redoc}.
+FastAPI generates the OpenAPI document behind \href{http://nattech.fib.upc.edu:40520/docs}{\texttt{/docs}} and \texttt{/redoc}, and the \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/api.md}{API guide} adds a \texttt{curl} example, the error types, and how to add an endpoint.
 Tests fail if a request or response lacks an example or our published copy is outdated.
 For people without an HTTP client, the API serves a \href{http://nattech.fib.upc.edu:40520}{web page} at \texttt{/} (EDN-96, \cref{fig:app-web-form,fig:app-web-estimate,fig:app-web-listings}).
 It calls the same \texttt{/v1} endpoints as any other client and shows all three valuations, and its form offers what the served model accepts, from \texttt{/openapi.json} and \texttt{/v1/makes}.
