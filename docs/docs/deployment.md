@@ -497,11 +497,16 @@ After a successful deploy, `deploy.sh` removes the images of the tags it deploye
 It leaves every other image alone: nginx, Prometheus, Alertmanager, cAdvisor, node-exporter, and Grafana, each pinned by digest in `compose.yaml` (`tag@sha256:...`), and any image that was pulled or loaded but never deployed.
 So after an update of one of them, its old version stays on the disk until it is removed by hand.
 
-Do not run `docker image prune -a` on the VM.
-It removes every image that no container uses, and that includes the API, stack, and monitoring image of the previous tag, which `rollback` needs: it starts the previous release with `compose up --no-build` and pulls no image of the release itself, and `deploy.sh` logs in to GHCR, whose packages are private, only for a deploy.
-After it, `rollback` has no API image to start, and the previous release cannot come back before a deploy pulls it again.
-Without `-a`, `docker image prune` removes only the dangling images that no container uses; Docker's documentation defines a dangling image as one without a tag (inferred: an image pulled by `tag@sha256:...` counts, since the VM's prune on [2026-12-01](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/384#issuecomment-7308614501) removed 1.9 GB of old Grafana, Prometheus, Alertmanager, cAdvisor, and nginx images and kept the running release and the rollback release).
-That is the safe way to free the old versions of the third-party images, but check first which of them the previous release's stack files name (`stacks/<hash>/compose.yaml`, the hash that `.deploy-previous-stack` holds): an image of the previous release that the last deploy replaced belongs to the rollback too, and once it is removed, `rollback` makes Compose pull it from its registry, which takes the network and the time of the pull (inferred from `start` in `deploy.sh`, which never checks that the images are there).
+Never run `docker image prune -a` on the VM.
+It removes every image that no container uses, the API, stack, and monitoring image of the previous tag among them.
+`rollback` needs those: it starts the previous release with `compose up --no-build` and has no registry login, and the GHCR packages are private (`deploy.sh`'s header).
+After the prune, the previous release cannot come back until a deploy pulls it again.
+
+`docker image prune` without `-a` removes only dangling images that no container uses; Docker's documentation defines a dangling image as one without a tag.
+Inferred: an image pulled as `tag@sha256:...` counts as dangling, because the VM's prune on 2026-12-01 removed 1.9 GB of old Grafana, Prometheus, Alertmanager, cAdvisor, and nginx images and kept the running release and the rollback release ([comment on #384](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/384#issuecomment-7308614501)).
+Before it, check which images the previous release's stack files name (`stacks/<hash>/compose.yaml`, with the hash that `.deploy-previous-stack` holds).
+An image that the last deploy replaced belongs to the rollback too.
+Inferred from `start` in `deploy.sh`, which does not check that the images exist: after a prune removes such an image, `rollback` makes Compose pull it from its registry, which needs the network and takes the time of the pull.
 
 ### Turn continuous deployment on
 
