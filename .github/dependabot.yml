@@ -61,7 +61,7 @@ updates:
       - dependency-name: recommenditos-monitoring
       # nginx's odd minor versions are its mainline; 1.30 is the stable branch,
       # whose patch releases and rebuilt digests still update.
-      - dependency-name: nginxinc/nginx-unprivileged
+      - dependency-name: nginx/nginx-unprivileged
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   # uv.lock and pyproject.toml of the project (/) and of the monitoring image

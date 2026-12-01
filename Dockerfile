@@ -116,24 +116,28 @@ ARG MODEL_VARIANT=lgbm-basic
 # commands themselves; a build without it, such as CI's, has no cache to miss.
 ARG DEBIAN_ARCHIVE_STATE
 
-# zlib1g comes from trixie-security: the pinned base image, the newest
-# python:3.12-slim-trixie (built 2026-11-05), ships 1:1.3.dfsg+really1.3.1-1+b1,
-# which has CVE-2026-76844 and CVE-2026-85091, fixed in
-# 1:1.3.dfsg+really1.3.1-1+deb13u1 (DSA-6613-1). The line stays for good (#334):
-# trixie-security gets a zlib fix before the base image does, and CD's rebuild of
-# this layer, keyed by the argument above, takes it at the first build after
-# Debian publishes it. On a base that has the fix, the line upgrades nothing and
-# costs only an apt download per rebuild of this layer.
+# libzstd1 and zlib1g come from trixie-security, because the pinned base image
+# (built 2026-11-05) ships versions with fixable vulnerabilities:
+# - libzstd1 1.5.7+dfsg-1 has CVE-2026-124851, fixed in 1.5.7+dfsg-1+deb13u1
+#   (DSA-6657-1). On 2026-11-30 the newest python:3.12-slim-trixie (built
+#   2026-11-24) still ships it.
+# - zlib1g 1:1.3.dfsg+really1.3.1-1+b1 has CVE-2026-76844 and CVE-2026-85091,
+#   fixed in 1:1.3.dfsg+really1.3.1-1+deb13u1 (DSA-6613-1).
+# The line stays for good (#334): trixie-security gets a fix to either package
+# before the base image does, and CD's rebuild of this layer, keyed by the
+# argument above, takes it at the first build after Debian publishes it. On a
+# base that has the fixes, the line upgrades nothing and costs only an apt
+# download per rebuild of this layer.
 #
 # libgomp1: LightGBM's native library links against GNU OpenMP, which the slim
 # image lacks.
 #
-# Neither is pinned to a version: Debian replaces a package version in its
+# None of them is pinned to a version: Debian replaces a package version in its
 # archive with every security update, so a pin would break the build instead of
 # patching it.
 # hadolint ignore=DL3008
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g \
     && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
