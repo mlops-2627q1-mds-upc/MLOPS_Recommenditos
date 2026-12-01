@@ -12,7 +12,10 @@ Record of each sprint's goal and outcome.
 | 5 | 2026-10-20 - 2026-10-27 | Milestone 4: serve the model through a documented and tested API in a Compose stack behind a reverse proxy, and deploy and load test it on the FIB Virtech VM. | Partly met. The API serves valuations, price ranges, explanations, and comparables, with its OpenAPI document and its contract, integration, and load tests, and runs as a Compose stack behind nginx. The CI half of Milestone 5 was pulled in: the image is published to GHCR, scanned, and hardened, and a workflow retrains on request. 52 pull requests merged and 41 issues closed after planning. The VM was not available yet, so its setup (#134), the deployment on it (#142), its load test (#143), and CD (#198) moved into sprint 6, together with report section 2.4 (#145). |
 | 6 | 2026-10-27 - 2026-11-03 | Milestone 4 on the VM: set it up, deploy the API behind the reverse proxy, load test it, and write report section 2.4; Milestone 5: deploy from CI with a rollback. | Partly met. The VM is set up (#134), the API runs on it behind nginx (#142), its load test settled NFR-02 to NFR-04 and NFR-10 (#143, EDN-88), and CD deploys every release through a runner on the VM that may only run `deploy.sh`, and puts the previous tag back when the check from outside fails (#198, EDN-94). 29 pull requests merged and 6 issues closed after planning. Report section 2.4 (#145) and the records of sprints 4 and 5 (#146, #202) were not done and move into sprint 7. |
 | 7 | 2026-11-03 - 2026-11-10 | Milestone 6: monitor the deployed stack and the model, rehearse the retraining chain, and write report section 2.6; finish report section 2.4 and the sprint records that sprint 6 left. | Mostly met. Milestone 6 is done: Prometheus, cAdvisor, node-exporter, Grafana with alerts to Discord, and the Better Stack uptime check monitor the stack (#224 to #226, EDN-99), the replay, the drift job, and the error and coverage per window monitor the model (#227 to #230, EDN-100, EDN-101), the retraining chain was rehearsed on the VM from the finding to the rollback (#231, EDN-102), and report section 2.6 is written (#232). The team confirmed the retrospectives of sprints 4 to 6 (#146, #202). 51 pull requests merged and 28 issues closed after planning. Report section 2.4 (#145) was not done and moves into sprint 8. |
-| 8 | 2026-11-10 - 2026-11-17 | The second report: start first drafts of its sections, with report sections 2.4 and 2.5.2 and the monitoring slides first. | In progress |
+| 8 | 2026-11-10 - 2026-11-17 | The second report: start first drafts of its sections, with report sections 2.4 and 2.5.2 and the monitoring slides first. | Not met. The work went into the software instead: a false memory alert fixed (#368), model name suggestions in the web form (#372), retries for CI's binary downloads and the DagsHub transfers (#345, #375), and a model promoted from a retrain on GitHub Actions (#348). 20 pull requests merged and 7 issues closed after planning. A first draft of section 2.4 was opened (PR #374), but no section and no slide was finished, so #145, #316, and #298 move into sprint 9. |
+| 9 | 2026-11-17 - 2026-11-24 | Maintain and improve the software, and start thinking about the second report and the presentation. | Not met. No pull request merged and no issue closed. #145, #316, and #298 move into sprint 10. |
+| 10 | 2026-11-24 - 2026-12-01 | Maintain and improve the software, and start thinking about the second report and the presentation. | Mostly met. Report sections 2.4, 2.5.1, and 2.5.2 and the retrospective are written (PR #394, #316, PR #393), a screenshot appendix proves the alerts, dashboards, and web page (#401), the docs and the report were checked against the running system and corrected in eleven pull requests, and the deployment was patched (PR #384, PR #409). 24 pull requests merged and 2 issues closed after planning. The monitoring slides (#298) and the last criterion of #145 move into sprint 11. |
+| 11 | 2026-12-01 - 2026-12-09 | Finish the slide deck and assign its slides to presenters by 2026-12-09, and finish the final report by 2026-12-11. | In progress |
 
 ## Sprint 1 planning notes (2026-09-22)
 
@@ -593,6 +596,122 @@ The team agrees on who takes #145, #316, and #298 during the week.
 - The sprint runs Tuesday to Tuesday, from 2026-11-10 to 2026-11-17.
 - The M4-M6 presentation is on 2026-12-15, and the due date of the second report is not announced yet.
 
+## Sprint 8 review (2026-11-17)
+
+Recorded on 2026-12-01 from the team's account of the meeting, the merged pull requests, and the closed issues, because no notes were taken on the day.
+
+**The backlog and how each issue ended:**
+
+| Issue | Title | Assignee | Outcome |
+| ----- | ----- | -------- | ------- |
+| [#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145) | Write report section 2.4 and close Milestone 4: architecture, API design, API testing and the M4 gate | unassigned | First draft opened by @kadameit ([PR #374](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/374)), moved into sprint 9 |
+| [#316](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/316) | Write report section 2.5.2 on CI/CD | unassigned | Moved into sprint 9 |
+| [#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298) | Prepare the monitoring slides for the final presentation | unassigned | Moved into sprint 9 |
+| [#348](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/348) | Rebuild dvc.lock under pyarrow 26 | unassigned | Done |
+| [#346](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/346) | Keep the images' environment layer when only a dev dependency changes | unassigned | Done |
+| [#345](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/345) | Survive an outage of GitHub's release downloads in CI's binary downloads | unassigned | Done |
+| [#334](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/334) | Drop the zlib1g upgrade step once the base image ships zlib1g +deb13u1 | unassigned | Not planned, the upgrade step stays for good ([PR #360](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/360)) |
+
+**Done and merged besides the backlog:**
+
+- A retrain on GitHub Actions under pyarrow 26 promoted model `aacc0854` ([PR #361](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361)).
+- @kadameit fixed the API's memory alert, which fired on kernel caches instead of a leak, by alerting on the containers' RSS ([#368](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/368), [PR #371](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/371)).
+- @kadameit made the web form suggest the model names the served model knows ([#372](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/372)), and CD and the retraining retry the DagsHub transfers ([#375](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/375)).
+- cAdvisor's unreachable krb5-libs findings accepted until a rebuilt image ([PR #358](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/358)), and the report's stale claim that nobody can reach the VM removed ([PR #370](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/370)).
+- 10 Dependabot updates.
+
+**Not done, moved into sprint 9:** report sections 2.4 and 2.5.2 ([#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145), [#316](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/316)) and the monitoring slides ([#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298)).
+
+## Sprint 9 planning notes (2026-11-17)
+
+Recorded on 2026-12-01 from the team's account of the meeting and the issues open at the start of the sprint, because no notes were taken on the day.
+
+**Sprint goal:** maintain and improve the software, and start thinking about the second report and the presentation.
+Its due date is still not announced, so no section has a deadline yet.
+
+**Backlog:**
+
+| Issue | Title | Assignee |
+| ----- | ----- | -------- |
+| [#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145) | Write report section 2.4 and close Milestone 4: architecture, API design, API testing and the M4 gate | unassigned |
+| [#316](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/316) | Write report section 2.5.2 on CI/CD | unassigned |
+| [#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298) | Prepare the monitoring slides for the final presentation | unassigned |
+| [#357](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/357) | Close sprint 7 and plan sprint 8 around the second report | @kadameit |
+
+**Dates:**
+
+- The sprint runs Tuesday to Tuesday, from 2026-11-17 to 2026-11-24.
+- The M4-M6 presentation is on 2026-12-15, and the due date of the second report is not announced yet.
+
+## Sprint 9 review (2026-11-24)
+
+Recorded on 2026-12-01 from the team's account of the meeting, the merged pull requests, and the closed issues, because no notes were taken on the day.
+
+No pull request merged and no issue closed in the sprint.
+Dependabot opened four update pull requests on 2026-11-23, which newer ones later replaced.
+The team agreed that it could have started the report in this sprint, but that enough time is left before the due date, so the delay is not critical.
+
+**Not done, moved into sprint 10:** report sections 2.4 and 2.5.2 ([#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145), [#316](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/316)), the monitoring slides ([#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298)), and the sprint records ([#357](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/357)).
+
+## Sprint 10 planning notes (2026-11-24)
+
+Recorded on 2026-12-01 from the team's account of the meeting and the issues open at the start of the sprint, because no notes were taken on the day.
+
+**Sprint goal:** maintain and improve the software, and start thinking about the second report and the presentation.
+
+**Backlog:** the four issues of sprint 9, unchanged ([#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145), [#316](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/316), [#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298), [#357](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/357)).
+
+**Dates:**
+
+- The sprint runs Tuesday to Tuesday, from 2026-11-24 to 2026-12-01.
+- The M4-M6 presentation is on 2026-12-15, and the due date of the second report is not announced yet.
+
+## Sprint 10 review (2026-12-01)
+
+From the merged pull requests and the closed issues.
+
+**The backlog and how each issue ended:**
+
+| Issue | Title | Assignee | Outcome |
+| ----- | ----- | -------- | ------- |
+| [#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145) | Write report section 2.4 and close Milestone 4: architecture, API design, API testing and the M4 gate | unassigned | Section written ([PR #394](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/394)), which replaced the draft of [PR #374](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/374); the review of the requirement matrix (NFR-07) moves into sprint 11 |
+| [#316](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/316) | Write report section 2.5.2 on CI/CD | unassigned | Done, together with section 2.5.1 ([PR #381](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/381)) |
+| [#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298) | Prepare the monitoring slides for the final presentation | unassigned | Moved into sprint 11 |
+| [#357](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/357) | Close sprint 7 and plan sprint 8 around the second report | @kadameit | Done with this record |
+
+**Done and merged besides the backlog:**
+
+- The report's retrospective rewritten from the sprint records ([PR #393](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/393)).
+- @kadameit added a screenshot appendix as proof of the alerts, dashboards, and web page ([#401](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/401), [PR #402](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/402)) and the deployed API's URL on the report's cover ([PR #412](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/412)).
+- The docs, the EDN, and the report checked against the running system, and their stale statements corrected ([PR #382](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/382), [#383](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/383), [#391](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/391), [#392](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/392), [#395](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/395), [#396](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/396), [#398](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/398), [#399](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/399), [#400](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/400), [#405](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/405), [#406](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/406)).
+- The second report's due date, 2026-12-14 at 23:55, added to the docs ([PR #411](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/411)).
+- Deployment fixes: nginx moved to upstream's new image repository with libzstd1 patched ([PR #384](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/384)), and Grafana's OpenFGA finding accepted until a release with the fix ([PR #409](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/409)).
+- 5 Dependabot updates.
+
+**Not done, moved into sprint 11:** the monitoring slides ([#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298)) and the review of the requirement matrix ([#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145)).
+
+## Sprint 11 planning notes (2026-12-01)
+
+From the issues open at the start of the sprint and the decisions of the meeting.
+
+**Sprint goal:** the final presentation and the final report.
+The slide deck is finished, and every slide has a presenter, by the next meeting on 2026-12-09.
+The final report is finished by 2026-12-11.
+After that the report only gets small changes where they are needed, such as clearer wording, and no restructuring.
+
+**Backlog:**
+
+| Issue | Title | Assignee |
+| ----- | ----- | -------- |
+| [#407](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/407) | Finalize the final report: close the open TODOs, proofread and refactor | unassigned |
+| [#298](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/298) | Prepare the monitoring slides for the final presentation | unassigned |
+| [#145](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/145) | Write report section 2.4 and close Milestone 4: architecture, API design, API testing and the M4 gate | unassigned |
+
+**Dates:**
+
+- 2026-12-08 is a holiday, so the sprint runs from 2026-12-01 to the next meeting on Wednesday, 2026-12-09.
+- The final report is finished by 2026-12-11. The freeze window starts on 2026-12-13, the report is due on 2026-12-14 at 23:55, and the M4-M6 presentation is on 2026-12-15.
+
 ## Retrospective notes
 
 ### Sprint 1
@@ -756,3 +875,42 @@ Drafted from the sprint's record, for the team to confirm.
 - **Action items:**
     - Agree the owners of report sections 2.4 and 2.5.2 and of the monitoring slides (#145, #316, #298) during the week of 2026-11-10.
     - Start the first drafts of the second report's sections in sprint 8, so the drafts are ready before the due date is announced.
+
+### Sprint 8
+
+Drafted from the sprint's record, for the team to confirm.
+
+- **What went well:**
+    - Problems found on the running system were fixed within the sprint, such as the false memory alert (#368), and the web form got model name suggestions (#372).
+    - CI and CD retry the downloads and transfers that had failed on outages (#345, #375).
+- **What to improve:**
+    - No report section and no slide was finished, so the sprint goal was not met.
+    - The owners of #145, #316, and #298 were not agreed during the week, as the sprint 7 retrospective asked.
+- **Action items:**
+    - Give every report section and the slides an owner at the next meeting.
+
+### Sprint 9
+
+Confirmed by the team at the sprint meeting of 2026-12-01.
+
+- **What to improve:**
+    - No pull request merged. The team could have started the report, and enough time is left, so the delay is not critical.
+    - The sprint was planned without the exams and the other courses in mind.
+    - No notes were taken at the meetings of 2026-11-17 and 2026-11-24, so their records were written on 2026-12-01.
+- **Action items:**
+    - Plan each sprint around the team's exams and the deadlines of other courses.
+    - Record every sprint meeting on the day, even when the sprint has nothing to report.
+
+### Sprint 10
+
+Drafted from the sprint's record, for the team to confirm.
+
+- **What went well:**
+    - Report sections 2.4, 2.5.1, and 2.5.2 and the retrospective were written, and section 2.5.2 left the backlog after three sprints (#316).
+    - The docs and the report were checked against the running system before the final report, not after it.
+- **What to improve:**
+    - Almost all of the work landed on the last two days of the sprint.
+    - 16 of the 24 pull requests were opened from @lukas2510's account, 3 from @kadameit's, and 5 by Dependabot.
+    - The monitoring slides (#298) still have no owner.
+- **Action items:**
+    - Assign every slide to a presenter by the meeting of 2026-12-09.
