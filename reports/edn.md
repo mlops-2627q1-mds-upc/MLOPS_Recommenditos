@@ -1465,7 +1465,7 @@ How to add an entry:
 - **Activity / Topic:** Monitoring, Containerization
 - **Participants:** Lukas Häußler (decided), AI agents (architecture proposal, implementation)
 - **Decision:** Prometheus scrapes the API, cAdvisor (per container) and node-exporter (the host) every 15 s inside the Compose network and keeps at most 2 GB or 60 days.
-  None publishes a port, and all always run, without a Compose profile.
+  None publishes a port, and all always run, without a profile.
   Grafana answers on the VM's 127.0.0.1 through an SSH tunnel; tested Prometheus rules alert via Alertmanager to Discord, saying what to do.
 - **Alternatives considered:**
   - node-exporter only: no per-container memory or restarts.
@@ -1479,10 +1479,10 @@ How to add an entry:
   cAdvisor runs as root with the Docker socket, the tested exception to the shared hardening.
 - **AI involvement:** Alternative generation, Alternative assessment, Recommendation, Solution generation
 - **Response to AI:** Accepted
-- **Assessment of the AI contribution:** AI proposed the exporters, the retention, and the closed ports; Lukas took the package unchanged.
-  AI built it, with tests that every target is up, the retention is set, and only nginx publishes a port.
+- **Assessment of the AI contribution:** AI proposed the exporters, retention, and closed ports; Lukas took the package unchanged.
+  AI built it, with tests that every target is up, the retention is set, and only nginx publishes a port beyond the VM's loopback.
   AI accepted the exporters' fixable Go findings in `.trivyignore` until 2026-12-04, each with a reason.
-  AI found SSH from eduroam timing out (2026-11-04): the tunnel needs UPClink on campus too.
+  AI found SSH from eduroam timing out: the tunnel needs UPClink on campus too.
 - **AI interaction evidence:** Claude Code session of 2026-11-04.
   Question (translated from German): "Adopt the remaining architecture recommendations as a package and record them in the EDN?", where the package listed "Exporters: cAdvisor (container RAM against limits, restarts) + node-exporter (host RAM, disk). No ports to the outside. Prometheus keeps at most 2 GB or 60 days."
   Orchestrator briefing to the architect (core, paraphrased): "Design the M6 monitoring architecture with options and a recommendation: where the results are stored, how the drift job is scheduled, how Grafana is reached, and how #191 is approached."
@@ -1494,7 +1494,7 @@ How to add an entry:
 - **Other evidence:** [Issue #224](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/224), [PR #284](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/284), [Issue #225](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225), [Resource monitoring](../docs/docs/monitoring.md#resource-monitoring), [Alerts](../docs/docs/monitoring.md#alerts), [`compose.yaml`](../deploy/compose.yaml), EDN-87.
 - **In LaTeX:** yes
 
-### EDN-100: Held-out listings are replayed by hand from a Compose profile
+### EDN-100: Control and `ES` holdout listings are replayed by hand from a Compose profile
 
 - **Date:** 2026-11-04
 - **Milestone:** M6: Monitoring
