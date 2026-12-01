@@ -82,7 +82,7 @@ What each part guarantees:
   The page is inline in `nginx.conf`, which travels with a release in the stack image, so it reaches the VM with the next deploy and needs no bootstrap run.
   Its access log carries the request ID of each answer: the API's `X-Request-ID`, or nginx's own for a 403, 413 or 503 it answers itself, which it also sends as `X-Request-ID`.
   It resolves the API's address again every 10 s, so a recreated API container is found without restarting nginx.
-  nginx runs as a non-root user too (`nginxinc/nginx-unprivileged`), which is why it listens on 8080 inside its container.
+  nginx runs as a non-root user too (`nginx/nginx-unprivileged`), which is why it listens on 8080 inside its container.
 - **Docker** writes every container's log to the host's journal (the `journald` log driver), where it outlives the container, so a deploy that recreates a container keeps its log; journald's own limit, 2 GB of the VM's 20 GB by default, bounds it (NFR-04), and [Logs](monitoring.md#logs) says how to read it ([EDN-104](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)).
   A local stack (`make stack`) sets `LOG_DRIVER=local`, Docker's `local` driver, at most five compressed files of 20 MB per container, since Docker Desktop's VM has no journald.
 
@@ -123,7 +123,7 @@ Measured on the VM on 2026-10-30 (1 vCPU, 3.8 GiB, Docker 28.1.1), with the stac
 
 | What | Measured | Target |
 |------|----------|--------|
-| Image size (`docker image inspect`) | API 704 MB, nginx-unprivileged 60 MB | at most 1 GB (NFR-04) |
+| Image size (`docker image inspect`) | API 704 MB, nginx-unprivileged 60 MB (`1.30-alpine`, before the slim variant) | at most 1 GB (NFR-04) |
 | Streaming the API image from a laptop (`docker save \| gzip \| ssh docker load`, the first deploy) | 103 s | - |
 | API container memory, idle after the smoke check (`docker stats`) | 252 MiB of its 768 MiB limit, 8 processes; nginx 3 MiB of 64 MiB | below 1 GB under load (NFR-04) |
 | `dockerd` and `containerd` | 116 MiB | - |
@@ -242,7 +242,7 @@ While the environment was a single layer with the package in it, a code change c
 The job summary states each run's runtime.
 Built locally with the job's steps on 2026-10-22, the image was 704 MB and passed the 27 tests of the integration suite against the hashes `dvc.lock` records.
 
-The one layer a cache can keep out of date is the apt line of each runtime stage, which installs `libgomp1` and upgrades `zlib1g` from Debian's archive: a cached layer keeps the versions of the day it was built, while CI builds without a cache and takes Debian's newest, so a security fix published in between would pass CI and fail CD's image scan ([#314](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/314)).
+The one layer a cache can keep out of date is the apt line of each runtime stage, which upgrades `libzstd1` and `zlib1g` from Debian's archive and, in the API image, installs `libgomp1`: a cached layer keeps the versions of the day it was built, while CI builds without a cache and takes Debian's newest, so a security fix published in between would pass CI and fail CD's image scan ([#314](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/314)).
 CD therefore first reads the `Date` of the `trixie` and `trixie-security` Release files (`tools/debian_archive_state.py`, under 1 s) and passes both as the build argument `DEBIAN_ARCHIVE_STATE`, which both Dockerfiles declare just above their apt line.
 A changed value misses the cache from that line on, so the first CD run after Debian publishes rebuilds the apt layer and the layers after it, and every other run keeps the cache.
 Debian publishes into `trixie-security` about daily: it announced 126 security advisories across its releases on 50 of the 61 days of September and October 2026.
@@ -710,20 +710,26 @@ Before you trust a clean local scan, run it with `TRIVY_CACHE_DIR` pointing at a
 When the scan fails, update the base image or the package; Dependabot's pull request may already do so.
 When no base image ships the fix yet but `trixie-security` does, the runtime stage upgrades that package by name with `apt-get install --only-upgrade`, not with a blanket `apt-get upgrade`, which would change every package that has an update rather than the one the scan names.
 CD rebuilds that line on its first run after Debian publishes, as it does the rest of the apt line ([Continuous delivery](#continuous-delivery)), so a later fix to the same package reaches the next release too.
-The runtime stages of both images take `zlib1g` `1:1.3.dfsg+really1.3.1-1+deb13u1` that way since 2026-11-07: the pinned base image, the newest `python:3.12-slim-trixie` (built 2026-11-05), ships `1:1.3.dfsg+really1.3.1-1+b1`, which has CVE-2026-76844 and CVE-2026-85091 (both HIGH, [DSA-6613-1](https://security-tracker.debian.org/tracker/CVE-2026-85091)).
-The step stays after the base image ships that fix: `trixie-security` gets a zlib1g fix before the base image does, and the step is what takes the next one, while on a base that already has the fix it upgrades nothing and costs one apt download per rebuild of its layer.
+The runtime stages of both images take `zlib1g` `1:1.3.dfsg+really1.3.1-1+deb13u1` that way since 2026-11-07: the pinned base image (built 2026-11-05, the newest `python:3.12-slim-trixie` at the time) ships `1:1.3.dfsg+really1.3.1-1+b1`, which has CVE-2026-76844 and CVE-2026-85091 (both HIGH, [DSA-6613-1](https://security-tracker.debian.org/tracker/CVE-2026-85091)).
+They take `libzstd1` `1.5.7+dfsg-1+deb13u1` the same way since 2026-11-30: the pinned base image and the newest one that day (built 2026-11-24) both ship `1.5.7+dfsg-1`, which has CVE-2026-124851 (HIGH, [DSA-6657-1](https://security-tracker.debian.org/tracker/CVE-2026-124851)).
+The step stays after the base image ships these fixes: `trixie-security` gets a fix to `libzstd1` or `zlib1g` before the base image does, and the step is what takes the next one, while on a base that already has the fixes it upgrades nothing and costs one apt download per rebuild of its layer.
 If neither is possible yet, accept the finding in `.trivyignore`: the vulnerability ID with an expiry date (`CVE-2026-12345 exp:2026-12-31`), after which trivy reports it again, and a comment line above it that says why the risk is accepted.
 The scan refuses an entry without either.
-The entries there now, for the exporters, Grafana's bundled plugins, Go's `x/net/html`, the Alpine layers of nginx and cAdvisor, and transformers, were re-checked against their advisories on 2026-11-07 (#286), the krb5-libs entries of cAdvisor added on 2026-11-11, and expire on 2027-01-31, after the final presentation of 2026-12-15 and the end of the course, so that the scan cannot turn main red while the project is graded.
+The entries there now, for the exporters, Grafana's bundled plugins, Go's `x/net/html`, and transformers, were re-checked against their advisories on 2026-11-07 (#286), the krb5-libs entries of cAdvisor added on 2026-11-11, and expire on 2027-01-31, after the final presentation of 2026-12-15 and the end of the course, so that the scan cannot turn main red while the project is graded.
 On 2026-10-30 the API image had no fixable HIGH or CRITICAL finding and 44 without a fix, all in Debian packages.
-The nginx image is the slim variant, `nginx-unprivileged:1.30-alpine-slim`: nginx with its core modules only, without the optional modules, their libraries (such as fontconfig and libexpat) and curl, none of which the proxy uses.
-On 2026-11-03 it had no finding, where `1.30-alpine` had two fixable ones in libexpat and three accepted in `.trivyignore` (brotli-libs, curl and libcurl).
-On 2026-11-07 the database added fixable findings in its musl and zlib, and in the same packages of cAdvisor's Alpine layer, that no rebuilt image of either tag ships yet; `.trivyignore` accepts them, because nginx calls neither of the two affected functions (it compiles its regular expressions with PCRE2 and compresses with zlib's `deflate`) and cAdvisor links no zlib and calls no `regcomp`.
-On 2026-11-11 it added fixable findings in cAdvisor's krb5-libs, which Alpine fixes in 1.22.3-r0 and no rebuilt image of v0.60.6 ships yet; `.trivyignore` accepts them, because nothing that runs in the container loads Kerberos: `cadvisor` links only libpfm and musl, and krb5-libs is there only for the ZFS tools, which cAdvisor runs only when it sees `/dev/zfs` or, with the `disk` metric on, when Docker uses the zfs storage driver; neither holds here, as the container gets no device, `--enable_metrics` leaves `disk` out, and the VM runs `overlay2`.
+The nginx image is the slim variant, `nginx/nginx-unprivileged:1.30-alpine-slim`: nginx with its core modules only, without the optional modules, their libraries (such as fontconfig and libexpat) and curl, none of which the proxy uses.
+On 2026-11-03 the slim image of `nginxinc/nginx-unprivileged`, the repository the pin named then, had no finding, where `1.30-alpine` had two fixable ones in libexpat and three accepted in `.trivyignore` (brotli-libs, curl and libcurl).
+On 2026-11-07 the database added fixable findings in its musl and zlib, and in the same packages of cAdvisor's Alpine layer, that no rebuilt image of either tag shipped then; `.trivyignore` accepted them until no image matched them any more.
+By 2026-11-23 it listed six more in nginx 1.30.6, four CRITICAL and two HIGH, all fixed in 1.30.7, and the scan failed.
+Upstream had moved to `nginx/nginx-unprivileged` on 2026-10-20 ([nginx/docker-nginx-unprivileged#428](https://github.com/nginx/docker-nginx-unprivileged/pull/428)) and archived `nginxinc/nginx-unprivileged`, so the pin moved there too, to nginx 1.30.8.
+With the database of 2026-11-30 the scan finds nothing in that image, fixable or accepted, and neither it nor cAdvisor v0.61.0 has the musl and zlib findings, whose entries are gone.
+Below the severities the scan fails on, both still have CVE-2026-4738 (MEDIUM, zlib 1.3.2-r1, fixed in 1.4-r0).
+The Dependabot rule that keeps nginx on its stable branch names the new repository too.
+On 2026-11-11 the database added fixable findings in cAdvisor's krb5-libs, which Alpine fixes in 1.22.3-r0 and no rebuilt image of v0.60.6 ships yet; `.trivyignore` accepts them, because nothing that runs in the container loads Kerberos: `cadvisor` links only libpfm and musl, and krb5-libs is there only for the ZFS tools, which cAdvisor runs only when it sees `/dev/zfs` or, with the `disk` metric on, when Docker uses the zfs storage driver; neither holds here, as the container gets no device, `--enable_metrics` leaves `disk` out, and the VM runs `overlay2`.
 
 **The Dockerfile lint.**
 [hadolint](https://github.com/hadolint/hadolint) checks the `Dockerfile` in the pre-commit hook and in CI's required `Lint & format` job.
-Its one kind of exception, DL3008 for a Debian package installed or upgraded without a pinned version (`libgomp1` and the upgrade of `zlib1g` in the `Dockerfile` and `monitoring/Dockerfile`, the TeX Live image's tools in `reports/latex/Dockerfile`), carries its reason beside each: Debian removes a package version from its archive with every security update, so a pinned version would break the build instead of patching it.
+Its one kind of exception, DL3008 for a Debian package installed or upgraded without a pinned version (`libgomp1` in the `Dockerfile`, the upgrade of `libzstd1` and `zlib1g` in the `Dockerfile` and `monitoring/Dockerfile`, the TeX Live image's tools in `reports/latex/Dockerfile`), carries its reason beside each: Debian removes a package version from its archive with every security update, so a pinned version would break the build instead of patching it.
 
 **Dependabot.**
 `.github/dependabot.yml` proposes updates every Monday for the GitHub Actions, the images of the `Dockerfile`, of `deploy/compose.yaml` and of the report's TeX Live image (`reports/latex/Dockerfile`), and `uv.lock`, one grouped pull request per ecosystem, with titles such as `chore(deps): bump the docker group with 2 updates`.
