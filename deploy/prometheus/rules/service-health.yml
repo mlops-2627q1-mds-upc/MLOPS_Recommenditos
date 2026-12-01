@@ -127,7 +127,7 @@ groups:
           severity: critical
         annotations:
           summary: "Only {{ $value | humanize }}B are free on the host's root file system, below NFR-04's 4 GB floor."
-          description: "Find what grew (`docker system df`, `sudo du -xh -d1 /var/lib/docker`). Old image versions: `docker image prune` without `-a`, after checking which images the previous release's stack files name, as a rollback needs them; never with `-a`, which removes the previous release's images. Prometheus and the prediction log are capped at 2 GB each. Free space before the disk fills, which stops the prediction log and Prometheus."
+          description: "Find what grew (`docker system df`, `sudo du -xh -d1 /var/lib/docker`). Old image versions: follow the runbook's steps, which say when not to prune; never run `docker image prune -a`, which removes the images that `rollback` needs. Prometheus and the prediction log are capped at 2 GB each. Free space before the disk fills, which stops the prediction log and Prometheus."
           runbook_url: "https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/monitoring.md#diskfreelow"
           dashboard_url: "http://localhost:3000/d/service-health/service-health?viewPanel=panel-12"
 

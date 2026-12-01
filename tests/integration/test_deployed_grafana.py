@@ -10,7 +10,6 @@ Prometheus is in test_deployed_prometheus.py; the admin password is read from
 the container's environment, where Compose put the stack's `.env` value.
 """
 
-import base64
 import json
 import re
 from typing import Any
@@ -26,27 +25,23 @@ pytestmark = [pytest.mark.integration, pytest.mark.docker_host]
 GRAFANA = "http://127.0.0.1:3000"
 
 
-def wget(container: Container, url: str, *options: str) -> str:
-    return container.exec("wget", "-q", "-O", "-", *options, url)
+def wget(container: Container, url: str) -> str:
+    return container.exec("wget", "-q", "-O", "-", url)
+
+
+#: `wget` as admin. The shell in the container reads the password, so it is not in the
+#: `docker exec` command, which the test prints when it fails.
+ADMIN_WGET = (
+    'password="${GF_SECURITY_ADMIN_PASSWORD:?Grafana runs without an admin password from .env}"; '
+    'credentials="$(printf "admin:%s" "$password" | base64 | tr -d "\\n")"; '
+    'exec wget -q -O - --header "Authorization: Basic $credentials" "$1"'
+)
 
 
 def grafana_get(grafana: Container, path: str, *, admin: bool = False) -> Any:
-    options: list[str] = []
-    if admin:
-        credentials = base64.b64encode(f"admin:{admin_password(grafana)}".encode()).decode()
-        options = ["--header", f"Authorization: Basic {credentials}"]
-    return json.loads(wget(grafana, f"{GRAFANA}{path}", *options))
-
-
-def admin_password(grafana: Container) -> str:
-    environment = dict(
-        variable.split("=", 1)
-        for variable in grafana.inspect()["Config"]["Env"]
-        if "=" in variable
-    )
-    password = environment.get("GF_SECURITY_ADMIN_PASSWORD", "")
-    assert password, "Grafana runs without an admin password from .env"
-    return password
+    url = f"{GRAFANA}{path}"
+    answer = grafana.exec("sh", "-c", ADMIN_WGET, "sh", url) if admin else wget(grafana, url)
+    return json.loads(answer)
 
 
 @pytest.fixture(scope="module")
@@ -152,6 +147,26 @@ def test_grafana_runs_no_bundled_data_source_but_prometheus(grafana):
     assert len(plugins) == 1 and "/gpx_grafana-prometheus-datasource_" in plugins[0], (
         f"Grafana runs these plugin processes: {plugins}"
     )
+
+
+@pytest.mark.req("NFR-09")
+def test_grafana_does_not_build_its_openfga_server(grafana):
+    """`.trivyignore` accepts CVE-2026-137181 because Grafana builds its OpenFGA server only
+    with the `zanzana` toggle or as the `zanzana-server` target.
+
+    Grafana sets the metric from the value that its gate reads, for every toggle it knows, on
+    or off. So a missing line means that the toggle was renamed or removed, and fails too.
+    The settings are the merged ones, of the files, the environment, and the command line.
+    """
+    metric = 'grafana_feature_toggles_info{name="zanzana"}'
+    metrics = wget(grafana, f"{GRAFANA}/metrics").splitlines()
+    toggle = [line for line in metrics if line.startswith(metric)]
+    assert toggle == [f"{metric} 0"], (
+        f"expected the `zanzana` toggle to be off, found {toggle}; re-check .trivyignore"
+    )
+
+    target = grafana_get(grafana, "/api/admin/settings", admin=True)["DEFAULT"]["target"]
+    assert target in {"", "all"}, f"Grafana's target is {target!r}; re-check .trivyignore"
 
 
 @pytest.mark.req("FR-11")
