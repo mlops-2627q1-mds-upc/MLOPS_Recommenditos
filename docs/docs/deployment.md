@@ -51,7 +51,7 @@ What each part guarantees:
   It starts with `python -m recommenditos.api`, which empties `PROMETHEUS_MULTIPROC_DIR` (`/tmp/prometheus`, a tmpfs in Compose) and starts uvicorn; `WEB_CONCURRENCY` sets the number of workers (Compose passes it from `.env`, 1 by default), and `/metrics` adds up their figures ([API docs](api.md#metrics)).
   With more than one worker, a single worker whose event loop blocks goes unnoticed: the others still answer `/health`, so the healthcheck passes while the requests that worker accepted hang, and uvicorn's supervisor replaces a worker only when it stops answering its ping, which runs in a thread of its own.
   The API therefore runs one worker ([EDN-93](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)), and the load test on the VM kept it there: on the VM's one vCPU a second worker added no throughput, a slower tail and twice the memory ([EDN-88](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md), [results](load-testing.md#run-it-on-the-vm)).
-- **Compose** publishes only the proxy's port.
+- **Compose** publishes the proxy's port to the network and Grafana's on the host's `127.0.0.1` only (`GRAFANA_PORT`, 3000 by default); no other container publishes one (`tests/integration/test_deployed_container.py` checks it).
   Every container runs with a read-only root file system, without any Linux capability and with `no-new-privileges` (NFR-09), so they write only to their tmpfs mounts and volumes.
   None needed a capability back; the one exception is cAdvisor's user, root, because it reads the Docker socket, which is root-equivalent on the host ([Monitoring](monitoring.md#hardening-and-cadvisors-exception)).
   The API needed one writable path more than its metric files: a tmpfs on `/tmp`, where SQLite writes a sort too large for its cache and Python's `tempfile` writes; without it a large query of the prediction log fails with "disk I/O error".
@@ -494,7 +494,46 @@ Prometheus publishes no port; [Monitoring](monitoring.md#reachable-only-inside-t
 After a change to `.env`, `./deploy.sh deploy <the tag that runs>` starts the stack again with it, with the stack files that run.
 `rollback` goes back one step, to the tag and the stack files that ran before the last deploy; to go further back, deploy an older tag.
 After a successful deploy, `deploy.sh` removes the images of the tags it deployed before (the API, stack, and monitoring image of each), except the one that runs and the previous one, since each costs disk, of which there is 20 GB; any other tag can be pulled again.
-It leaves the images of Prometheus, cAdvisor and node-exporter alone, so after an update of one, its old version stays until `docker image prune` removes the images no container uses (366 MB for the three on 2026-11-04).
+It leaves every other image alone: nginx, Prometheus, Alertmanager, cAdvisor, node-exporter, and Grafana, each pinned by digest in `compose.yaml` (`tag@sha256:...`), and any image that was pulled or loaded but never deployed.
+So after an update of one of them, its old version stays on the disk until it is removed by hand.
+
+Never run `docker image prune -a` on the VM.
+It removes every image that no container uses, the API, stack, and monitoring image of the previous tag among them.
+`rollback` needs the API and the monitoring image (its stack files are in `stacks/`): it starts the previous release with `compose up --no-build` and has no registry login, and the GHCR packages are private (`deploy.sh`'s header).
+After such a prune, do not run `rollback`; deploy the previous tag with a registry token instead, which pulls its images ([Every deploy](#every-deploy)).
+`-a` also removes the running release's stack image, which no container uses, so `./deploy.sh deploy <the tag that runs>` after a change to `.env` fails without a registry token and changes nothing.
+
+#### Remove old third-party images
+
+`docker image prune` without `-a` removes every dangling image that no container uses, and cannot spare one.
+On the VM (Docker 28.1.1, the classic image store) these include the images pulled as `tag@sha256:...`: Docker stores them under the digest only ([`favorDigest`](https://github.com/moby/moby/blob/v28.1.1/reference/store.go#L107-L123)), and the prune takes every image without a tag ([`ImagesPrune`](https://github.com/moby/moby/blob/v28.1.1/daemon/images/image_prune.go#L99-L113)).
+The containerd image store does not count them as dangling ([`isDanglingImage`](https://github.com/moby/moby/blob/v28.1.1/daemon/containerd/soft_delete.go#L72-L75)), so there this prune leaves them.
+
+An image that the last deploy replaced belongs to the rollback, although no container uses it.
+On the VM, as `recommenditos`, this check prints the third-party images that only the previous release names:
+
+```bash
+comm -23 <(grep -o 'image: .*@sha256:.*' "stacks/$(cat .deploy-previous-stack)/compose.yaml" | sort) \
+         <(grep -o 'image: .*@sha256:.*' stack/compose.yaml | sort)
+```
+
+1. Wait until no deploy is running.
+   Then the last line of `deploy-history.log` must say `ok`, and `docker compose -p recommenditos ps` must list every service of `stack/compose.yaml` except `replay`.
+   If not, do not prune; go to step 4.
+2. Run the check.
+   Skip it if `.deploy-previous-stack` does not exist, as after a `rollback`: then no other stack files are left to go back to.
+3. If the check printed nothing, not even an error, or was skipped, run `docker image prune` (never with `-a`), and stop here.
+4. Otherwise, do not prune.
+   Compare `docker image ls --digests` with both `compose.yaml` files, and remove only third-party images whose digest is in neither, one at a time: `docker image rm <repo>@<digest>`, never with `-f`.
+   Docker does not delete an image that a container uses.
+
+If a third-party image of the previous release is missing anyway, `rollback` makes Compose pull it, which needs the network (inferred from `start` in `deploy.sh`, which does not check the images, and from Compose 2.35.1's source).
+If that pull fails:
+
+- `rollback` exits with 2, and `.env` and `stack` already point to the previous release.
+- Inferred from Compose's source: it stops before it changes a container ([`create`](https://github.com/docker/compose/blob/v2.35.1/pkg/compose/create.go#L83-L119)), so the release that you wanted to replace keeps running.
+  `./deploy.sh status` names its image in the line `the api container runs ...`; the line `running:` shows the tag in `.env`.
+- Run `./deploy.sh rollback` again when the registry answers; it keeps the record of the previous release until it succeeds.
 
 ### Turn continuous deployment on
 

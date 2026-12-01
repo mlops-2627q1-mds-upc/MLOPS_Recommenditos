@@ -283,7 +283,7 @@ Deliveries (via Atenea), with the dates as the course changed them from the [lab
 
 - **1st report (M1-M3): 2026-10-19, 23:59**, max 15 pages; presentation on 2026-10-20.
   One team member submits one PDF of at most 20 MB, in English, with a link to the code repository on the cover that the lecturer can open.
-- **2nd report (M4-M6): due date not announced yet**, max 30 pages; presentation on 2026-12-15.
+- **2nd report (M4-M6): 2026-12-14, 23:55**, max 30 pages; presentation on 2026-12-15.
 
 ## 8. Decisions and the EDN
 

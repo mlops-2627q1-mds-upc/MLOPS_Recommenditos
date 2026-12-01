@@ -7,8 +7,8 @@ in `reports/latex/figures/`.
 
 The data is a record of one run on the VM, not a pipeline artefact, so the
 figure is drawn here and not by a stage. The thresholds are the ones the model
-alerts compute in `deploy/prometheus/rules/model-performance.yml`, at each
-window's own label count.
+alerts computed in `deploy/prometheus/rules/model-performance.yml` as merged in #297
+(2026-11-05, the day after the replay), at each window's own label count.
 
     uv run python reports/analysis/es_replay_figure.py
     cp reports/figures/es-replay-windows.pdf reports/latex/figures/
@@ -39,8 +39,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "reports" / "monitoring" / "vm-es-replay-2026-11-04.json"
 OUT = ROOT / "reports" / "figures" / "es-replay-windows.pdf"
 
-#: The constants of deploy/prometheus/rules/model-performance.yml at the time of the replay
-#: (2026-11-04); the rules file has since moved to the market baseline of #306 (K = 3.55).
+#: The constants of deploy/prometheus/rules/model-performance.yml as merged in #297
+#: (2026-11-05, the day after the replay): the MdAPE ceiling is 1 + 3.52 / sqrt(n). #332
+#: (2026-11-08) replaced it with a two-sample ceiling against the market baseline (K = 3.55).
 MDAPE_C = 3.52
 COVERAGE_Z = 2.576
 FEATURES = 23

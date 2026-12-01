@@ -116,6 +116,7 @@ def api_schema(app: FastAPI) -> schemathesis.BaseSchema:
         for name, scheme in schemes.items()
         if scheme["type"] == "apiKey"
     }
+    rejections = schemathesis.Config().projects.default.checks.negative_data_rejection
     config = schemathesis.Config.from_dict(
         {
             **({"auth": {"openapi": keys}} if keys else {}),
@@ -124,6 +125,12 @@ def api_schema(app: FastAPI) -> schemathesis.BaseSchema:
                 "max-examples": MAX_EXAMPLES,
                 "deterministic": True,
                 "database": "none",
+            },
+            # An invalid body over the 10 KB limit is refused with a 413 before validation.
+            "checks": {
+                "negative_data_rejection": {
+                    "expected-statuses": [*rejections.expected_statuses, "413"]
+                }
             },
         }
     )
