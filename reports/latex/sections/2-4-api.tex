@@ -17,15 +17,17 @@
   \textbf{Lecturer feedback:} draw diagrams for the reader; the lecturer preferred Fig.~3 of the first report, drawn from \texttt{dvc.yaml}, to DagsHub's generated DAG.
 }
 
-One API behind a gateway answers the users (\cref{fig:m4-use-cases}), an offline ML pipeline supplies it, and a monitoring stack watches it.
+One API behind an nginx gateway answers the users (\cref{fig:m4-use-cases}), an offline ML pipeline supplies its model, and a monitoring stack watches it.
 This needs neither microservices nor a message broker.
 
 \paragraph{Responsibilities.}
-In \cref{fig:m4-logical}, the pipeline trains the model, the API answers and logs, and the monitor checks the log.
-The pipeline hands over files: the bundle and the index in the API image, and the drift reference in the monitor's image.
-Every valuation names its model version, the bundle's hash in \texttt{dvc.lock} (FR-12); that file also pins the data, and the bundle names its MLflow run (EDN-55).
-An alert asks a person to start Retrain (EDN-12); \cref{sec:m6-feedback} follows the loop.
-In \cref{fig:m4-deployment}, a GitHub-hosted job runs the smoke check (\cref{sec:m5-cicd}), and the scrapes not drawn are of Prometheus itself, Alertmanager, and Grafana.
+In \cref{fig:m4-logical}, the pipeline trains the model, the API answers requests and logs them, and the monitor checks the log.
+The pipeline hands its results over as files.
+The model bundle (the trained model with its price intervals) and the index of comparable listings go into the API image, and the reference sample for drift detection goes into the monitor's image.
+Every valuation names the model version that produced it, which is the bundle's hash in \texttt{dvc.lock} (FR-12).
+The same file pins the training data, and the bundle records the MLflow run that trained it (EDN-55).
+An alert asks a person to start the Retrain workflow (EDN-12), and \cref{sec:m6-feedback} follows this loop.
+\Cref{fig:m4-deployment} shows where each part runs. The smoke check of \cref{sec:m5-cicd} runs on a GitHub-hosted runner, outside the VM.
 
 % The five diagrams of this section are drawn here in TikZ, with the colours of
 % recommenditos/plots.py, as the loop of Section 2.6.3 is. `system view` holds
@@ -122,10 +124,11 @@ In \cref{fig:m4-deployment}, a GitHub-hosted job runs the smoke check (\cref{sec
 \end{figure}
 
 \paragraph{Inside the API.}
-In \cref{fig:m4-classes}, FastAPI injects the model, the index, and the log into the routes, so a test can use any bundle.
-At startup, \texttt{ServedModel} refuses a bundle whose prices it could not explain (FR-08).
-In \cref{fig:m4-valuation}, the API logs before it answers, because the monitor can judge only logged prices.
-One thread per process scores requests in order of arrival: for 8 callers in a closed loop, in process on a laptop, its p99 was 0.55\,s, against 4.7\,s with a lock (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/181}{\#181}, October 2026).
+In \cref{fig:m4-classes}, FastAPI's dependency injection hands the model, the index of comparables, and the prediction log to the routes, so a test can swap in any model bundle.
+The routes reach the model only through \texttt{ServedModel}, which at startup refuses a bundle for which it could not explain a price feature by feature (FR-08).
+In \cref{fig:m4-valuation}, the API logs a request before it answers, because the monitor can judge only logged prices.
+Each API process scores requests on one dedicated thread, in order of arrival.
+In a test on a laptop with 8 clients sending requests back to back, this gave a p99 latency of 0.55\,s, against 4.7\,s when the requests shared the model behind a lock (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/181}{\#181}, October 2026).
 
 \begin{figure}[ht]
   \centering
@@ -233,21 +236,21 @@ One thread per process scores requests in order of arrival: for 8 callers in a c
 
 \paragraph{Patterns and justified complexity.}
 \begin{itemize}
-  \item \textbf{Model as a service, inside the image.} Clients depend only on the HTTP contract, and CD pushes the image it tested. Its start needs no model registry (EDN-08).
-  \item \textbf{Promotion as a gated merge} (EDN-12, EDN-62). A required check blocks a model that fails a success criterion, except SC-04, which we waived.
-  \item \textbf{Gateway} (EDN-13, EDN-87). nginx refuses \texttt{/feedback} and \texttt{/metrics} from outside. No public endpoint carries a secret, so NFR-09 needs no TLS.
-  \item \textbf{Repository} (EDN-86). \texttt{PredictionStore} hides SQLite from the routes, but not from the drift job. PostgreSQL would cost a container, a secret, and memory.
-  \item \textbf{Delayed labels} (EDN-13, EDN-101). The request ID joins an answer to the price observed later, so the monitor can compute the real error and the coverage.
-  \item \textbf{Separate serving dependencies} (EDN-11, EDN-47, EDN-85). A required check fails when serving code imports MLflow, \texttt{shap}, or MAPIE at startup, which the image omits.
+  \item \textbf{Model as a service, inside the image.} Clients depend only on the HTTP contract. The model ships inside the API image, so CD deploys exactly the image it tested, and the API needs no model registry to start (EDN-08).
+  \item \textbf{Promotion as a gated merge} (EDN-12, EDN-62). A new model is promoted by merging a pull request, and a required check blocks the merge if the model fails a success criterion other than the waived SC-04.
+  \item \textbf{Gateway} (EDN-13, EDN-87). nginx is the only public entry, and it refuses outside requests to \texttt{/v1/feedback} and \texttt{/metrics}. No public endpoint carries a secret, so NFR-09 does not require TLS.
+  \item \textbf{Repository} (EDN-86). The routes write to the prediction log only through the \texttt{PredictionStore} interface, so they do not depend on SQLite, while the drift job reads the SQLite file directly. PostgreSQL would have cost another container, a secret, and memory.
+  \item \textbf{Delayed labels} (EDN-13, EDN-101). The request ID links an answer to the price observed later, so the monitor can compute the real error and the coverage of the price ranges.
+  \item \textbf{Separate serving dependencies} (EDN-11, EDN-47, EDN-85). The API image holds only the packages serving needs, and a required check fails when serving code imports a training package such as MLflow, \texttt{shap}, or MAPIE at startup.
 \end{itemize}
 
 \paragraph{Cloud provider.}
 \label{sec:m4-cloud}
 We deploy on the FIB Virtech virtual machine (4\,GB memory, 20\,GB disk), which the course provides free for the semester, so nobody needs a private cloud account (\mbox{EDN-17}).
 The course's free options have at most as much memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
-The last two do not hold the API, Prometheus, Grafana, and the drift job, and the stack adds nginx, Alertmanager, node-exporter, and cAdvisor.
+The last two are too small for the API, Prometheus, Grafana, and the drift job alone, and the stack adds nginx, Alertmanager, node-exporter, and cAdvisor.
 NFR-12 keeps the choice reversible: after a one-time setup, one command starts the system on a new machine, with no paid service.
-Compose (EDN-87) suffices for one host, without redundancy (NFR-05).
+Docker Compose (EDN-87) suffices for a single host without redundancy, where a crashed service recovers by restarting within NFR-05's 30\,s.
 
 \subsubsection{API design}
 \label{sec:m4-api-design}
@@ -266,12 +269,13 @@ Prices and price ranges have separate endpoints (EDN-15).
 
 \paragraph{Schemas, errors, and documentation.}
 The Pydantic request schemas refuse numbers sent as text (EDN-84) and unknown fields, such as misspelt ones.
-The model sets the accepted makes and categories; unseen model names and unseen accepted countries only add a warning (EDN-18, FR-05).
+The served model defines which makes and category values are accepted.
+A car model name it has not seen, or an accepted country without training data, only adds a warning to the answer (EDN-18, FR-05).
 Every API error is an RFC 9457 problem with the request ID; a 422 points to every invalid field and, for a value outside a fixed set, lists that set (EDN-84).
 FastAPI generates the OpenAPI document behind \href{http://nattech.fib.upc.edu:40520/docs}{\texttt{/docs}} and \texttt{/redoc}, and the \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/api.md}{API guide} adds a \texttt{curl} example, the error types, and how to add an endpoint.
-Tests fail if a request or response lacks an example or our published copy is outdated.
+Tests fail if a request or response lacks an example, or if the copy of the OpenAPI document in our documentation is outdated.
 For people without an HTTP client, the API serves a \href{http://nattech.fib.upc.edu:40520}{web page} at \texttt{/} (EDN-96, \cref{fig:app-web-form,fig:app-web-estimate,fig:app-web-listings}).
-It calls the same \texttt{/v1} endpoints as any other client and shows all three valuations, and its form offers what the served model accepts, from \texttt{/openapi.json} and \texttt{/v1/makes}.
+It calls the same \texttt{/v1} endpoints as any other client and shows all three answers (price, price range, and comparables), and its form offers what the served model accepts, from \texttt{/openapi.json} and \texttt{/v1/makes}.
 
 \begin{table}[ht]
   \centering\small
@@ -291,10 +295,11 @@ It calls the same \texttt{/v1} endpoints as any other client and shows all three
 \end{table}
 
 \paragraph{Performance and energy.}
-In \cref{tab:m4-budgets}, \texttt{/v1/predict} missed its first target of 200\,ms by 10\,ms, with a median of 65\,ms on one vCPU, so we raised the target; a second worker doubled the memory and slowed the p95 to 240\,ms (EDN-88).
-The same test with the monitoring running is still owed, so the table does not show that today's stack meets NFR-02 (\cref{sec:m6-resources}).
+In \cref{tab:m4-budgets}, \texttt{/v1/predict} missed its first target of 200\,ms by 10\,ms, with a median of 65\,ms on one vCPU, so we raised the target to 250\,ms.
+A second API worker would not have helped: it doubled the memory and slowed the p95 to 240\,ms (EDN-88).
+This test ran before the monitoring stack was deployed and has not been repeated with it, so the table does not show that the current stack meets NFR-02 (\cref{sec:m6-resources}).
 By CodeCarbon's estimate for the whole VM, Locust included, 1,000 answers use 593\,J (0.165\,Wh): as much as a 10\,W LED bulb in a minute, or about 29\,mg CO$_2$eq with the factor of \cref{sec:m3-energy}.
-Of this, 87\,\% is an assumed 10\,W for memory; the CPU part assumes a 4\,W processor and is low.
+CodeCarbon attributes 87\,\% of this to memory, for which it assumes a constant 10\,W. Its CPU share assumes a 4\,W processor and is therefore low.
 
 \subsubsection{API testing}
 \label{sec:m4-api-testing}
@@ -303,12 +308,13 @@ Of this, 87\,\% is an assumed 10\,W for memory; the CPU part assumes a 4\,W proc
   The demo tests the endpoints with FastAPI's \texttt{TestClient}, covering the happy path and invalid input.
 }
 
-Besides the load test of \cref{tab:m4-budgets}, three kinds of test complement each other.
+Besides the load test of \cref{tab:m4-budgets}, three kinds of test complement each other, and each catches a different kind of fault.
 \begin{itemize}
-  \item \textbf{In process} (pytest with \texttt{TestClient}, every endpoint, a model fitted on synthetic data): wrong answers, accepted invalid input, and a price sent although the log failed.
-  \item \textbf{Contract} (Schemathesis, requests generated from the OpenAPI document): a 5xx, an undocumented status, an answer that breaks its schema, and a wrongly accepted request, which led to the strict types (EDN-84), but no undocumented extra field.
-  \item \textbf{Integration} (the Compose stack, through nginx): a broken image, proxy rule, healthcheck, or restart policy. Pull requests use a synthetic model, CD the real one (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{166 passed}).
+  \item \textbf{In process} (pytest with \texttt{TestClient}, every endpoint, a model fitted on synthetic data) catches wrong answers, accepted invalid input, and a price sent although logging it failed.
+  \item \textbf{Contract} (Schemathesis, with requests generated from the OpenAPI document) catches a 5xx, an undocumented status code, an answer that breaks its schema, and an invalid request that is accepted. Such requests led to the strict types of EDN-84. It does not catch an undocumented extra field in an answer.
+  \item \textbf{Integration} (the Compose stack, called through nginx) catches a broken image, proxy rule, healthcheck, or restart policy. Pull requests run it with a model fitted on synthetic data, and CD with the real model (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{166 tests passed}).
 \end{itemize}
 
-In the \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/46482410268}{CI run} of 2026-11-30 on commit \texttt{0065caf}, the matrix counts 21 of the 31 requirements as verified by a test and 10, whose evidence is a manual check, as only named by one.
-It only reads the IDs in the tests, so it proves neither that a test suffices nor that a manual check was done.
+The requirement-to-test matrix of \cref{sec:m3}, which CI builds from the requirement IDs that tests name, shows how far the tests reach.
+In the \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/46482410268}{CI run} of 2026-11-30 on commit \texttt{0065caf}, it counts 21 of the 31 requirements as verified by a test. The other 10 are verified by a manual check and only named in a test.
+The matrix only reads the IDs, so it proves neither that a test suffices nor that a manual check was done.
