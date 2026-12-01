@@ -15,14 +15,14 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{discord-drift-alerts.png}
-  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow, below them, names window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
+  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh had been firing under a silence since window 10 of the previous replay. They were posted when the silence expired at the start of the rehearsal, and they still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow first fired on window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
   \label{fig:app-discord-drift}
 \end{figure}
 
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{discord-memory-alert.png}
-  \caption{ContainerMemoryNearLimit firing and resolving for the API on 2026-11-17, while the rule still divided the working set, which counts kernel caches, by the memory limit. These alerts were false, and the rule now divides the memory of the container's processes (EDN-107).}
+  \caption{ContainerMemoryNearLimit firing and resolving for the API on 2026-11-17, while the rule still divided the working set, which counts kernel caches, by the memory limit. A resolved post repeats the last value that fired. These alerts were false, and the rule now divides the memory of the container's processes (EDN-107).}
   \label{fig:app-discord-memory}
 \end{figure}
 
@@ -43,7 +43,7 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{web-page-estimate.png}
-  \caption{The \href{http://nattech.fib.upc.edu:40520}{web page} on 2026-12-01 with its example listing: the estimate, and its 90\,\% range with the eight similar listings as circles.}
+  \caption{The \href{http://nattech.fib.upc.edu:40520}{web page} on 2026-12-01 with its example listing: the estimate and its 90\,\% range, with the eight similar listings as circles.}
   \label{fig:app-web-estimate}
 \end{figure}
 
