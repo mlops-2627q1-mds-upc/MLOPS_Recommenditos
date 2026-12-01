@@ -60,7 +60,7 @@ The dataset set another limit: four premium brands make up 82.9\,\% of its rows,
 The first retrain on a GitHub runner put the Ridge baseline outside NFR-06's tolerance, because its result depended on the thread count and the CPU.
 Two pull requests pinned both (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/253}{\#253}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/256}{\#256}), and a third dependence on the CPU was fixed in sprint~7 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/259}{\#259}).
 The retraining rehearsal on the VM showed two flaws in how the monitoring judges a window (\cref{sec:m6-feedback}).
-After the sprint records end, EDN-107 and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/368}{\#368} describe a false memory alert.
+After the sprint records end, EDN-107 and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/368}{\#368} describe a false memory alert (\cref{fig:app-discord-memory}).
 It fired for about 4 of 7 days while the memory of the API's own processes stayed flat, because the alert also counted kernel caches.
 Since \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/369}{\#369} of 2026-11-17, it counts only the processes' own memory.
 
