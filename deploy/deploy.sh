@@ -43,8 +43,11 @@
 # the script logs in to ghcr.io in a Docker configuration of its own for the
 # pulls and deletes it right after, so no credential stays on the VM, and the
 # token appears in no argument, environment or log. Without the flag it pulls
-# without a login; a deploy of images that are on the VM already, such as ones
-# loaded with `docker load`, pulls nothing, and neither does a rollback.
+# without a login. A deploy pulls no image of its release that is on the VM
+# already, such as one loaded with `docker load`, and a rollback pulls none
+# itself. But both start the stack with `up`, which pulls, without a login, any
+# image it needs and the VM lacks, such as the older release's nginx image after
+# someone removed it.
 #
 # The Deploy workflow's self-hosted runner on the VM runs it through sudo as
 # the deploy user, and may run nothing else: the sudoers rule that
@@ -390,7 +393,12 @@ release_images() {
     done < <(sort -u <<<"$images")
 }
 
-record() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >>"$HISTORY_FILE"; }
+# A line that cannot be written ends nothing: one is due between a failed start
+# and the way back, and `set -e` would stop the script there.
+record() {
+    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >>"$HISTORY_FILE" ||
+        say "could not add \"$*\" to $HISTORY_FILE"
+}
 
 # Starts the stack with the tag in .env and the files behind `stack`, and checks
 # it through the proxy, as a client would reach it; nginx resolves the API's new

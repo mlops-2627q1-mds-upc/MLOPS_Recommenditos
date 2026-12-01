@@ -169,10 +169,11 @@ def test_the_registry_flag_needs_one_token_on_standard_input(tmp_path: Path, std
 #: and what `docker login` reads on standard input. The images listed in
 #: $FAKE_LOCAL_IMAGES are on the VM; a pull of one listed in $FAKE_PULLABLE
 #: succeeds, any other fails with $FAKE_PULL_ANSWER; the stack image's files are
-#: those of $FAKE_STACK_FILES; `compose up` succeeds. The stack's images are the
-#: API image, nginx and one image per repository in $FAKE_RELEASE_REPOSITORIES,
-#: all with the tag but nginx. `compose config --quiet` succeeds, or, with
-#: $REAL_DOCKER set, is the real Compose's check.
+#: those of $FAKE_STACK_FILES; `compose up` succeeds unless .env holds the tag
+#: $FAKE_BROKEN_TAG. The stack's images are the API image, nginx and one image
+#: per repository in $FAKE_RELEASE_REPOSITORIES, all with the tag but nginx.
+#: `compose config --quiet` succeeds, or, with $REAL_DOCKER set, is the real
+#: Compose's check.
 FAKE_DOCKER = """#!/usr/bin/env bash
 log=$FAKE_DOCKER_LOG
 { printf 'argv:'; printf ' %s' "$@"; printf '\\n'; env | sed 's/^/env: /'; } >>"$log"
@@ -187,6 +188,11 @@ case "$1" in
                 while read -r repository; do
                     echo "$repository:$API_IMAGE_TAG"
                 done <"${FAKE_RELEASE_REPOSITORIES:-/dev/null}"
+                ;;
+            *" up "*)
+                if grep -qxF "API_IMAGE_TAG=${FAKE_BROKEN_TAG:-none}" "$STACK_DIR/.env"; then
+                    exit 1
+                fi
                 ;;
         esac
         ;;
@@ -397,6 +403,27 @@ def test_the_stack_files_of_a_release_are_swapped_in_beside_env(tmp_path: Path):
     )
     assert (vm.stack / "stacks" / "0123456789abcdef" / "compose.yaml").exists()
     assert "--remove-orphans" in vm.log.read_text(encoding="utf-8")
+
+
+@pytest.mark.req("NFR-13")
+def test_a_failed_deploy_goes_back_when_its_history_line_cannot_be_written(tmp_path: Path):
+    """`set -e` ended the script at that line, with the failed release in .env and `stack`."""
+    vm = FakeVM(tmp_path)
+    vm.local_images.write_text(f"{API_IMAGE}:{SHA}\n{STACK_IMAGE}:{SHA}\n", encoding="utf-8")
+    vm.environment["FAKE_BROKEN_TAG"] = SHA
+    # Only this file is full: a write to it fails with "No space left on device".
+    (vm.stack / "deploy-history.log").symlink_to("/dev/full")
+    env_before = vm.env_file.read_text(encoding="utf-8")
+
+    result = vm.run("deploy", SHA)
+
+    assert vm.env_file.read_text(encoding="utf-8") == env_before, result.stdout + result.stderr
+    assert vm.stack_link() == "stacks/0123456789abcdef"
+    assert result.returncode == 1
+    assert result.stdout.splitlines()[-1] == f"running: {OLD}"
+    # Both outcomes are in the output instead: the failed deploy and the way back.
+    assert f'could not add "deploy {SHA} failed" to ' in result.stdout
+    assert f'could not add "rollback {SHA} -> {OLD} ok ' in result.stdout
 
 
 def test_the_repository_deploy_folder_is_not_a_stack_directory(tmp_path: Path):
