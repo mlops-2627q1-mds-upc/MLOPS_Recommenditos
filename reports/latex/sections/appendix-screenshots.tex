@@ -1,0 +1,63 @@
+% Screenshots that show the tools in use, as proof for the report's sections that name them.
+\appendixsection{Screenshots of the system in use}{app:screenshots}
+
+These screenshots show the tools of the report in use, not only configured, and the report's sections refer to them.
+Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{discord-github-feed.png}
+  \caption{The team's Discord server on 2026-12-01, with its channels for information, Scrum, discussion, and GitHub. In \#notifications, the GitHub app posts every issue and pull request of the repository.}
+  \label{fig:app-discord-server}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{discord-drift-alerts.png}
+  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh had been firing under a silence since window 10 of the previous replay. They were posted when the silence expired at the start of the rehearsal, and they still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow first fired on window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
+  \label{fig:app-discord-drift}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{discord-memory-alert.png}
+  \caption{ContainerMemoryNearLimit firing and resolving for the API on 2026-11-17, while the rule still divided the working set, which counts kernel caches, by the memory limit. A resolved post shows the last value measured while the alert fired, which was still above 90\,\%. These alerts were false, and the rule now divides the memory of the container's processes (EDN-107).}
+  \label{fig:app-discord-memory}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{grafana-service-health-vm-loadtest.png}
+  \caption{The whole Service health dashboard on the VM, 23:05 to 23:15 UTC on 2026-11-04, during NFR-03's load test. \Cref{fig:m6-service-health} shows two of its panels.}
+  \label{fig:app-grafana-service}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{grafana-model-performance-local.png}
+  \caption{The Model performance dashboard on a laptop's stack on 2026-11-04, after 2,000 control listings and then 1,500 \texttt{ES} listings. The \texttt{ES} listings come from sellers kept out of training, to test the monitor, so the drift is intended. The \texttt{ES} window drifted in 14 features, and its real MdAPE and range coverage crossed their alert lines.}
+  \label{fig:app-grafana-model}
+\end{figure}
+
+% web-page-{form,result}.png: the two columns of one full-length capture of the live page at twice the screen resolution.
+\begin{figure}[p]
+  \centering
+  % A frame, because the page's near-white background has no edge on paper.
+  {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{web-page-form.png}}}
+  \caption{The form of the \href{http://nattech.fib.upc.edu:40520}{web page} on 2026-12-01, filled with its example listing and with the optional details open. Its options and number limits come from \texttt{/openapi.json}, and the Model field suggests the model names that \texttt{/v1/makes} lists for the chosen make.}
+  \label{fig:app-web-form}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax]{web-page-estimate.png}}}
+  \caption{The answer to that listing on the same page: the estimate, its 90\,\% range with the eight similar listings as circles, and what moved the estimate, detail by detail.}
+  \label{fig:app-web-estimate}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  {\setlength{\fboxsep}{0pt}\fbox{\includegraphics[width=\dimexpr\textwidth-2\fboxrule\relax]{web-page-listings.png}}}
+  \caption{Below the estimate in \cref{fig:app-web-estimate}, the eight closest listings with their asking prices. The last line names the model version and the request.}
+  \label{fig:app-web-listings}
+\end{figure}

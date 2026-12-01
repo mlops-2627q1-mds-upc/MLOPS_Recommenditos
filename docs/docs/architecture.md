@@ -501,7 +501,7 @@ The entries in the [EDN][edn] that shape this architecture:
 | EDN-95 | CI fails on fixable image vulnerabilities, and the containers run locked down |
 | EDN-96 | The web page ships in the API image as plain files, without a framework |
 | EDN-99 | Prometheus and two exporters in every stack, Grafana through SSH, alerts to Discord |
-| EDN-100 | Held-out listings are replayed by hand from a Compose profile |
+| EDN-100 | Control and `ES` holdout listings are replayed by hand from a Compose profile |
 | EDN-101 | A loop container tests each window for drift and keeps the results in SQLite |
 | EDN-104 | The containers log to the VM's journal, so their logs survive a deploy |
 
