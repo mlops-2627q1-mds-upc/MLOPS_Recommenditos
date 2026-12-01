@@ -861,7 +861,7 @@ Drafted from the sprint's record, confirmed by the team at the sprint meeting of
 
 ### Sprint 7
 
-Drafted from the sprint's record, for the team to confirm.
+Drafted from the sprint's record, confirmed by the team at the sprint meeting of 2026-12-01.
 
 - **What went well:**
     - Every Milestone 6 ticket was done inside the sprint, most of them by day 5, and each decision was recorded as it was taken (EDN-98 to EDN-102).
@@ -878,7 +878,7 @@ Drafted from the sprint's record, for the team to confirm.
 
 ### Sprint 8
 
-Drafted from the sprint's record, for the team to confirm.
+Drafted from the sprint's record, confirmed by the team at the sprint meeting of 2026-12-01.
 
 - **What went well:**
     - Problems found on the running system were fixed within the sprint, such as the false memory alert (#368), and the web form got model name suggestions (#372).
@@ -891,7 +891,7 @@ Drafted from the sprint's record, for the team to confirm.
 
 ### Sprint 9
 
-Confirmed by the team at the sprint meeting of 2026-12-01.
+Drafted from the sprint's record and the team's account, confirmed by the team at the sprint meeting of 2026-12-01.
 
 - **What to improve:**
     - No pull request merged. The team could have started the report, and enough time is left, so the delay is not critical.
@@ -903,7 +903,7 @@ Confirmed by the team at the sprint meeting of 2026-12-01.
 
 ### Sprint 10
 
-Drafted from the sprint's record, for the team to confirm.
+Drafted from the sprint's record, confirmed by the team at the sprint meeting of 2026-12-01.
 
 - **What went well:**
     - Report sections 2.4, 2.5.1, and 2.5.2 and the retrospective were written, and section 2.5.2 left the backlog after three sprints (#316).
