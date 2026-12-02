@@ -181,8 +181,7 @@ On the 20,258 listings of the test split, with the fields left out as a client w
 | full | point model | 0.47 | 0.39 | 90.7 % |
 
 Measured in-process with `TestClient` on the shared 4-core development laptop under a load average of 4 to 6, over 900 requests built from test listings, 300 each make-only, P1 and full, a request took p50 38 ms and p95 47 ms, with no shape above p95 49 ms (`reports/analysis/price_range_latency.py`).
-That is inside NFR-02's 300 ms, and so is the load test on the target VM: `/v1/price-range` p95 170 ms with Locust on the VM on 2026-10-31, on the stack before M6, and 190 ms in the API's own histogram on 2026-11-05 with the full stack, one worker both times ([Load testing](load-testing.md)).
-NFR-02's check on the full stack with Locust on the VM is still owed.
+That is inside NFR-02's 300 ms, and so is the load test on the target VM: `/v1/price-range` p95 170 ms with Locust on the VM on 2026-10-31, on the stack before M6, 190 ms in the API's own histogram on 2026-11-05 with the full stack, and 160 ms with Locust on the VM and the full stack on 2026-12-02, one worker each time ([Load testing](load-testing.md)).
 
 A bundle without interval models, such as `lgbm-extended`, serves `/v1/predict` and answers `/v1/price-range` with a 503 problem; `/health` then reports `"price_range": false`.
 
@@ -208,8 +207,7 @@ The real index holds 72,830 listings and takes 1.90 MiB on disk, which is what i
 The following figures were measured on 2026-10-20, on the earlier index of 70,172 listings (1.87 MiB), and not repeated on the current one.
 A process that has built the app around `lgbm-basic` holds 338.7 MiB resident with the index and 272.9 MiB without it, so the index costs every uvicorn worker about 65.9 MiB of NFR-04's 1 GB container cap; it is read on one thread, because Arrow's thread pool added about 40 MiB more.
 Measured in-process with `TestClient` on the shared development laptop under a load average of about 3.5, over 1,200 requests built from test listings, 300 each make only, make and model, P1, and P1 with `k` 20, a request took p50 5.0 ms and p95 5.9 ms, with no shape above p95 6.0 ms; 2.7 % of the P1 requests got an empty list (`reports/analysis/comparables_footprint.py`).
-That is inside NFR-02's 300 ms, and so is the load test on the target VM: `/v1/comparables` p95 16 ms with Locust on the VM on 2026-10-31, on the stack before M6, and 22 ms in the API's own histogram on 2026-11-05 with the full stack, one worker both times ([Load testing](load-testing.md)).
-NFR-02's check on the full stack with Locust on the VM is still owed.
+That is inside NFR-02's 300 ms, and so is the load test on the target VM: `/v1/comparables` p95 16 ms with Locust on the VM on 2026-10-31, on the stack before M6, 22 ms in the API's own histogram on 2026-11-05 with the full stack, and 20 ms with Locust on the VM and the full stack on 2026-12-02, one worker each time ([Load testing](load-testing.md)).
 
 ### Model version and request ID
 
