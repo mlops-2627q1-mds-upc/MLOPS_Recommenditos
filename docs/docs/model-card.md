@@ -885,8 +885,8 @@ The point estimate and the bounds therefore come from different models, so the b
 
 #### Hardware
 
-- **Training:** a laptop CPU.
-  No GPU, and none of the planned steps needs one.
+- **Training:** the served model was trained by the Retrain workflow on a GitHub-hosted runner (CPU only, [#361](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361)), the earlier models on a laptop CPU.
+  No GPU, and no step of the pipeline needs one.
 - **Serving:** the FIB Virtech VM, 4 GB RAM and 20 GB disk for the whole stack (EDN-17).
   The API container stays below 1 GB resident, and the drift job runs in its own scheduled container so its heavier dependency stack never competes with the API for memory (NFR-04).
 
