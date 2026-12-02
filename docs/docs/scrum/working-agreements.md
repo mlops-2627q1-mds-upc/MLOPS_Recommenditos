@@ -8,7 +8,7 @@ Team conventions for how we work together on this project.
 - Sprint length: 1 week, Tuesday to Tuesday.
 - Sprint Planning, Review and Retrospective all happen in the Tuesday laboratory session, the only slot in the week where the whole team is together.
 - The first report is due on 2026-10-19 at 23:59, the day before its presentation on 2026-10-20, so the 48-hour [freeze window](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/CONTRIBUTING.md#freeze-window-before-a-presentation) starts on 2026-10-18.
-  The second presentation is on 2026-12-15, and the due date of its report is not announced yet.
+  The second report is due on 2026-12-14 at 23:55, the day before its presentation on 2026-12-15, so its freeze window starts on 2026-12-13.
   The course changed these dates from the ones in the [lab schedule](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/references/MLOps-lab.md).
 
 ## Git and PRs

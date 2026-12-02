@@ -30,6 +30,7 @@ Conventions for tracking granularity, the remote, and pipeline ownership live in
 Every merge to `main` builds the API image and pushes it to GHCR (`cd.yml`).
 Deploying it to the VM is wired (`deploy.yml`) and has been on since 2026-10-30 ([requirements](docs/docs/requirements.md) NFR-13, [#198](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/198)), and NFR-05 commits to zero unplanned downtime during a presentation.
 So in the 48 hours before a presentation, merge only what fixes something broken, and check `/health` afterwards.
+A change that touches only documentation or reports may also merge, because it does not deploy (`cd.yml`, NFR-13).
 Everything else waits until the presentation is over.
 
 ## Local setup
