@@ -91,7 +91,7 @@ The job stores every window with each feature's p-value in SQLite, so a finding 
 \begin{figure}[ht]
   \centering
   \includegraphics{es-replay-windows}
-  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). Dashed lines are the thresholds of the first model alerts, which were deployed after the replay, for a window of 1,000 answers and 500 price ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control listings come from the training data, so their figures are in-sample. The test coverage of the model the replay ran against, before the retrain of \cref{sec:m6-feedback}, is 90.2\,\%, close to the nominal level.}
+  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). Dashed lines are the thresholds of the first model alerts, which were deployed after the replay, for a window of 1,000 answers and 500 price ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control listings come from the training data, so their figures are in-sample.}
   \label{fig:m6-replay}
 \end{figure}
 
@@ -113,7 +113,7 @@ No control window was flagged, and every \texttt{ES} window was, in 13 to 15 of 
 Their MdAPE of 9.0 to 9.4\,\%, 1.33 to 1.40 times the test MdAPE, is above the alert ceiling in every window, and their coverage of 85.4 to 87.6\,\% falls below the floor in two of the five.
 The control windows' MdAPE of 4.9 to 5.4\,\% and coverage of 95 to 97\,\% are not a baseline, because the control listings are training listings and their figures are in-sample.
 The first \texttt{ES} window was flagged by the pass that ended 3.5 minutes after the window filled, 7 minutes after the first \texttt{ES} request.
-In general, a signal comes at most 15 minutes after the 1,000 requests of a window have arrived, so its delay is the time the traffic takes to fill a window plus at most 15 minutes.
+In general, a signal comes at most 15 minutes after the last request of its window.
 
 The model alerts were deployed after the replay, so only the replay's last window reached Alertmanager: \texttt{DriftDetected} and \texttt{ModelErrorHigh} fire, and \texttt{ModelCoverageLow} stays quiet at 86.6\,\% against the floor of 86.44\,\%.
 The coverage alert is the weakest of the three signals at 500 ranges, and drift and error both cover the windows it misses.
@@ -183,7 +183,6 @@ On a GitHub-hosted runner it runs \texttt{dvc repro}, logs the runs to MLflow on
 A person opens that pull request and, after a review, merges it, which promotes the model; a required check blocks the merge unless the committed \texttt{metrics.json} says the gate passed for the model that \texttt{params.yaml} selects for serving, so a rejected model cannot be merged by mistake.
 \Cref{sec:m5-cicd} describes the release that follows a merge, and the rollback.
 Automating the whole loop would need a trigger that starts Retrain on an alert and a step that opens and merges the promotion pull request when the gate passes; the gate and the required check already stop a rejected model.
-EDN-12 keeps a person at both points instead.
 
 \paragraph{The rehearsal.}
 On 2026-11-05 the chain ran once end to end on the VM (\cref{tab:m6-rehearsal}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/231}{\#231}; record in \texttt{reports/monitoring/fr15-rehearsal.md}).
