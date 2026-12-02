@@ -1,0 +1,138 @@
+{
+  "label": "vm-2026-12-02-full-stack-workers-1",
+  "note": "VM run on ed44ebc1c8d16b85cf7fe0350f632000bec282ba: 1 vCPUs, 3.8Gi RAM, Locust on the VM, full stack of eight services up, one worker.",
+  "started_at": "2026-12-02T16:29:06+00:00",
+  "host": "http://localhost:8080",
+  "rate_per_s": 20.0,
+  "duration_s": 300,
+  "users": 80,
+  "machine": {
+    "hostname": "shazam",
+    "cpus": 1,
+    "load_average_before": [
+      0.03,
+      0.05,
+      0.07
+    ],
+    "load_average_after": [
+      1.42,
+      0.81,
+      0.4
+    ]
+  },
+  "container": {
+    "image": "ghcr.io/mlops-2627q1-mds-upc/mlops_recommenditos/api:ed44ebc1c8d1",
+    "workers": 1,
+    "prediction_log": "/var/lib/recommenditos/prediction-log.sqlite3"
+  },
+  "energy_idle": {
+    "seconds": 60.00040241004899,
+    "energy_j": 625.1179399600949,
+    "cpu_energy_j": 25.12964493862804,
+    "ram_energy_j": 599.988295021467,
+    "cpu_power_method": "cpu_load, Intel Core Processor (Broadwell, no TSX, IBRS), TDP 4 W"
+  },
+  "locust_process": {
+    "cpu_mean_percent": 2.5794701986754967,
+    "cpu_max_percent": 33.5
+  },
+  "energy_run": {
+    "seconds": 302.0328003340401,
+    "energy_j": 3518.9383891445486,
+    "cpu_energy_j": 498.6410588293239,
+    "ram_energy_j": 3020.297330315225,
+    "cpu_power_method": "cpu_load, Intel Core Processor (Broadwell, no TSX, IBRS), TDP 4 W"
+  },
+  "locust": {
+    "/v1/predict": {
+      "requests": 3693,
+      "failures": 0,
+      "p50_ms": 63.0,
+      "p95_ms": 180.0,
+      "p99_ms": 290.0,
+      "rate_per_s": 12.31,
+      "error_rate": 0.0
+    },
+    "/v1/comparables": {
+      "requests": 1190,
+      "failures": 0,
+      "p50_ms": 5.0,
+      "p95_ms": 20.0,
+      "p99_ms": 29.0,
+      "rate_per_s": 3.966666666666667,
+      "error_rate": 0.0
+    },
+    "/v1/price-range": {
+      "requests": 1208,
+      "failures": 0,
+      "p50_ms": 52.0,
+      "p95_ms": 160.0,
+      "p99_ms": 290.0,
+      "rate_per_s": 4.026666666666666,
+      "error_rate": 0.0
+    },
+    "Aggregated": {
+      "requests": 6091,
+      "failures": 0,
+      "p50_ms": 53.0,
+      "p95_ms": 160.0,
+      "p99_ms": 270.0,
+      "rate_per_s": 20.303333333333335,
+      "error_rate": 0.0
+    }
+  },
+  "throughput": {
+    "achieved_per_s": 20.303333333333335,
+    "target_per_s": 20.0,
+    "reached": true
+  },
+  "energy_per_request_j": 0.5777275306426775,
+  "energy_per_request_above_idle_j": 0.06110503936499951,
+  "docker_stats": {
+    "samples": 120,
+    "memory_max_bytes": 321388544.0,
+    "memory_mean_bytes": 305902824.1066667,
+    "cpu_mean_percent": 59.34466666666666,
+    "cpu_max_percent": 89.46
+  },
+  "metrics": {
+    "/health": {
+      "answers": 58.0,
+      "within_250ms": 1.0,
+      "within_300ms": 1.0
+    },
+    "/metrics": {
+      "answers": 21.0,
+      "within_250ms": 1.0,
+      "within_300ms": 1.0
+    },
+    "/openapi.json": {
+      "answers": 1.0,
+      "within_250ms": 1.0,
+      "within_300ms": 1.0
+    },
+    "/v1/comparables": {
+      "answers": 1190.0,
+      "within_250ms": 1.0,
+      "within_300ms": 1.0
+    },
+    "/v1/predict": {
+      "answers": 3693.0,
+      "within_250ms": 0.9810452206877877,
+      "within_300ms": 0.9921473057135121
+    },
+    "/v1/price-range": {
+      "answers": 1208.0,
+      "within_250ms": 0.9850993377483444,
+      "within_300ms": 0.9925496688741722
+    }
+  },
+  "prediction_log": {
+    "answered": 6091,
+    "logged": 6091,
+    "missing": 0,
+    "unexpected": 0,
+    "duplicated": 0,
+    "exactly_once": true
+  }
+}
