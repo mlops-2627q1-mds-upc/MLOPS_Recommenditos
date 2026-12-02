@@ -50,9 +50,9 @@ A share computed over 5 minutes would instead fire after a single spike shorter 
 \Cref{fig:m6-service-health} shows the dashboard during a run of NFR-03's load test, 20 requests per second for five minutes, against the VM with the full stack running (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-11-05-full-stack.md}{\texttt{reports/loadtest/}}).
 The rate was reached and none of the 6,013 requests failed, so NFR-03's rate and error targets hold with the monitoring added.
 The API used 64\,\% of the vCPU on average and the seven other containers together less than 2\,\%; the API's memory peaked at 303\,MiB of its 768\,MiB limit, and the disk had 12.1\,GB free.
-NFR-02 was not re-measured with the full stack by the method EDN-88 chose, a Locust client on the VM.
-This run's client was on a laptop, so its p95 of 280\,ms for \texttt{/v1/predict} includes the internet path and nginx and does not measure NFR-02.
-The API's own histogram supports the target: 97.1\,\% of the 3,607 \texttt{/v1/predict} answers took at most 250\,ms inside the API, a p95 of 218\,ms, which is a lower bound of what a client on the VM sees.
+NFR-02 was checked on 2026-12-02 with EDN-88's method, a Locust client on the VM: p95 of 180, 160, and 20\,ms for \texttt{/v1/predict}, \texttt{/v1/price-range}, and \texttt{/v1/comparables}, within their targets.
+The run above had its client on a laptop, so its p95 of 280\,ms for \texttt{/v1/predict} includes the internet path and nginx and does not measure NFR-02.
+The API's own histogram agrees: 98.10\,\% of 3,693 \texttt{/v1/predict} answers took at most 250\,ms.
 The drift job did not run during this test. It takes 5 to 7 seconds per pass, and its highest 15-second memory sample during the replay of \cref{sec:m6-model-performance} was 225\,MiB of its 512\,MiB limit.
 
 The same run shows what the dashboard cannot see.

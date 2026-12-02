@@ -284,23 +284,23 @@ It calls the same \texttt{/v1} endpoints as any other client and shows all three
     \toprule
     Measure & Value & Budget \\
     \midrule
-    p95: predict, price range, comparables (NFR-02) & 210, 170, 16\,ms & 250, 300, 300\,ms \\
-    Rate and failed requests (NFR-03) & 19.61/s, 0 of 5,883 & at least 19/s, below 1\,\% \\
-    Peak memory of the API container (NFR-04) & 295\,MiB & below 1\,GB \\
+    p95: predict, price range, comparables (NFR-02) & 180, 160, 20\,ms & 250, 300, 300\,ms \\
+    Rate and failed requests (NFR-03) & 20.30/s, 0 of 6,091 & at least 19/s, below 1\,\% \\
+    Peak memory of the API container (NFR-04) & 306\,MiB & below 1\,GB \\
     Size of the API image (NFR-04) & 723\,MB & at most 1\,GB \\
-    Energy per answer, in all and above idle (NFR-10) & 0.593 and 0.058\,J & reported, no target \\
+    Energy per answer, in all and above idle (NFR-10) & 0.578 and 0.061\,J & reported, no target \\
     \bottomrule
   \end{tabular}
-  \caption{Measured values against their budgets. Image size: \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{CD on 2026-11-17}, GitHub-hosted runner. The rest: \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-10-31-workers-1.md}{load test of 2026-10-31} on the VM (one vCPU, 3.8\,GiB), 5 minutes at 20 requests/s from Locust on the VM, with nginx, one API worker, and no monitoring yet.}
+  \caption{Measured values against their budgets. Image size: \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{CD on 2026-11-17}, GitHub-hosted runner. The rest: \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-12-02-full-stack-workers-1.md}{load test of 2026-12-02} on the VM (one vCPU, 3.8\,GiB), 5 minutes at 20 requests/s from Locust on the VM, with nginx, one API worker, and the full monitoring stack.}
   \label{tab:m4-budgets}
 \end{table}
 
 \paragraph{Performance and energy.}
-In \cref{tab:m4-budgets}, \texttt{/v1/predict} missed its first target of 200\,ms by 10\,ms, with a median of 65\,ms on one vCPU, so we raised the target to 250\,ms.
+On 2026-10-31, \texttt{/v1/predict} missed its first target of 200\,ms by 10\,ms, with a median of 65\,ms on one vCPU, so we raised the target to 250\,ms.
 A second API worker would not have helped: it doubled the memory and slowed the p95 to 240\,ms (EDN-88).
-This test ran before the monitoring stack was deployed and has not been repeated with it, so the table does not show that the current stack meets NFR-02 (\cref{sec:m6-resources}).
-By CodeCarbon's estimate for the whole VM, Locust included, 1,000 answers use 593\,J (0.165\,Wh): as much as a 10\,W LED bulb in a minute, or about 29\,mg CO$_2$eq with the factor of \cref{sec:m3-energy}.
-CodeCarbon attributes 87\,\% of this to memory, for which it assumes a constant 10\,W. Its CPU share assumes a 4\,W processor and is therefore low.
+That test ran before the monitoring stack, which the repeat in \cref{tab:m4-budgets} had (\cref{sec:m6-resources}).
+By CodeCarbon's estimate for the whole VM, Locust included, 1,000 answers use 578\,J (0.161\,Wh): as much as a 10\,W LED bulb in a minute, or about 28\,mg CO$_2$eq with the factor of \cref{sec:m3-energy}.
+CodeCarbon attributes 86\,\% of this to memory, for which it assumes a constant 10\,W. Its CPU share assumes a 4\,W processor and is therefore low.
 
 \subsubsection{API testing}
 \label{sec:m4-api-testing}
