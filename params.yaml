@@ -81,7 +81,7 @@ split:
   # The share of that country's sellers whose listings are held out, chosen by a
   # hash of `seed`, the country and the seller key (EDN-102). The other sellers
   # of the country are split like any other, so FR-15's retrain learns the
-  # market and is measured on its dealers it never saw. 1 holds out the whole
+  # market and is measured on the sellers it never saw. 1 holds out the whole
   # country, the rule until FR-15. At 0.4 on the real snapshot 2,402 of the
   # 6,079 `ES` listings stay out (2,266 accepted requests, enough for two drift
   # windows of 1,000), and `ES` is 3.7 % of train.

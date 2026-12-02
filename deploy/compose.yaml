@@ -227,7 +227,7 @@ services:
   # has a read-only root and `no-new-privileges`, and it publishes no port.
   cadvisor:
     <<: *hardening
-    image: ghcr.io/google/cadvisor:v0.61.0@sha256:448ca9b1ce0d3f2eb7563938030908a4b81ddfe959a3fe5e62f691fd4b2cb417
+    image: ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
     command:
       # Only Docker's containers and the root cgroup, not every cgroup of the host.
       - --docker_only=true
@@ -271,7 +271,7 @@ services:
   # are therefore its own container's, not the host's.
   node-exporter:
     <<: *hardening
-    image: quay.io/prometheus/node-exporter:v1.12.1@sha256:1b4e4438faca4dd7e001dd445d161a4a2091b0fededa84093b3a8dfeae1f1be0
+    image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
     command:
       - --path.rootfs=/host
       # The textfile collector: every *.prom file in this directory becomes
@@ -306,7 +306,7 @@ services:
   alertmanager:
     <<: *hardening
     # Pinned by digest as well as by tag, which Dependabot moves together.
-    image: quay.io/prometheus/alertmanager:v0.35.0@sha256:5f6e66c01bd610aef6dd671642a52eee775fd3a89bd8788ebada33efaf373d10
+    image: quay.io/prometheus/alertmanager:v0.35.1@sha256:03d4e362b9948eee910802ddac55f9175b320862a2de1fdef5206c3213875a09
     # The webhook URL is a secret, and Alertmanager reads it only from its
     # configuration or a file (`webhook_url_file`). The image's busybox shell
     # writes it from the environment to a file on the tmpfs below, readable by
@@ -363,7 +363,7 @@ services:
     <<: *hardening
     # Pinned by digest as well as by tag, which Dependabot moves together. Not
     # the `-slim` variant, which leaves out the Prometheus data source.
-    image: grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     depends_on:
       - prometheus
     # 127.0.0.1 only. GRAFANA_PORT moves it for a second stack on the same

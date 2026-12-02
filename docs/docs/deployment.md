@@ -754,7 +754,7 @@ They take `libzstd1` `1.5.7+dfsg-1+deb13u1` the same way since 2026-11-30: the p
 The step stays after the base image ships these fixes: `trixie-security` gets a fix to `libzstd1` or `zlib1g` before the base image does, and the step is what takes the next one, while on a base that already has the fixes it upgrades nothing and costs one apt download per rebuild of its layer.
 If neither is possible yet, accept the finding in `.trivyignore`: the vulnerability ID with an expiry date (`CVE-2026-12345 exp:2026-12-31`), after which trivy reports it again, and a comment line above it that says why the risk is accepted.
 The scan refuses an entry without either.
-The entries there now, for the exporters, Grafana's bundled plugins, Go's `x/net/html`, and transformers, were re-checked against their advisories on 2026-11-07 (#286), the krb5-libs entries of cAdvisor added on 2026-11-11 and the OpenFGA and OpenSSL entries on 2026-12-01, and expire on 2027-01-31, after the final presentation of 2026-12-15 and the end of the course, so that the scan cannot turn main red while the project is graded.
+The entries there now, for the exporters, Grafana's bundled plugins, Go's `x/net/html`, and transformers, were re-checked against their advisories on 2026-11-07 (#286), the OpenFGA and OpenSSL entries when they were added on 2026-12-01, and expire on 2027-01-31, after the final presentation of 2026-12-15 and the end of the course, so that the scan cannot turn main red while the project is graded.
 On 2026-10-30 the API image had no fixable HIGH or CRITICAL finding and 44 without a fix, all in Debian packages.
 The nginx image is the slim variant, `nginx/nginx-unprivileged:1.30-alpine-slim`: nginx with its core modules only, without the optional modules, their libraries (such as fontconfig and libexpat) and curl, none of which the proxy uses.
 On 2026-11-03 the slim image of `nginxinc/nginx-unprivileged`, the repository the pin named then, had no finding, where `1.30-alpine` had two fixable ones in libexpat and three accepted in `.trivyignore` (brotli-libs, curl and libcurl).
@@ -764,7 +764,9 @@ Upstream had moved to `nginx/nginx-unprivileged` on 2026-10-20 ([nginx/docker-ng
 With the database of 2026-11-30 the scan finds nothing in that image, fixable or accepted, and neither it nor cAdvisor v0.61.0 has the musl and zlib findings, whose entries are gone.
 Below the severities the scan fails on, both still have CVE-2026-4738 (MEDIUM, zlib 1.3.2-r1, fixed in 1.4-r0).
 The Dependabot rule that keeps nginx on its stable branch names the new repository too.
-On 2026-11-11 the database added fixable findings in cAdvisor's krb5-libs, which Alpine fixes in 1.22.3-r0 and no rebuilt image of v0.60.6 ships yet; `.trivyignore` accepts them, because nothing that runs in the container loads Kerberos: `cadvisor` links only libpfm and musl, and krb5-libs is there only for the ZFS tools, which cAdvisor runs only when it sees `/dev/zfs` or, with the `disk` metric on, when Docker uses the zfs storage driver; neither holds here, as the container gets no device, `--enable_metrics` leaves `disk` out, and the VM runs `overlay2`.
+On 2026-11-11 the database added fixable findings in cAdvisor's krb5-libs, which `.trivyignore` accepted because nothing that runs in the container loads Kerberos.
+cAdvisor v0.61.0 ships krb5-libs 1.22.3-r0 with the fixes, and the entries are gone.
+With the database of 2026-12-01 it still has the Go findings accepted for the exporters.
 
 **The Dockerfile lint.**
 [hadolint](https://github.com/hadolint/hadolint) checks the `Dockerfile` in the pre-commit hook and in CI's required `Lint & format` job.
