@@ -49,7 +49,7 @@ from recommenditos.modeling.model import (
 
 #: The 8 countries of the data (problem specification section 2). A request from
 #: any other country is out of scope (FR-03); one of these the model was not
-#: trained on, `ES` today, is answered with a warning (FR-05).
+#: trained on is answered with a warning (FR-05).
 COUNTRIES: tuple[str, ...] = ("AT", "BE", "DE", "ES", "FR", "IT", "LU", "NL")
 
 #: The request contract the API enforces, in the form the serving seam reads it.

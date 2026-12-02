@@ -78,7 +78,8 @@ ADDED_COLUMNS = {"client": "TEXT", "inputs_sent_only": "INTEGER"}
 CLIENT_HEADER = "X-Client"
 #: `web-ui` is the web page, `smoke` the integration suite and the post-deployment
 #: smoke check, `loadtest` the load test (docs/docs/web-ui.md), `replay` M6's
-#: replay of held-out listings, the traffic the drift job compares.
+#: replay of training listings and held-out `ES` listings, the traffic the drift
+#: job compares.
 KNOWN_CLIENTS = frozenset({"web-ui", "smoke", "loadtest", "replay"})
 
 #: How long a writer waits for another process's write before it gives up.

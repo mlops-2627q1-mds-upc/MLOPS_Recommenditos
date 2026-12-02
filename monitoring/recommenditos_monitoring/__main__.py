@@ -1,6 +1,6 @@
 """The monitoring jobs' command line: `python -m recommenditos_monitoring <command>`.
 
-    replay    send held-out listings to the API and their prices to /v1/feedback (#227)
+    replay    send training and held-out `ES` listings to the API, prices to /v1/feedback (#227)
     run-once  test every window of 1,000 requests the prediction log completed for drift
               (#228), and compute every window's error and coverage from its feedback (#229)
     report    the finding and the evidence of one window of monitor.db, or every window
@@ -87,7 +87,7 @@ def parser() -> argparse.ArgumentParser:
     commands = main.add_subparsers(dest="command", required=True)
     replay = commands.add_parser(
         "replay",
-        help="replay held-out listings against the API",
+        help="replay training listings and held-out ES listings against the API",
         description="Send control listings, then the ES market, to the API at a fixed rate, "
         "and report each listing's observed price to /v1/feedback.",
     )
