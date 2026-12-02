@@ -74,7 +74,7 @@ The second was a drill: the smoke check was pointed at a closed port on purpose,
 \newcommand{\ActionsRun}[1]{\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/#1}{#1}}
 \begin{table}[ht]
   \centering\small
-  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{4.0cm}X@{}}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.8cm}X@{}}
     \toprule
     Run & Start (UTC), duration & Result \\
     \midrule
@@ -82,11 +82,9 @@ The second was a drill: the smoke check was pointed at a closed port on purpose,
     CI \ActionsRun{43622538736} & 11-14 17:42, 12\,min 18\,s & \texttt{7c6515d} passed, integration steps skipped \\
     CD \ActionsRun{43623637631} & 11-14 17:54, 9\,min 44\,s & Passed: API image 723\,MB (NFR-04: 1\,GB) \\
     Deploy \ActionsRun{43624528193} & 11-14 18:04, 1\,min 48\,s & \texttt{5cb7d35} to \texttt{7c6515d}; all 18 smoke tests passed \\
-    \addlinespace[2pt]
     CI \ActionsRun{44114568720} & 11-17 15:27, 11\,min 35\,s & Passed, integration steps included (6\,min 58\,s) \\
-    \addlinespace[2pt]
     CD \ActionsRun{44106106821} & 11-17 14:47, 4\,min 5\,s & Second attempt: \texttt{dvc pull} failed, no deploy \\
-    Deploy \ActionsRun{41135373351} & 10-30 22:02, 1\,min 16\,s & Drill: \texttt{fad73a7} failed the smoke check, and \texttt{a09f496} was back 46\,s after its deploy ended (API image only, no stack images yet) \\
+    Deploy \ActionsRun{41135373351} & 10-30 22:02, 1\,min 16\,s & Drill: \texttt{fad73a7} failed the smoke check; \texttt{a09f496} was back 46\,s after its deploy ended (API image only) \\
     \bottomrule
   \end{tabularx}
   \caption{Runs of the pipeline in 2026 (dates as month-day), each linked to its GitHub Actions run; results from the runs' logs, the booster comparison from \#361.}

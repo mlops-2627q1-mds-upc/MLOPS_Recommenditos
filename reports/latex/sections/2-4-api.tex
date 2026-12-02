@@ -93,7 +93,7 @@ An alert asks a person to start the Retrain workflow (EDN-12), and \cref{sec:m6-
         part/.style={box, rounded corners=2pt, text width=25mm, minimum height=13.6mm},
       ]
       \node[part, ml] (pipeline) at (0,0) {\kw{ML}\\\textbf{DVC pipeline}\\trains, evaluates};
-      \node[part, ml] (bundle) at (1,-1) {\kw{ML}\\\textbf{Model bundle}\\\textbf{and index}\\pinned by \texttt{dvc.lock}};
+      \node[part, ml] (bundle) at (1,-1) {\kw{ML}\\\textbf{Model bundle}\\\textbf{and index}\\our model registry,\\pinned by \texttt{dvc.lock}};
       \node[part, ml] (gate) at (2,0) {\kw{ML}\\\textbf{Promotion gate}\\required check on\\the pull request};
       \node[part, ml] (monitor) at (0,-1) {\kw{ML}\\\textbf{Monitor}\\drift, error, and\\coverage};
       \node[part, ml] (mlflow) at (1,0) {\kw{ML}\\\textbf{MLflow}\\one run per\\model variant};
@@ -163,14 +163,14 @@ In our test on a laptop with 8 clients sending requests back to back, this gave 
     \draw[ln] (api) -- node[lab, above] {file} (log);
     \draw[ln] (monitor) -- node[lab, right, xshift=1pt] {file} (log);
     \draw[ln] (monitor) -- node[lab, right, xshift=1pt] {file} (exporters);
-    \draw[flow] (prometheus) -- node[lab, right, xshift=1pt] {scrape} (api);
-    \draw[flow] (prometheus) -- node[lab, above, yshift=0.5mm] {alerts} (alertmanager);
-    \draw[flow] (grafana.east) -| node[lab, above, pos=0.25] {query} ([xshift=-4mm]prometheus.south);
-    \draw[flow] ([xshift=4mm]prometheus.south) |- node[lab, above, pos=0.75] {scrape} (exporters.west);
-    \foreach \n/\t in {ghcr/pull, actions/runner}
-      \draw[flow] ([xshift=1.5mm]vm.east |- \n) -- node[lab, below, pos=0.4] {\t} (\n);
-    \draw[flow] ([yshift=1.5mm]actions.north) -- node[lab, right, xshift=1pt] {push} (ghcr);
-    \draw[flow] (actions) -- node[lab, right, xshift=1pt] {data,\\runs} ([yshift=1.5mm]dagshub.north);
+    \draw[flow] (prometheus) -- node[lab, right, xshift=1pt] {HTTP} (api);
+    \draw[flow] (prometheus) -- node[lab, above, yshift=0.5mm] {HTTP} (alertmanager);
+    \draw[flow] (grafana.east) -| node[lab, above, pos=0.25] {HTTP} ([xshift=-4mm]prometheus.south);
+    \draw[flow] ([xshift=4mm]prometheus.south) |- node[lab, above, pos=0.75] {HTTP} (exporters.west);
+    \foreach \n/\t in {ghcr/HTTPS, actions/HTTPS}
+      \draw[flow] ([xshift=1.5mm]vm.east |- \n) -- node[lab, below, pos=0.5] {\t} (\n);
+    \draw[flow] ([yshift=1.5mm]actions.north) -- node[lab, right, xshift=1pt] {HTTPS} (ghcr);
+    \draw[flow] (actions) -- node[lab, right, xshift=1pt] {HTTPS} ([yshift=1.5mm]dagshub.north);
   \end{tikzpicture}
   \caption{Deployment. One VM runs the whole stack. Its only public entry is nginx; the university's NAT forwards port 40520 to its port 8080. The VM has no link to DagsHub, so a model arrives only inside an image. Flat boxes are containers, except the volume. Arrows start at the side that connects (HTTP inside Compose, HTTPS to GHCR, GitHub, and DagsHub); a line without a head is a shared file. Not drawn: the replay and Prometheus's other three scrapes.}
   \label{fig:m4-deployment}
