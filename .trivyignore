@@ -98,6 +98,17 @@ CVE-2026-137181 exp:2027-01-31
 # QUIC server memory growth from rejected streams: nothing in the stack runs an OpenSSL QUIC server.
 CVE-2026-124709 exp:2027-01-31
 
+# busybox and libssl3 and libcrypto3 in the Alpine layer of cAdvisor v0.61.1, the
+# nginx proxy and Grafana 13.3.2 (deploy/compose.yaml): Alpine fixes them in
+# busybox 1.37.0-r31 (Alpine 3.23) or r32 (Alpine 3.24) and openssl 3.5.10-r0
+# on 2026-12-02, and no rebuilt image of the three ships them that day (the
+# pinned tags still point at the pinned digests, the newest tags carry the
+# unfixed packages). Accepted until rebuilt images, which Dependabot proposes.
+# BusyBox httpd serving files as root when OpenRC's busybox-extras service starts it without a document root: no container runs OpenRC or `httpd`; busybox is only the healthcheck `wget` of cAdvisor and Grafana, on localhost.
+CVE-2026-140044 exp:2027-01-31
+# Unbounded RETIRE_CONNECTION_ID queue in OpenSSL's QUIC stack, memory exhaustion by a malicious QUIC peer: nginx has only `listen 8080` on plain HTTP (deploy/nginx.conf), and the Go binaries of cAdvisor and Grafana do not link libssl or libcrypto.
+CVE-2026-107494 exp:2027-01-31
+
 # golang.org/x/net/html before 0.62.0 in every Go binary of the stack
 # (deploy/compose.yaml): no release of Prometheus (v3.16.0 included),
 # Alertmanager, node-exporter, cAdvisor or Grafana is built with 0.62.0 on
