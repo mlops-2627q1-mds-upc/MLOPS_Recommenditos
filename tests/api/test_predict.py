@@ -48,6 +48,15 @@ def _next_month() -> str:
     return f"{year:04d}-{month:02d}"
 
 
+def _at_run_time(value):
+    """A case's value, or what it returns when it is a function such as `_next_month`.
+
+    Cases are collected minutes before they run, and by then the month may have
+    changed and a collected next month be this month, which is valid.
+    """
+    return value() if callable(value) else value
+
+
 # --------------------------------------------------------------------------
 # FR-06: the answer
 # --------------------------------------------------------------------------
@@ -229,7 +238,7 @@ def test_fr01_refuses_a_field_that_is_not_part_of_the_request(client: TestClient
 
 _INVALID = [
     pytest.param("registration_date", "1899-12", id="registration-before-1900"),
-    pytest.param("registration_date", _next_month(), id="registration-after-this-month"),
+    pytest.param("registration_date", _next_month, id="registration-after-this-month"),
     pytest.param("registration_date", "2019-13", id="registration-month-13"),
     pytest.param("registration_date", "06/2019", id="registration-not-yyyy-mm"),
     pytest.param("mileage_km_raw", -1, id="mileage-below-0"),
@@ -255,13 +264,16 @@ _INVALID = [
 
 
 @pytest.mark.req("FR-03")
-@pytest.mark.parametrize("month", ["1899-12", "0000-01", _next_month()])
+# The last ID names the month at collection; the request gets the one at run time.
+@pytest.mark.parametrize(
+    "month", ["1899-12", "0000-01", pytest.param(_next_month, id=_next_month())]
+)
 def test_fr03_a_month_outside_the_range_is_told_the_range(
-    month: str, client: TestClient, listing: dict
+    month, client: TestClient, listing: dict
 ):
-    problem = assert_problem(
-        client.post(PREDICT, json={**listing, "registration_date": month}), 422
-    )
+    body = {**listing, "registration_date": _at_run_time(month)}
+
+    problem = assert_problem(client.post(PREDICT, json=body), 422)
 
     assert "between 1900-01 and the current month" in problem["errors"][0]["detail"]
 
@@ -269,7 +281,9 @@ def test_fr03_a_month_outside_the_range_is_told_the_range(
 @pytest.mark.req("FR-03")
 @pytest.mark.parametrize(("field", "value"), _INVALID)
 def test_fr03_refuses_an_invalid_value(field: str, value, client: TestClient, listing: dict):
-    problem = assert_problem(client.post(PREDICT, json={**listing, field: value}), 422)
+    body = {**listing, field: _at_run_time(value)}
+
+    problem = assert_problem(client.post(PREDICT, json=body), 422)
 
     assert pointers(problem) == [f"#/{field}"]
 

@@ -282,9 +282,11 @@ tests:
         fstype: ext4
       exp_annotations:
         summary: Only 3GB are free on the host's root file system, below NFR-04's 4 GB floor.
-        description: 'Find what grew (`docker system df`, `sudo du -xh -d1 /var/lib/docker`): old image
-          tags are removed with `docker image prune`, and Prometheus and the prediction log are capped
-          at 2 GB each. Free space before the disk fills, which stops the prediction log and Prometheus.'
+        description: 'Find what grew (`docker system df`, `sudo du -xh -d1 /var/lib/docker`). Old image
+          versions: follow the runbook''s steps, which say when not to prune; never run `docker image
+          prune -a`, which removes the images that `rollback` needs. Prometheus and the prediction
+          log are capped at 2 GB each. Free space before the disk fills, which stops the prediction
+          log and Prometheus.'
         runbook_url: https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/monitoring.md#diskfreelow
         dashboard_url: http://localhost:3000/d/service-health/service-health?viewPanel=panel-12
 - name: HostMemoryLow fires below 512 MiB available for 5 minutes

@@ -1,4 +1,4 @@
-"""The replay of held-out listings against the API, with their observed prices (#227).
+"""The replay of training listings and held-out `ES` listings against the API (#227).
 
 M6 has no real users (EDN-13), so the traffic that makes drift, error and
 coverage visible is this replay. It sends listings of the versioned samples of
@@ -10,8 +10,8 @@ running API as a client would, and reports each listing's real price to
   so i.i.d. with the drift reference: normal traffic, a window of which the
   drift job must not flag (NFR-11). The model was fitted on them, so their
   error and coverage are in-sample and optimistic;
-- then, with `--then es`, the listings of the `ES` holdout (EDN-03), the market
-  the model never saw, which the drift job must flag.
+- then, with `--then es`, the listings of the `ES` holdout (EDN-03), the
+  listings of the `ES` sellers the model never saw, which the drift job must flag.
 
 Each listing is sent with the body the sample holds, the fields its listing has
 and nothing else, so the prediction log records what such a client sends

@@ -147,7 +147,7 @@ SMOKE_URL ?= http://localhost:8080
 image:
 	docker build -t recommenditos-api:$(IMAGE_TAG) .
 
-## Build and start the API behind nginx on http://localhost:8080, waiting until healthy
+## Build and start the stack, with nginx on http://localhost:8080, waiting until every service runs, and is healthy where it has a healthcheck
 .PHONY: stack
 stack:
 	$(COMPOSE) up -d --build --wait
@@ -243,10 +243,26 @@ DELIVERABLE ?= initial
 report:
 	reports/latex/build.sh draft
 
-## Build submission PDFs without guidance: make report-submit DELIVERABLE=initial|final
+# The LaTeX logs of the deliverable's two PDFs, which list each \tbd left. Their
+# line wrap can split a UTF-8 character, which grep without -a takes for binary data.
+SUBMISSION_LOGS = reports/latex/build/MLOps_Recommenditos_EDN.log \
+	reports/latex/build/MLOps_Recommenditos_$(if $(filter final,$(DELIVERABLE)),Final,Initial)_report.log
+
+## Build submission PDFs without guidance, and fail while a \tbd is left (the PDFs stay): make report-submit DELIVERABLE=initial|final
 .PHONY: report-submit
 report-submit:
+	@case "$(DELIVERABLE)" in initial|final) ;; *) \
+		echo "report-submit: DELIVERABLE must be initial or final, not '$(DELIVERABLE)'" >&2; exit 1 ;; esac
 	reports/latex/build.sh $(DELIVERABLE)
+	@for log in $(SUBMISSION_LOGS); do [ -f "$$log" ] || { \
+		echo "report-submit: $$log is missing, so its placeholders cannot be checked" >&2; exit 1; }; done; \
+	left=$$(grep -ah 'Unfilled placeholder' $(SUBMISSION_LOGS)) || [ $$? -eq 1 ] || { \
+		echo "report-submit: grep failed, so the placeholders cannot be checked" >&2; exit 1; }; \
+	if [ -n "$$left" ]; then \
+		printf '%s\n' "$$left" | sort -u; \
+		echo "report-submit: the placeholders above are still in the $(DELIVERABLE) submission (logs: $(SUBMISSION_LOGS))" >&2; \
+		exit 1; \
+	fi
 
 ## Transfer the EDN entries of reports/edn.md into reports/latex/edn/ (after every change to it)
 .PHONY: edn
