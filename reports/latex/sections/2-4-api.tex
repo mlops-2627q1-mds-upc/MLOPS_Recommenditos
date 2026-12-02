@@ -21,7 +21,7 @@ One API behind an nginx gateway answers the users (\cref{fig:m4-use-cases}), an 
 This needs neither microservices nor a message broker.
 
 \paragraph{Responsibilities.}
-In \cref{fig:m4-logical}, the pipeline trains the model, the API answers requests and logs them, and the monitor checks the log.
+In \cref{fig:m4-logical}, the pipeline trains the model, the API answers requests and logs its valuations, and the monitor checks the log.
 The pipeline hands its results over as files.
 The model bundle (the trained model with its price intervals) and the index of comparable listings go into the API image, and the reference sample for drift detection goes into the monitor's image.
 Every valuation names the model version that produced it, which is the bundle's hash in \texttt{dvc.lock} (FR-12).

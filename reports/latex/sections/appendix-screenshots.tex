@@ -35,11 +35,11 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{grafana-model-performance-local.png}
-  \caption{The Model performance dashboard on a laptop's stack on 2026-11-04, after 2,000 control listings and then 1,500 \texttt{ES} listings. The \texttt{ES} listings come from sellers kept out of training, to test the monitor, so the drift is intended. The \texttt{ES} window drifted in 14 features, and its real MdAPE and range coverage crossed their alert lines.}
+  \caption{The Model performance dashboard on a laptop's stack on 2026-11-04, after 2,000 control listings and then 1,500 \texttt{ES} listings. The \texttt{ES} listings come from sellers kept out of training, to test the monitor, so the drift is intended. The \texttt{ES} window drifted in 14 features, and its real MdAPE and range coverage crossed their alert lines. These lines come from an earlier version of the rules, 1.25 times the test MdAPE (8.42\,\%) and 86.5\,\%, and not from the thresholds of \cref{sec:m6-model-performance}, 7.51\,\% and 86.44\,\% for this window.}
   \label{fig:app-grafana-model}
 \end{figure}
 
-% web-page-{form,result}.png: the two columns of one full-length capture of the live page at twice the screen resolution.
+% web-page-{form,estimate,listings}.png: the live page, captured at twice the screen resolution (#402).
 \begin{figure}[p]
   \centering
   % A frame, because the page's near-white background has no edge on paper.

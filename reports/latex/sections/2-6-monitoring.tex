@@ -103,7 +103,7 @@ For the model the replay below ran against, before the retrain of \cref{sec:m6-f
 Each alert fires at a one-sided level of about 0.005 per window, the false-alarm level of NFR-11 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/230}{\#230}, EDN-103).
 \texttt{ModelErrorHigh} fires above $1 + 3.55\sqrt{1/n + 1/m}$ times that test MdAPE, with $n$ the window's labelled answers and $m$ the test rows the test MdAPE rests on.
 \texttt{ModelCoverageLow} fires when the coverage is more than 2.576 standard errors, with a continuity correction, below the nominal 90\,\%, with $n$ the window's labelled ranges.
-For a window of 1,000 answers and 500 ranges, the thresholds are 7.50\,\% and 86.44\,\%.
+For a window of 1,000 answers and 500 ranges, the thresholds are 7.51\,\% and 86.44\,\%.
 \texttt{DriftDetected} names the drifted features.
 The runbook step of each alert ends with a person starting the Retrain workflow of FR-15, with the job's finding as the reason (EDN-12).
 
@@ -154,7 +154,7 @@ EDN-12 rejected a watcher that would retrain and open the promotion pull request
       flow/.style={-{Stealth[length=2mm]}, line width=0.6pt, draw=figinksecondary},
       trigger/.style={font=\sffamily\scriptsize\itshape, text=figinksecondary, align=center, inner sep=1pt},
     ]
-    \node[stage] (serve) {\textbf{Serve}\\the API logs each request and its observed price (FR-10, FR-13)};
+    \node[stage] (serve) {\textbf{Serve}\\the API logs each valuation and its observed price (FR-10, FR-13)};
     \node[stage, right=of serve] (monitor) {\textbf{Monitor}\\every 15 minutes: drift, MdAPE, and coverage per 1,000 requests};
     \node[stage, right=of monitor] (alert) {\textbf{Alert}\\Alertmanager posts the finding and its runbook step to Discord};
     \node[person, right=of alert] (decide) {\textbf{Decide to retrain}\\start the Retrain workflow, with the finding as its reason};
