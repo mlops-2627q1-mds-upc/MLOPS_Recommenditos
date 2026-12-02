@@ -269,7 +269,7 @@ Prometheus scrapes every 15 s, which sets only when an answer is counted, not ho
 **Results of 2026-12-02, with the full stack and Locust on the VM.**
 One run of 20 requests/s for 5 minutes, one worker, with the eight services of the stack up and Locust on the VM: NFR-02's decided method ([EDN-88](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)) with the full stack, against release ed44ebc and the model `lgbm-basic` version `aacc0854dc20653b5f6d47ed078a9a72`, on the VM's one vCPU and 3.8 GiB: [the report](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-12-02-full-stack-workers-1.md).
 The run started at 16:29:06 UTC, and Locust ran from 16:30:09 to 16:35:08 after the 60 s idle baseline.
-It is a valid run: the release stayed ed44ebc, the API's `RestartCount` stayed 0 with an unchanged start time, no container restarted, and no alert was pending or firing before it, during it, or 2 minutes after it.
+It is a valid run: the release stayed ed44ebc, the API's `RestartCount` stayed 0 with an unchanged start time, no container restarted, and no alert was pending or firing before it, during it, or 2 minutes after it ([the run's checks](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-12-02-full-stack-workers-1-checks.md)).
 
 | Figure | 2026-10-31, 1 worker, bare stack | 2026-12-02, full stack, 1 worker | Target |
 |--------|----------|-----------|--------|
@@ -282,18 +282,18 @@ It is a valid run: the release stayed ed44ebc, the API's `RestartCount` stayed 0
 | `/v1/comparables` answers within 300 ms | not read | 100.00 % | 95 % (NFR-02) |
 | API container memory, max / mean (`docker stats`) | 295 / 277 MiB | 306 / 292 MiB | below 1 GB (NFR-04) |
 | API container CPU, mean / max | 61 % / 96 % of the one vCPU | 59 % / 89 % | - |
-| Locust's CPU, mean / max | 2 % / not read | 3 % / 34 % | - |
+| Locust's CPU, mean / max | 2 % / 16 % | 3 % / 34 % | - |
 | Energy per request, total / above idle | 0.59 / 0.058 J | 0.578 / 0.061 J | reported, no target (NFR-10) |
 | Prediction log | 5,883 records, exactly once | 6,091 records, exactly once | exactly once (NFR-03) |
 | API `RestartCount` before / after | 0 / 0 | 0 / 0 | unchanged |
 
 NFR-02 is met on all three endpoints on the target VM with the full stack: the p95 of `/v1/predict` is 180 ms against 250 ms, of `/v1/price-range` 160 ms against 300 ms, and of `/v1/comparables` 20 ms against 300 ms.
-The share of answers within the targets, read from the API's `/metrics`, agrees: 98.10 % of the `/v1/predict` answers within 250 ms, which also confirms the 97.1 % that the API's histogram gave on 2026-11-05.
+The share of answers within the targets, read from the API's `/metrics`, agrees: 98.10 % of the `/v1/predict` answers within 250 ms, which is consistent with the 97.1 % that the API's histogram gave on 2026-11-05, a different run.
 The run does not show that the full stack costs latency against the bare stack of 2026-10-31: `/v1/predict` and `/v1/price-range` are 30 and 10 ms lower, `/v1/comparables` is 4 ms higher.
 The two runs used different images (902de35 and ed44ebc), so that comparison says only that the difference is within what one run each shows.
-Prometheus counted 6,091 answers with status 200 and no 4xx or 5xx during the run, and the prediction log holds one record for each of the 6,091 answers (none missing, none unexpected, none duplicated).
+Prometheus counted 6,091 answers with status 200 and no 4xx or 5xx during the run ([checks](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-12-02-full-stack-workers-1-checks.md)), and the prediction log holds one record for each of the 6,091 answers (none missing, none unexpected, none duplicated).
 Its rows stay in the log with `client = 'loadtest'`, so M6's drift job leaves them out.
-The raw files are `vm-2026-12-02-full-stack-workers-1.json` and `.md` (`run.py`), `-locust.json` (Locust's own statistics), and `.log` (the run's console output) in [`reports/loadtest/`](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest).
+The raw files are `vm-2026-12-02-full-stack-workers-1.json` and `.md` (`run.py`), `-locust.json` (Locust's own statistics), `.log` (the run's console output), and `-checks.md` (the run's own record of the release, restarts, alerts, and status counts, with local paths replaced) in [`reports/loadtest/`](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest).
 `run.py` writes no Locust CSV, so there is none.
 
 **The decision.**
