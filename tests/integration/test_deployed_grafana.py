@@ -153,7 +153,9 @@ def test_grafana_runs_no_bundled_data_source_but_prometheus(grafana):
 def test_grafana_does_not_build_its_openfga_server(grafana):
     """`.trivyignore` accepts CVE-2026-137181, a flaw in OpenFGA. By the public source of
     v13.3.1, Grafana builds its OpenFGA server only with the `zanzana` toggle or as the
-    `zanzana-server` target. The pinned image reports another revision, which is not on GitHub.
+    `zanzana-server` target. v13.3.2, the pinned version, keeps OpenFGA v1.18.3, and no line
+    it changes mentions OpenFGA or Zanzana. That the pinned image was built from that tag
+    is not checked: the 13.3.1 image reported another revision, which is not on GitHub.
 
     Grafana sets the metric from the value that its gate reads, on or off. A missing line
     does not show that the toggle is off, so it fails too.
