@@ -439,6 +439,12 @@ A merge that touches `deploy/` therefore changes the production host's Docker se
 Review a change to `deploy/` as a change to the VM.
 After a successful deploy, `deploy.sh` keeps the running set and the previous one and removes the others.
 
+`deploy.sh` does not go back on a really full disk (tested on a full 256 KB tmpfs; that ext4 acts the same is inferred).
+There `set_tag`'s `sed -i` cannot write its temporary file and exits 4, so a failed deploy prints no `running:` line, and `.env` and `stack` keep the failed release instead of going back.
+A `rollback` on a full disk exits 4 before it changes anything.
+A good deploy that cannot write `.deploy-previous` leaves it empty and exits 1, so the new release runs with no rollback target.
+The guard is the [DiskFreeLow](monitoring.md#diskfreelow) alert, which fires below NFR-04's 4 GB, long before the disk is full; the deploy has no disk check of its own.
+
 To start the stack again by hand, for example after a change to `.env`, run `./deploy.sh deploy <the tag that runs>`.
 A Compose command by hand has to name the directory behind the link, as `deploy.sh` does, `docker compose -f "$(readlink -f stack)/compose.yaml" --env-file .env up -d --wait` from `/opt/recommenditos`: with `-f stack/compose.yaml`, the bind mounts get paths through the link, which differ from `deploy.sh`'s, so Compose recreates the same four containers as for a changed stack file, and the next deploy recreates them again (`docker compose config --hash '*'` shows the difference).
 
