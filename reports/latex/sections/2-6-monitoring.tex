@@ -113,7 +113,7 @@ No control window was flagged, and every \texttt{ES} window was, in 13 to 15 of 
 Their MdAPE of 9.0 to 9.4\,\%, 1.33 to 1.40 times the test MdAPE, is above the alert ceiling in every window, and their coverage of 85.4 to 87.6\,\% falls below the floor in two of the five.
 The control windows' MdAPE of 4.9 to 5.4\,\% and coverage of 95 to 97\,\% are not a baseline, because the control listings are training listings and their figures are in-sample.
 The first \texttt{ES} window was flagged by the pass that ended 3.5 minutes after the window filled, 7 minutes after the first \texttt{ES} request.
-In general, a signal comes at most 15 minutes after the last request of its window.
+In general, a signal comes within about 15 minutes of the last request of its window.
 
 The model alerts were deployed after the replay, so only the replay's last window reached Alertmanager: \texttt{DriftDetected} and \texttt{ModelErrorHigh} fire, and \texttt{ModelCoverageLow} stays quiet at 86.6\,\% against the floor of 86.44\,\%.
 The coverage alert is the weakest of the three signals at 500 ranges, and drift and error both cover the windows it misses.
