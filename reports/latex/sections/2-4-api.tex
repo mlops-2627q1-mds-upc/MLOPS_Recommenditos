@@ -119,14 +119,15 @@ An alert asks a person to start the Retrain workflow (EDN-12), and \cref{sec:m6-
     \label{fig:m4-use-cases}
   \end{minipage}\hfill
   \begin{minipage}[t]{99mm}
-    \caption{Logical view. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. \kw{ML} and a tint mark parts that train, evaluate, hold, serve, or monitor the model, or hold data the API answers from. Arrows show what flows or starts; \cref{fig:m6-loop} has the steps.}
+    \caption{Logical view, read clockwise from the DVC pipeline at the top left. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. \kw{ML} and a tint mark parts that train, evaluate, hold, serve, or monitor the model, or hold data the API answers from. Arrows show what flows or starts; \cref{fig:m6-loop} has the steps.}
     \label{fig:m4-logical}
   \end{minipage}
 \end{figure}
 
 \paragraph{Inside the API.}
 In \cref{fig:m4-classes}, FastAPI's dependency injection hands the model, the index of comparables, and the prediction log to the routes, so a test can swap in any model bundle.
-The routes reach the model only through \texttt{ServedModel}, which at startup refuses a bundle for which it could not explain a price feature by feature (FR-08).
+The routes reach the model only through \texttt{ServedModel}.
+At startup, \texttt{ServedModel} refuses any bundle that cannot explain its prices feature by feature (FR-08).
 In \cref{fig:m4-valuation}, the API logs a request before it answers, because the monitor can judge only logged prices.
 We score requests on one dedicated thread per API process, in order of arrival.
 In our test on a laptop with 8 clients sending requests back to back, this gave a p99 latency of 0.55\,s, against 4.7\,s when the requests shared the model behind a lock (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/181}{\#181}, October 2026).
@@ -172,7 +173,7 @@ In our test on a laptop with 8 clients sending requests back to back, this gave 
     \draw[flow] ([yshift=1.5mm]actions.north) -- node[lab, right, xshift=1pt] {HTTPS} (ghcr);
     \draw[flow] (actions) -- node[lab, right, xshift=1pt] {HTTPS} ([yshift=1.5mm]dagshub.north);
   \end{tikzpicture}
-  \caption{Deployment. One VM runs the whole stack. Its only public entry is nginx; the university's NAT forwards port 40520 to its port 8080. The VM has no link to DagsHub, so a model arrives only inside an image. Flat boxes are containers, except the volume. Arrows start at the side that connects (HTTP inside Compose, HTTPS to GHCR, GitHub, and DagsHub); a line without a head is a shared file. Not drawn: the replay and Prometheus's other three scrapes.}
+  \caption{Deployment. One VM runs the whole stack. Its only public entry is nginx. The university's NAT forwards port 40520 to its port 8080. The VM has no link to DagsHub, so a model arrives only inside an image. Flat boxes are containers, except the volume. Arrows start at the side that connects (HTTP inside Compose, HTTPS to GHCR, GitHub, and DagsHub). A line without a head is a shared file. Not drawn: the replay and Prometheus's other three scrapes.}
   \label{fig:m4-deployment}
 \end{figure}
 
@@ -249,7 +250,7 @@ In our test on a laptop with 8 clients sending requests back to back, this gave 
 \label{sec:m4-cloud}
 We deploy on the FIB Virtech virtual machine (4\,GB memory, 20\,GB disk), which the course provides free for the semester, so nobody needs a private cloud account (\mbox{EDN-17}).
 The course's free options have at most as much memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
-The last two are too small for the API, Prometheus, Grafana, and the drift job alone, and the stack adds nginx, Alertmanager, node-exporter, and cAdvisor.
+The last two are too small for the API, Prometheus, Grafana, and the drift job alone, and the stack adds nginx, plus Alertmanager, node-exporter, and cAdvisor for monitoring (\cref{sec:m6-resources}).
 NFR-12 keeps the choice reversible: after a one-time setup, one command starts the system on a new machine, with no paid service.
 Docker Compose (EDN-87) suffices for a single host without redundancy, where a crashed service recovers by restarting within NFR-05's 30\,s.
 
