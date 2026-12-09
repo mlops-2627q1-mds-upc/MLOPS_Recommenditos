@@ -18,13 +18,13 @@
 We watch the running system from two places (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/224}{\#224}).
 Inside the Compose stack on the VM, Prometheus scrapes the API's own metrics, cAdvisor for each container's memory, CPU, and restarts, and node-exporter for the host's memory and disk, every 15 seconds. It keeps at most 2\,GB or 60 days of data, so that its storage cannot fill the disk (NFR-04).
 From outside, Better Stack requests the public \texttt{/health} every 3 minutes, because a monitor on the VM cannot report the VM itself being gone (EDN-10, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/226}{\#226}).
-From 2026-11-04 to 2026-11-05 it recorded 100\,\% availability and no incident (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}). Its alert emails for an incident on 2026-12-01 are in \cref{fig:app-betterstack}. The roughly 5 seconds of 503 errors during a deploy open no incident, because Better Stack opens one only when a failure lasts through its 3-minute confirmation period (\cref{sec:m6-feedback}).
+In the one day exported, 2026-11-04 to 2026-11-05, it recorded 100\,\% availability and no incident (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}). Its alert emails for an incident on 2026-12-01 are in \cref{fig:app-betterstack}. The roughly 5 seconds of 503 errors during a deploy open no incident, because Better Stack opens one only when a failure lasts through its 3-minute confirmation period (\cref{sec:m6-feedback}).
 Grafana shows the figures on a provisioned dashboard (\cref{fig:app-grafana-service}), with the requirements' limits for latency, errors, and disk space, and is reachable only through an SSH tunnel, so that nothing new is public (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
 \Cref{tab:m6-risks} lists the failures we expect on one VM with one vCPU, 4\,GB of memory, and no swap, and what reports each.
-Fourteen Prometheus alerting rules post through Alertmanager to the team's Discord channel (\cref{fig:app-discord-drift,fig:app-discord-memory}).
+Fourteen Prometheus alerting rules post through Alertmanager to our Discord channel (\cref{fig:app-discord-drift,fig:app-discord-memory}).
 Every message carries what to do, from the runbook in the monitoring documentation, and a link to its dashboard panel, and every rule has unit tests (\texttt{promtool test rules}) for the series that must fire it and those that must not.
-A latency or error alert fires only when the share of slow or failed answers in each minute stays above the target for 5 minutes, and only with at least 20 answers a minute.
+The latency alerts and \texttt{ErrorRateHigh} fire only when the share of slow or failed answers in each minute stays above the target for 5 minutes, and only with at least 20 answers a minute.
 A share computed over 5 minutes would instead fire after a single spike shorter than a minute, such as the CPU load of one drift pass on the single vCPU, and post a firing and a resolved message for nothing.
 
 \begin{table}[ht]
@@ -53,7 +53,7 @@ The API used 64\,\% of the vCPU on average and the seven other containers togeth
 NFR-02 was checked on 2026-12-02 with EDN-88's method, a Locust client on the VM: p95 of 180, 160, and 20\,ms for \texttt{/v1/predict}, \texttt{/v1/price-range}, and \texttt{/v1/comparables}, within their targets.
 The run above had its client on a laptop, so its p95 of 280\,ms for \texttt{/v1/predict} includes the internet path and nginx and does not measure NFR-02.
 The API's own histogram agrees: 98.10\,\% of 3,693 \texttt{/v1/predict} answers took at most 250\,ms.
-The drift job did not run during this test. It takes 5 to 7 seconds per pass, and its highest 15-second memory sample during the replay of \cref{sec:m6-model-performance} was 225\,MiB of its 512\,MiB limit.
+The drift job did not run during this test. On a laptop stack, a pass that tested three windows peaked at 380\,MiB of its 512\,MiB limit, page cache included.
 
 The same run shows what the dashboard cannot see.
 Locust measured a p99 of about 1\,s, while the API took more than 750\,ms for only 17 answers: its histogram starts when the API receives a request, so time in the network, nginx, or the socket backlog is outside it.
@@ -76,7 +76,7 @@ The latency alerts need 20 answers a minute, so a slow API without traffic stays
   \textbf{Lecturer feedback:} show the signal itself, the drift job's output on the Spanish replay, and what a person did with it; the lecturer praised arguing a choice from measured criteria and their cost (lgbm-basic, SC-06, and energy in the first report).
 }
 
-The system has no real users, so its traffic comes from a replay job that a person starts on the VM (EDN-100, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/227}{\#227}).
+Our system has no real users, so its traffic comes from a replay job that we start on the VM (EDN-100, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/227}{\#227}).
 It sends training listings, as a control, and held-out Spanish listings to the API as a client would and posts each listing's real price to the feedback endpoint (FR-10), so the prediction log holds both the requests and their labels.
 
 \paragraph{Data changes.}
@@ -84,14 +84,14 @@ A drift job runs every 15 minutes in its own container and tests each new window
 Each of the 23 features gets its own Alibi Detect test: \texttt{KSDrift} for the eight numeric ones and \texttt{ChiSquareDrift} for the seven categorical ones and eight missing-value indicators.
 A window is flagged when any feature is below $p = 0.005/23$ (NFR-11, EDN-14, which absorbed EDN-26 and EDN-29).
 We measured these settings before building the job: windows of 100 requests show three drifted features in at most 82\,\% of trials, and the usual level of 0.05 would already use up the whole false-alarm allowance of NFR-11, 1 in 20 control windows.
-The car model is left out, because its 349 values are too many for a chi-square test on 1,000 requests.
+We leave out the car model, because its 349 values are too many for a chi-square test on 1,000 requests.
 The job stores every window with each feature's p-value in SQLite, so a finding can be investigated after the fact, and exports the latest window to Prometheus for a Grafana dashboard (\cref{fig:app-grafana-model}).
 
 % figures/es-replay-windows.pdf: drawn by reports/analysis/es_replay_figure.py from reports/monitoring/vm-es-replay-2026-11-04.json.
 \begin{figure}[ht]
   \centering
   \includegraphics{es-replay-windows}
-  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). Dashed lines are the thresholds of the first model alerts, which were deployed after the replay, for a window of 1,000 answers and 500 price ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control listings come from the training data, so their figures are in-sample.}
+  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). Dashed lines are the thresholds of the first model alerts (MdAPE $1 + 3.52/\sqrt{n}$ times the test MdAPE), deployed after the replay, for a window of 1,000 answers and 500 price ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control listings come from the training data, so their figures are in-sample.}
   \label{fig:m6-replay}
 \end{figure}
 
@@ -100,11 +100,11 @@ To see whether users get worse prices, the job also computes the real MdAPE and 
 It reports the MdAPE only with at least 200 labelled answers and the coverage only with at least 300 labelled ranges, so that a window whose prices have not arrived shows no value instead of a good one.
 The MdAPE is compared with the test MdAPE of the window's countries, and the coverage with the nominal 90\,\% the ranges promise.
 For the model the replay below ran against, before the retrain of \cref{sec:m6-feedback}, these were 6.73\,\% and 90.2\,\% on the test set. That test set had no \texttt{ES} rows, so an \texttt{ES} window is compared with the overall 6.73\,\%.
-Each alert fires at a one-sided level of about 0.005 per window, the false-alarm level of NFR-11 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/230}{\#230}, EDN-103).
+Each alert fires at a one-sided level of at most about 0.005 per window, the false-alarm level of NFR-11 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/230}{\#230}, EDN-103).
 \texttt{ModelErrorHigh} fires above $1 + 3.55\sqrt{1/n + 1/m}$ times that test MdAPE, with $n$ the window's labelled answers and $m$ the test rows the test MdAPE rests on.
 \texttt{ModelCoverageLow} fires when the coverage is more than 2.576 standard errors, with a continuity correction, below the nominal 90\,\%, with $n$ the window's labelled ranges.
 For a window of 1,000 answers and 500 ranges, the thresholds are 7.51\,\% and 86.44\,\%.
-\texttt{DriftDetected} names the drifted features.
+\texttt{DriftDetected} counts the drifted features, and the panel names them.
 The runbook step of each alert ends with a person starting the Retrain workflow of FR-15, with the job's finding as the reason (EDN-12).
 
 \paragraph{The replay on the VM.}
@@ -115,7 +115,7 @@ The control windows' MdAPE of 4.9 to 5.4\,\% and coverage of 95 to 97\,\% are no
 The first \texttt{ES} window was flagged by the pass that ended 3.5 minutes after the window filled, 7 minutes after the first \texttt{ES} request.
 In general, a signal comes within about 15 minutes of the last request of its window.
 
-The model alerts were deployed after the replay, so only the replay's last window reached Alertmanager: \texttt{DriftDetected} and \texttt{ModelErrorHigh} fire, and \texttt{ModelCoverageLow} stays quiet at 86.6\,\% against the floor of 86.44\,\%.
+We deployed the model alerts after the replay, so only the replay's last window reached Alertmanager, under the first rules: \texttt{DriftDetected} and \texttt{ModelErrorHigh} fire, and \texttt{ModelCoverageLow} stays quiet at 86.6\,\% against the floor of 86.44\,\%.
 The coverage alert is the weakest of the three signals at 500 ranges, and drift and error both cover the windows it misses.
 We then silenced these known alerts in Alertmanager until the retraining rehearsal of \cref{sec:m6-feedback}.
 
@@ -123,7 +123,7 @@ We then silenced these known alerts in Alertmanager until the retraining rehears
 A test (\texttt{monitoring/tests/test\_nfr11.py}) runs the job's own pass over 20 control windows and the first \texttt{ES} window of the samples versioned with DVC.
 It requires at most one flagged control window, and the \texttt{ES} window flagged in at least three features besides the country.
 The test needs the DagsHub credentials, which only runs on \texttt{main} receive (EDN-91), so CD runs it before it pushes any image, and pushes none unless it passes. It passed on the release of 2026-11-05 that deployed the retrained model of FR-15's rehearsal (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/42058543205}{CD run 42058543205}).
-When the test was written, on the samples of 2026-11-04, no control window was flagged, and the lowest p-value of any control feature was 0.0035, 16 times the threshold.
+When we wrote the test, on the samples of 2026-11-04, no control window was flagged, and the lowest p-value of any control feature was 0.0035, 16 times the threshold.
 
 \paragraph{What the dashboard cannot show.}
 \Cref{fig:m6-replay} is drawn from the job's own store, because Prometheus holds only the latest window a pass tested.
@@ -139,7 +139,7 @@ Real users would send prices late or never. The job therefore recomputes a windo
 \Cref{fig:m6-loop} shows the stages from a served price back to a new model on the VM, and what starts each one.
 Serving, monitoring, retraining, the checks, and the release run by themselves.
 A person decides whether a finding calls for retraining, whether the retrained model is promoted, and whether a release that passed its checks is rolled back (FR-15, EDN-12).
-EDN-12 rejected a watcher that would retrain and open the promotion pull request on its own, because it was new infrastructure to debug just before the final presentation. A person who reacts to the alert closes the loop as well.
+We rejected a watcher that would retrain and open the promotion pull request on its own (EDN-12), because it was new infrastructure to debug just before the final presentation. A person who reacts to the alert closes the loop as well.
 
 % A diagram of the loop, drawn here in TikZ with the colours of recommenditos/plots.py.
 \begin{figure}[ht]
@@ -177,7 +177,7 @@ EDN-12 rejected a watcher that would retrain and open the promotion pull request
 
 \paragraph{The stages.}
 The observed prices reach only the monitor. No pipeline stage reads the prediction log, so a retrain learns from the versioned dataset.
-In the rehearsal, what changed was the data split of \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}, which moves part of the Spanish sellers into training and was prepared before the finding.
+In the rehearsal, what changed was the data split of \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}, which moves part of the Spanish sellers into training and was opened before the finding and merged just after it.
 The Retrain workflow runs only from \texttt{main} and only when a person starts it (EDN-92).
 On a GitHub-hosted runner it runs \texttt{dvc repro}, logs the runs to MLflow on DagsHub, pushes the artefacts to the DVC remote and the new \texttt{dvc.lock} to a branch, and its summary gives the gate verdict and a link that opens the prefilled promotion pull request.
 A person opens that pull request and, after a review, merges it, which promotes the model; a required check blocks the merge unless the committed \texttt{metrics.json} says the gate passed for the model that \texttt{params.yaml} selects for serving, so a rejected model cannot be merged by mistake.
@@ -185,8 +185,8 @@ A person opens that pull request and, after a review, merges it, which promotes 
 Automating the whole loop would need a trigger that starts Retrain on an alert and a step that opens and merges the promotion pull request when the gate passes; the gate and the required check already stop a rejected model.
 
 \paragraph{The rehearsal.}
-On 2026-11-05 the chain ran once end to end on the VM (\cref{tab:m6-rehearsal}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/231}{\#231}; record in \texttt{reports/monitoring/fr15-rehearsal.md}).
-Before and after the promotion, the replay sent the same 2,000 \texttt{ES} listings, from the 40\,\% of \texttt{ES} sellers that the new split keeps out of training, so neither model had seen them (EDN-102). The alert silence of \cref{sec:m6-model-performance} was lifted before the first run.
+On 2026-11-05 we ran the chain once end to end on the VM (\cref{tab:m6-rehearsal}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/231}{\#231}; record in \texttt{reports/monitoring/fr15-rehearsal.md}).
+Before and after the promotion, the replay sent the same 2,000 \texttt{ES} listings, from the 40\,\% of \texttt{ES} sellers that the new split keeps out of training, so neither model had seen them (EDN-102). We lifted the alert silence of \cref{sec:m6-model-performance} before the first run.
 The retrain took 8.5 minutes, and the release 24 minutes from the merge to the first answer of the new model; the rest of the 3 hours 47 minutes from the finding to the new model went to the two decisions and the review of the promotion.
 
 \begin{table}[ht]
@@ -195,9 +195,9 @@ The retrain took 8.5 minutes, and the release 24 minutes from the merge to the f
     \toprule
     Step & UTC & Result \\
     \midrule
-    Finding & 12:10 & \texttt{ES} windows 13 and 14 flagged in 14 and 15 of the 23 features, MdAPE 9.09 and 9.16\,\%; \texttt{DriftDetected}, \texttt{ModelErrorHigh}, and \texttt{ModelCoverageLow} posted to Discord (\cref{fig:app-discord-drift}). \\
-    Retrain & 12:34 to 12:42 & Started by a person, every stage forced (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/42028216667}{run 42028216667}), on the split that trains on 60\,\% of the \texttt{ES} sellers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}). The gate passed for \texttt{lgbm-basic}: MdAPE 6.80\,\%, SC-05 coverage 91.8\,\%, in its band of 88 to 92\,\%. The booster equals the one of a dry run on a laptop with another CPU. \\
-    Promotion & 14:29 to 15:33 & Pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303}{\#303}, opened and merged by a person after an independent agent review; the gate check passed. \\
+    Finding & 12:10 & \texttt{ES} windows 13 and 14 flagged in 14 and 15 of the 23 features, MdAPE 9.09 and 9.16\,\%; \texttt{ModelCoverageLow} posted for window 14, the other two at 11:55 (\cref{fig:app-discord-drift}, in CET). \\
+    Retrain & 12:34 to 12:42 & Started by us, every stage forced (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/42028216667}{run 42028216667}), on the split that trains on 60\,\% of the \texttt{ES} sellers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}). The gate passed for \texttt{lgbm-basic}: MdAPE 6.80\,\%, SC-05 coverage 91.8\,\%, in its band of 88 to 92\,\%. The booster equals the one of a dry run on a laptop with another CPU. \\
+    Promotion & 14:29 to 15:33 & Pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303}{\#303}, opened and merged by us after an independent agent review; the gate check passed. \\
     Release & 15:33 to 15:58 & CI, CD, and Deploy passed, with NFR-11's test on the new samples and the smoke check; \texttt{/health} named model \texttt{2a60912b} from 15:57. \\
     Replay & 16:00 to 16:13 & The same 2,000 \texttt{ES} listings: MdAPE 7.49 and 7.82\,\% in windows 17 and 18, both still flagged for drift. \\
     Rollback drill & 16:33 to 16:36 & Deploy to the previous release and back to the promoted one: about 5\,s of 503 from nginx each time (five 503 answers in a row at one probe a second), and the smoke check verified the served model version. \\
@@ -210,7 +210,7 @@ The retrain took 8.5 minutes, and the release 24 minutes from the merge to the f
 \paragraph{The recovery criterion.}
 We posted the criterion on \#231 before any run and report against it unchanged (\cref{tab:m6-recovery}).
 Points 1 and 3 pool the two \texttt{ES} windows and use the drift job's own formulas.
-Point 2 is the paired comparison of both models on all 2,266 held-out \texttt{ES} listings, from the dry run of \#300. It applies to the promoted model, because the promoted model's booster and interval files are identical to those of the dry run.
+Point 2 is the paired comparison of both models on all 2,266 held-out \texttt{ES} listings the API accepts, from the dry run of \#300. It applies to the promoted model, because the promoted model's booster and interval files are identical to those of the dry run.
 Point 3a is not paired: the replay alternates price and range requests, and the \texttt{ES} phase started at an odd position before and an even one after, so 84.3\,\% and 88.5\,\% come from the two halves of the same 2,000 listings.
 
 \begin{table}[ht]
