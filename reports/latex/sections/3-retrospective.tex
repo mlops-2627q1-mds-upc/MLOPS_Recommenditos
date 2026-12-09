@@ -18,37 +18,37 @@
 \tbd{DRAFT, to be deleted once the team has confirmed \cref{sec:retro-challenges,sec:retro-lessons}. Both are assembled from the sprint records up to 2026-12-01, the EDN, and the issues; the challenges and lessons the team names but that are not in them go here.}
 
 The \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/sprints.md}{sprint records} end on 2026-12-01, with the review of sprint~10 and the plan of sprint~11.
-The team confirmed the retrospectives of sprints~1 to~10.
+We confirmed the retrospectives of sprints~1 to~10.
 
 \subsection{Challenges, barriers, and opportunities}
 \label{sec:retro-challenges}
 
 \paragraph{A sequential pipeline.}
 In sprint~1, seven pull requests were open at the same time and blocked each other.
-Nothing could be built on the data contract until its pull request was merged.
-Sprint~2 therefore started with the shared contracts (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/32}{\#32}): every DVC stage as a running stub, \texttt{params.yaml}, the schema, and a synthetic fixture.
+We could build nothing on the data contract until its pull request was merged.
+We therefore started sprint~2 with the shared contracts (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/32}{\#32}): every DVC stage as a running stub, \texttt{params.yaml}, the schema, and a synthetic fixture.
 Eight other pipeline tickets waited only for this one, and the pipeline ran on the real data the day after it was merged.
 
 \paragraph{Evidence and premises.}
-Removing the listings registered after the snapshot date meant that analyses cited in the EDN no longer reproduced.
+When we removed the listings registered after the snapshot date, analyses cited in the EDN no longer reproduced.
 The new run for NFR-11 flagged 2.3 of 20 control windows for drift instead of 0.7 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/47}{\#47}).
 The removed rows had only changed the random split, and the estimate had never been stable.
-At a significance level of 0.05, the test's false-alarm rate was already the 1 in 20 that NFR-11 allows, so the level is now 0.005 (EDN-14).
+At a significance level of 0.05, the test's false-alarm rate was already the 1 in 20 that NFR-11 allows, so we lowered the level to 0.005 (EDN-14).
 
-Two decisions about DagsHub also failed a later check.
+Two of our decisions about DagsHub also failed a later check.
 The privacy premise of the raw-data decision was false (EDN-07, now part of EDN-25): DagsHub refuses anonymous access to public repositories too, and both mirrors of our repository were public (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/28}{\#28}).
-The other decision chose the mirror that was best in sync with GitHub, but Lukas's question showed that its owner was not on the team, and it was withdrawn the same day (EDN-19).
+The other decision chose the mirror that was best in sync with GitHub, but Lukas's question showed that its owner was not on the team, and we withdrew it the same day (EDN-19).
 
 \paragraph{Uneven distribution of work.}
 The retrospectives of sprints~1 and~2 call the work unevenly distributed, and those of sprints~3 and~5 call it concentrated.
-A pull request that an AI agent opens carries the account of the member who ran the agent, which does not show who did the thinking, as the retrospective of sprint~2 notes, so this section does not count pull requests per member.
+A pull request that an AI agent opens carries the account of the member who ran the agent, which does not show who did the thinking, as the retrospective of sprint~2 notes, so we do not count pull requests per member here.
 \Cref{tab:retro-actions} shows how the action items on ownership ended.
 All five members had their own parts of the presentation of Milestones~1 to~3, assigned when sprint~4 was planned.
 Kevin finalised the first report and stood in as scrum master on 2026-10-27 and 2026-11-10.
 From 2026-10-27, Kevin, Mark, and Michal shared the VM ticket (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/134}{\#134}), and Mark created the VM on 2026-10-30.
 
 \paragraph{External dependencies: the VM and the dataset.}
-Access to the VM was a known risk from the planning of sprint~2, but had no ticket until 2026-10-20.
+We knew access to the VM was a risk from the planning of sprint~2, but gave it no ticket until 2026-10-20.
 Only the lecturers can request the VM, and it was not available in sprint~5, so the deployment, the load test, and CD moved to sprint~6.
 We built and tested the API locally in the meantime, so the smoke check and the load test were ready when the VM came.
 The VM shaped the design: CD deploys through a runner on it, because its SSH port answers only inside the university (EDN-94), and its one vCPU raised NFR-02's target from 200 to 250\,ms (EDN-88).
@@ -56,7 +56,7 @@ The dataset set another limit: four premium brands make up 82.9\,\% of its rows,
 
 \paragraph{Problems found by running the system.}
 The first retrain on a GitHub runner put the Ridge baseline outside NFR-06's tolerance, because its result depended on the thread count and the CPU.
-Two pull requests pinned both (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/253}{\#253}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/256}{\#256}), and a third dependence on the CPU was fixed in sprint~7 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/259}{\#259}).
+We pinned both in two pull requests (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/253}{\#253}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/256}{\#256}), and fixed a third dependence on the CPU in sprint~7 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/259}{\#259}).
 The retraining rehearsal on the VM showed two flaws in how the monitoring judges a window (\cref{sec:m6-feedback}).
 In sprint~8, EDN-107 and \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/368}{\#368} record a false memory alert (\cref{fig:app-discord-memory}).
 It fired for about 4 of 7 days while the memory of the API's own processes stayed flat, because the alert also counted kernel caches.
@@ -64,8 +64,8 @@ Since \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/369
 
 \paragraph{Opportunities.}
 Every listing in the Spanish holdout has a price, so monitoring can measure the model's error on a new market (EDN-03, \cref{sec:m6-model-performance}).
-Once the API was done, sprint~5 also took on the CI half of Milestone~5, before the VM was available.
-The retrospectives of sprints~1 and~5 note that decisions were recorded as they were made.
+Once the API was done, we also took on the CI half of Milestone~5 in sprint~5, before the VM was available.
+The retrospectives of sprints~1 and~5 note that we recorded decisions as we made them.
 
 % Placed before the heading of 3.2 with [!t], so that the table takes the top of a page and leaves no gap in the text.
 \begin{table}[!t]
@@ -76,7 +76,7 @@ The retrospectives of sprints~1 and~5 note that decisions were recorded as they 
     \midrule
     1 & Land the shared contracts first & Met in sprint~2 & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/32}{\#32}, retro~2 \\
     \addlinespace[1pt]
-    1, 2 & Reserve EDN numbers on \texttt{main} first & Not met in sprint~2. Met for EDN-78 to~81 in sprint~3 and EDN-83 to~89 in sprint~5, not for EDN-82 and EDN-90 to~93 (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/121}{\#121}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/205}{\#205}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/207}{\#207}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/209}{\#209}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/213}{\#213}) & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/100}{\#100}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/102}{\#102}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/148}{\#148}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/170}{\#170} \\
+    1, 2 & Reserve EDN numbers on \texttt{main} first & Not met in sprint~2. Met for EDN-78 to~81 in sprint~3 and EDN-83 to~89 in sprint~5, not for EDN-82, EDN-90 to~93, or any entry from EDN-94 on (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/121}{\#121}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/205}{\#205}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/207}{\#207}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/209}{\#209}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/213}{\#213}) & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/100}{\#100}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/102}{\#102}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/148}{\#148}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/170}{\#170} \\
     \addlinespace[1pt]
     1 & Re-run analyses when the data scope changes & Analyses re-run after the snapshot-date change and after EDN-102 & \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/47}{\#47}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/309}{\#309}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/343}{\#343}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/344}{\#344} \\
     \addlinespace[1pt]
@@ -96,7 +96,7 @@ The retrospectives of sprints~1 and~5 note that decisions were recorded as they 
     \addlinespace[1pt]
     2--4, 7 & Check course dates; set an earlier cut-off for reported numbers; merge the report before the freeze and close its ticket the same day; agree the remaining owners and start the drafts & Owners not agreed in sprint~8; drafts started in sprint~8 and written in sprint~10; no outcome recorded for the other three & Retro~8, reviews~8 and~10 \\
     \addlinespace[1pt]
-    8--10 & Give every report section and the slides an owner; plan sprints around exams; record every meeting on the day; assign every slide a presenter by 2026-12-09 & Not met: 2.4, 2.5.2, and the slides had no owner on 2026-12-01; the items of sprints~9 and~10 were confirmed that day & Retros~8 to~10 \\
+    8--10 & Give every report section and the slides an owner; plan sprints around exams; record every meeting on the day; assign every slide a presenter by 2026-12-09 & Owners not met: 2.4, 2.5.2, and the slides had no owner on 2026-12-01. The items of sprints~9 and~10 were set that day and have no outcome yet & Retros~8 to~10 \\
     \bottomrule
   \end{tabularx}
   \caption{The retrospectives' action items of sprints~1 to~10. Set in: the sprint whose retrospective set it. Retro, review, and plan, with a sprint's number: its entry in the sprint records.}
@@ -114,32 +114,32 @@ The retrospective of sprint~2 says that this worked.
 The recorded change is to land the contracts first, and to cut the tickets so that each one owns its files.
 
 \paragraph{Name the owners before the sprint starts.}
-None of the items that should have spread the work across the whole team was carried out as planned.
+Of the items that should have spread the work across the whole team, only the VM item was carried out as planned.
 In sprints~8 to~10 the issues of report sections 2.4 and 2.5.2 stayed unassigned, and the monitoring slides still had no owner on 2026-12-01.
-The VM item, with three named owners for one ticket, was met.
+It had three named owners for one ticket.
 The records give no reason for the difference.
 The recorded change is a ticket for every part of the sprint goal, with an owner and a criterion for when it is done.
 
 \paragraph{Check a claim before relying on it.}
-NFR-11 first claimed properties of the data that nobody had measured (EDN-14).
+In NFR-11 we first claimed properties of the data that none of us had measured (EDN-14).
 EDN-14, EDN-19, and EDN-107 also record wrong AI proposals or diagnoses, which measurements or Lukas's question corrected.
 Our \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/working-agreements.md}{working agreements} say that an agent's claim that decides something is checked before it is written down.
-The first tests of the synthetic test data checked that it held every edge case of the raw data, but preprocessing would have removed several of them before any test saw them (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
+Our first tests of the synthetic test data checked that it held every edge case of the raw data, but preprocessing would have removed several of them before any test saw them (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
 The tests now check that the cases survive preprocessing.
 
 \paragraph{Problems found on the runner and the VM.}
 The records show that the dependence on the CPU, the two flaws in judging a window, and the false memory alert were all found only once the system ran on a GitHub runner or on the VM, not on a laptop.
 
 \paragraph{Keep the trace while working.}
-Six tickets of sprint~1 were closed without labels or milestones, and its trace had to be assembled from the git history.
+We closed six tickets of sprint~1 without labels or milestones, and had to assemble its trace from the git history.
 Two branches took the number EDN-19, so one entry was renumbered to EDN-27.
-No notes were taken at the meetings of 2026-11-17 and 2026-11-24, so their records were written on 2026-12-01.
+We took no notes at the meetings of 2026-11-17 and 2026-11-24, so we wrote their records on 2026-12-01.
 The recorded changes are to complete each ticket when it is written, to reserve EDN numbers in a small pull request of their own, and to record every meeting on the day.
 
 \paragraph{Stop changes before a deadline.}
-The candidate model changed on the last day of sprint~3, after the report draft.
-The last pull request of the first report was merged two days into the freeze window.
-In sprint~10, almost all of the work landed on its last two days.
+We changed the candidate model on the last day of sprint~3, after the report draft.
+We merged the last pull request of the first report two days into the freeze window.
+In sprint~10, we did almost all of the work on its last two days.
 The recorded changes are to stop changes to reported numbers one day before the sprint ends, and to merge the last change before the freeze starts.
 For the final report, the plan of sprint~11 sets 2026-12-11, two days before the freeze, after which only small changes such as clearer wording go in.
 
