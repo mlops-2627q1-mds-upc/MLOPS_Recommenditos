@@ -55,13 +55,13 @@ FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6
 # The state of Debian's archive, which CD passes so that its cached apt layer is
 # rebuilt whenever Debian publishes, as in the API's Dockerfile, which says how.
 ARG DEBIAN_ARCHIVE_STATE
-# libzstd1 and zlib1g from trixie-security, as in the API's Dockerfile, which
-# says why (CVE-2026-124851 for libzstd1, CVE-2026-76844 and CVE-2026-85091 for
-# zlib1g) and why the line stays (#334). Not pinned to a version, for the reason
+# libzstd1, zlib1g, libc6, and libc-bin from trixie-security, as in the API's
+# Dockerfile, which says why (CVE-2026-124851 for libzstd1, CVE-2026-76844 and
+# CVE-2026-85091 for zlib1g, CVE-2026-136270 for libc6 and libc-bin) and why the line stays (#334). Not pinned to a version, for the reason
 # the API's Dockerfile gives.
 # hadolint ignore=DL3008
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g libc6 libc-bin \
     && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10002 monitor \
     && useradd --system --uid 10002 --gid monitor --no-create-home --shell /usr/sbin/nologin monitor
