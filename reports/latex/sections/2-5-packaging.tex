@@ -13,13 +13,13 @@
   The demo Dockerfile is minimal (pip + requirements.txt); building from \texttt{uv.lock} with a multi-stage, slim, non-root image is an easy way to go beyond it.
 }
 
-The API, nginx, and the monitoring of \cref{sec:m6} run as one Docker Compose stack, \texttt{deploy/\allowbreak compose.yaml} (EDN-87): eight services that run all the time, and a replay job that runs only when started.
+We run the API, nginx, and the monitoring of \cref{sec:m6} as one Docker Compose stack, \texttt{deploy/\allowbreak compose.yaml} (EDN-87): eight services that run all the time, and a replay job that runs only when started.
 
 \begin{itemize}
   \item \textbf{Portability.} The same Compose file runs on a laptop, in CI, and on the VM. The API image contains the model (EDN-08), and a small stack image carries the configuration of the other services (EDN-94), so the VM needs no repository, Python environment, or DagsHub token.
-  \item \textbf{Modularity.} Each service has one task. The drift job has its own image and lock file, because Alibi Detect 0.13 needs numpy~1 while the API runs on numpy~2. Only nginx publishes a port to the network, and data lives in named volumes that outlive a release.
-  \item \textbf{Consistency.} Base and third-party images are pinned by tag and digest. The Python packages come from a runtime-only export of the lock file, and the install checks their hashes (EDN-47, EDN-106). The operating system packages from Debian are not pinned, so a rebuild is not byte-identical. CD reinstalls them on its first build after Debian publishes an update, to pick up its security fixes (EDN-105). The VM therefore never builds an image itself and only runs images that CD tested.
-  \item \textbf{Efficiency.} The multi-stage API image takes 723\,MB uncompressed, and NFR-04 allows 1\,GB (\cref{tab:m5-runs}). Its layers are ordered from the least to the most often changed, and \texttt{COPY --link} makes each layer independent of the ones below it. A release therefore downloads only what changed: 0.6\,MB for a code change, 17\,MB for a new model, and 0.3\,MB after a Debian rebuild (compressed, measured on 2026-10-23 and 2026-11-08). The services' memory limits add up to 2,560\,MiB of the VM's 3.8\,GiB.
+  \item \textbf{Modularity.} Each service has one task. We gave the drift job its own image and lock file, because Alibi Detect 0.13 needs numpy~1 while the API runs on numpy~2. Only nginx publishes a port to the network, and data lives in named volumes that outlive a release.
+  \item \textbf{Consistency.} We pin base and third-party images by tag and digest. The Python packages come from a runtime-only export of the lock file, and the install checks their hashes (EDN-47, EDN-106). We do not pin the operating system packages from Debian, so a rebuild is not byte-identical. CD reinstalls them on its first build after Debian publishes an update, to pick up its security fixes (EDN-105). The VM therefore never builds an image itself and only runs images that CD tested.
+  \item \textbf{Efficiency.} The multi-stage API image takes 723\,MB uncompressed, and NFR-04 allows 1\,GB (\cref{tab:m5-runs}). We order its \texttt{COPY} layers from the least to the most often changed, and \texttt{COPY --link} makes each layer independent of the ones below it. A release therefore downloads only what changed in the API image: 0.6\,MB for a code change, 17\,MB for a new model, and 0.3\,MB after a Debian rebuild (compressed, measured on 2026-10-23 and 2026-11-08). The eight services' memory limits add up to 2,560\,MiB of the VM's 3.8\,GiB.
 \end{itemize}
 
 Every container has a read-only root file system, no Linux capabilities, and no way to gain privileges, and the integration suite checks this on the running stack (EDN-95).
@@ -41,9 +41,9 @@ CI runs on every pull request to \texttt{main} and every push to it; \cref{tab:c
 When a change does not touch a job's files, path filters skip the job's steps but not the job itself, so a required check always reports a result instead of blocking the merge while it waits.
 The integration job builds the images and starts the whole stack with a model fitted on synthetic data, because pull requests get no DagsHub token (EDN-91).
 It tests the alerting rules and a rollback, calls the API through nginx, and fails on a HIGH or CRITICAL vulnerability that has a fix (EDN-95).
-Dependabot's weekly updates of packages, images, and actions pass the same checks; 22 pull requests were merged by 2026-11-30.
-Nobody can push to \texttt{main} directly, so every change, a retrained model included, reaches it as a pull request that teammates can review next to its checks.
-The GitHub app posts each pull request and issue to the team's Discord (\cref{fig:app-discord-server}), where the alerts of \cref{sec:m6-resources} arrive too.
+Dependabot's weekly updates of packages, images, and actions pass the same checks, and we had merged 22 of them by 2026-11-30.
+None of us can push to \texttt{main} directly, so every change, a retrained model included, reaches it as a pull request that the others can review next to its checks.
+The GitHub app posts each pull request and issue to our Discord (\cref{fig:app-discord-server}), where the alerts of \cref{sec:m6-resources} arrive too.
 
 \paragraph{CD and its build decision.}
 CD works on the commit that CI tested, which may no longer be the newest on \texttt{main} (EDN-91).
@@ -64,12 +64,12 @@ A person can also deploy any pushed release by its SHA.
 
 \paragraph{Evidence.}
 The first four runs of \cref{tab:m5-runs} follow one change.
-After a pyarrow update, \texttt{dvc.lock} still recorded Parquet files written by the previous pyarrow version (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/348}{\#348}), so a person started the Retrain workflow to rewrite them.
+After a pyarrow update, \texttt{dvc.lock} still recorded Parquet files written by the previous pyarrow version (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/348}{\#348}), so we started the Retrain workflow to rewrite them.
 Its result became pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/361}{\#361}, which passed the same required checks as any other.
 CI skipped its integration steps, because none of its files matches their path filter, but CD ran the integration suite and the scan before it pushed the images. The deploy run ended 24 minutes after the merge.
 The last two runs of the table failed.
-In the first, a download from DagsHub broke off before anything was built, so the VM kept the previous version. CD and Retrain now retry these transfers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/376}{\#376}).
-The second was a drill: the smoke check was pointed at a closed port on purpose, and the rollback job restored the previous release.
+In the first, a download from DagsHub broke off before anything was built, so the VM kept the previous version. CD and Retrain now retry these transfers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/376}{\#376}). The fifth run is CI of that fix.
+The second was a drill: we pointed the smoke check at a closed port on purpose, and the rollback job restored the previous release.
 
 \newcommand{\ActionsRun}[1]{\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/#1}{#1}}
 \begin{table}[ht]
