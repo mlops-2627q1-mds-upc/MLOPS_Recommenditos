@@ -130,7 +130,7 @@ The routes reach the model only through \texttt{ServedModel}.
 At startup, \texttt{ServedModel} refuses any bundle that cannot explain its prices feature by feature (FR-08).
 In \cref{fig:m4-valuation}, the API logs a request before it answers, because the monitor can judge only logged prices.
 We score requests on one dedicated thread per API process, in order of arrival.
-In our test on a laptop with 8 clients sending requests back to back, this gave a p99 latency of 0.55\,s, against 4.7\,s when the requests shared the model behind a lock (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/181}{\#181}, October 2026).
+In our test on a laptop, in process without HTTP and with 8 callers back to back, this gave a p99 latency of 0.55\,s, against 0.68\,s with no ordering at all and 4.7\,s with the model shared behind a lock (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/181}{\#181}).
 
 \begin{figure}[ht]
   \centering
@@ -251,8 +251,9 @@ In our test on a laptop with 8 clients sending requests back to back, this gave 
 We deploy on the FIB Virtech virtual machine (4\,GB memory, 20\,GB disk), which the course provides free for the semester, so nobody needs a private cloud account (\mbox{EDN-17}).
 The course's free options have at most as much memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
 The last two are too small for the API, Prometheus, Grafana, and the drift job alone, and the stack adds nginx, plus Alertmanager, node-exporter, and cAdvisor for monitoring (\cref{sec:m6-resources}).
-NFR-12 keeps the choice reversible: after a one-time setup, one command starts the system on a new machine, with no paid service.
-Docker Compose (EDN-87) suffices for a single host without redundancy, where a crashed service recovers by restarting within NFR-05's 30\,s.
+Moving to another machine stays easy (NFR-12).
+After a one-time setup (Docker, a user, \texttt{.env}), one command, \texttt{deploy.sh deploy}, starts the whole system, and none of it needs a paid service.
+Docker Compose (EDN-87) suffices for a single host without redundancy, where crashed services restart and the API answers again within NFR-05's 30\,s.
 
 \subsubsection{API design}
 \label{sec:m4-api-design}
@@ -314,9 +315,9 @@ Besides the load test of \cref{tab:m4-budgets}, we use three kinds of test, each
 \begin{itemize}
   \item \textbf{In process} (pytest with \texttt{TestClient}, every endpoint, a model fitted on synthetic data) catches wrong answers, accepted invalid input, and a price sent although logging it failed.
   \item \textbf{Contract} (Schemathesis, with requests generated from the OpenAPI document) catches a 5xx, an undocumented status code, an answer that breaks its schema, and an invalid request that is accepted. Such requests led to the strict types of EDN-84. It does not catch an undocumented extra field in an answer.
-  \item \textbf{Integration} (the Compose stack, called through nginx) catches a broken image, proxy rule, healthcheck, or restart policy. Pull requests run it with a model fitted on synthetic data, and CD with the real model (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{166 tests passed}).
+  \item \textbf{Integration} (the Compose stack, called through nginx) catches a broken image, proxy rule, healthcheck, or restart policy. Pull requests that change the stack run it with a model fitted on synthetic data, and CD with the real model (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{166 tests passed}).
 \end{itemize}
 
 The requirement-to-test matrix of \cref{sec:m3}, which CI builds from the requirement IDs that tests name, shows how far our tests reach.
-In the \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/46482410268}{CI run} of 2026-11-30 on commit \texttt{0065caf}, it counts 21 of the 31 requirements as verified by a test. The other 10 are verified by a manual check and only named in a test.
+In the \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/46482410268}{CI run} of 2026-11-30 on commit \texttt{0065caf}, it counts 21 of the 31 requirements as verified by a test. The other 10 are only named in a test, because the evidence they promise is a manual check.
 The matrix only reads the IDs, so it proves neither that a test suffices nor that a manual check was done.
