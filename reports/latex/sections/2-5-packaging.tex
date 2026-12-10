@@ -23,7 +23,7 @@ We run the API, nginx, and the monitoring of \cref{sec:m6} as one Docker Compose
 \end{itemize}
 
 Every container has a read-only root file system, no Linux capabilities, and no way to gain privileges, and the integration suite checks this on the running stack (EDN-95).
-All but cAdvisor run as a non-root user; cAdvisor needs root to read the Docker socket.
+All but cAdvisor run as a non-root user (cAdvisor needs root to read the Docker socket).
 
 \subsubsection{CI/CD}
 \label{sec:m5-cicd}
@@ -37,11 +37,11 @@ All but cAdvisor run as a non-root user; cAdvisor needs root to read the Docker 
 A merge to \texttt{main} starts CI, then CD, then Deploy, each only if the one before passed.
 
 \paragraph{CI.}
-CI runs on every pull request to \texttt{main} and every push to it; \cref{tab:ci-checks} lists the checks a merge needs.
+CI runs on every pull request to \texttt{main} and every push to it. \Cref{tab:ci-checks} lists the checks a merge needs.
 When a change does not touch a job's files, path filters skip the job's steps but not the job itself, so a required check always reports a result instead of blocking the merge while it waits.
 The integration job builds the images and starts the whole stack with a model fitted on synthetic data, because pull requests get no DagsHub token (EDN-91).
 It tests the alerting rules and a rollback, calls the API through nginx, and fails on a HIGH or CRITICAL vulnerability that has a fix (EDN-95).
-Dependabot's weekly updates of packages, images, and actions pass the same checks, and we had merged 22 of them by 2026-11-30.
+Dependabot's weekly updates of packages, images, and actions pass the same checks, and we had merged 34 of them by 2026-12-09.
 None of us can push to \texttt{main} directly, so every change, a retrained model included, reaches it as a pull request that the others can review next to its checks.
 The GitHub app posts each pull request and issue to our Discord (\cref{fig:app-discord-server}), where the alerts of \cref{sec:m6-resources} arrive too.
 
