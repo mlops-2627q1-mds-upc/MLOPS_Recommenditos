@@ -274,7 +274,7 @@ We gave prices and price ranges separate endpoints (EDN-15).
 The Pydantic request schemas refuse numbers sent as text (EDN-84) and unknown fields, such as misspelt ones.
 The served model defines which makes and category values are accepted.
 A car model name it has not seen, or an accepted country without training data, only adds a warning to the answer (EDN-18, FR-05).
-Every API error is an RFC 9457 problem with the request ID; a 422 points to every invalid field and, for a value outside a fixed set, lists that set (EDN-84).
+Every API error is an RFC 9457 problem with the request ID. A 422 error points to every invalid field and, for a value outside a fixed set, lists that set (EDN-84).
 FastAPI generates the OpenAPI document behind \href{http://nattech.fib.upc.edu:40520/docs}{\texttt{/docs}} and \texttt{/redoc}, and the \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/api.md}{API guide} adds a \texttt{curl} example, the error types, and how to add an endpoint.
 Tests fail if a request or response lacks an example, or if the copy of the OpenAPI document in our documentation is outdated.
 For people without an HTTP client, the API serves a \href{http://nattech.fib.upc.edu:40520}{web page} at \texttt{/} (EDN-96, \cref{fig:app-web-form,fig:app-web-estimate,fig:app-web-listings}).
@@ -284,24 +284,24 @@ It calls the same \texttt{/v1} endpoints as any other client and shows all three
   \centering\small
   \begin{tabular}{@{}lll@{}}
     \toprule
-    Measure & Value & Budget \\
+    Measure & Value & Requirement \\
     \midrule
     p95: predict, price range, comparables (NFR-02) & 180, 160, 20\,ms & 250, 300, 300\,ms \\
-    Rate and failed requests (NFR-03) & 20.30/s, 0 of 6,091 & at least 19/s, below 1\,\% \\
+    Answers per second, failed requests (NFR-03) & 20.30/s, 0 of 6,091 & at least 19/s, below 1\,\% \\
     Peak memory of the API container (NFR-04) & 306\,MiB & below 1\,GB \\
     Size of the API image (NFR-04) & 723\,MB & at most 1\,GB \\
     Energy per answer, in all and above idle (NFR-10) & 0.578 and 0.061\,J & reported, no target \\
     \bottomrule
   \end{tabular}
-  \caption{Measured values against their budgets. Image size: \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{CD on 2026-11-17}, GitHub-hosted runner. The rest: \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-12-02-full-stack-workers-1.md}{load test of 2026-12-02} on the VM (one vCPU, 3.8\,GiB), 5 minutes at 20 requests/s from Locust on the VM, with nginx, one API worker, and the full monitoring stack.}
+  \caption{The API's requirements against what we measured. The image size is from \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/44116799200}{CD on 2026-11-17}. All other rows are from a \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-12-02-full-stack-workers-1.md}{load test on 2026-12-02}. Locust on the VM (one vCPU, 3.8\,GiB) sent 20 requests per second for 5 minutes through nginx to one API worker, with the full monitoring stack running.}
   \label{tab:m4-budgets}
 \end{table}
 
 \paragraph{Performance and energy.}
-On 2026-10-31, \texttt{/v1/predict} missed its first target of 200\,ms by 10\,ms, with a median of 65\,ms on one vCPU, so we raised the target to 250\,ms.
-A second API worker would not have helped: it doubled the memory and slowed the p95 to 240\,ms (EDN-88).
-That test ran before the monitoring stack, which the repeat in \cref{tab:m4-budgets} had (\cref{sec:m6-resources}).
-By CodeCarbon's estimate for the whole VM, Locust included, 1,000 answers use 578\,J (0.161\,Wh): as much as a 10\,W LED bulb in a minute, or about 28\,mg CO$_2$eq with the factor of \cref{sec:m3-energy}.
+\Cref{tab:m4-budgets} lists the API's non-functional requirements and what we measured on the VM with the full stack running. The API meets each of them (\cref{sec:m6-resources}).
+The first load test, on 2026-10-31 and without the monitoring stack, missed \texttt{/v1/predict}'s first target of 200\,ms by 10\,ms, with a median of 65\,ms on one vCPU, so we raised the target to 250\,ms.
+A second API worker would not have helped. It doubled the memory and slowed the p95 to 240\,ms (EDN-88).
+In the run of \cref{tab:m4-budgets}, by CodeCarbon's estimate for the whole VM, Locust included, 1,000 answers use 578\,J (0.161\,Wh): as much as a 10\,W LED bulb in a minute, or about 28\,mg CO$_2$eq with the factor of \cref{sec:m3-energy}.
 CodeCarbon attributes 86\,\% of this to memory, for which it assumes a constant 10\,W. Its CPU share assumes a 4\,W processor and is therefore low.
 
 \subsubsection{API testing}
