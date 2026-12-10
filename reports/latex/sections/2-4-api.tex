@@ -252,8 +252,8 @@ We deploy on the FIB Virtech virtual machine (4\,GB memory, 20\,GB disk), which 
 The course's free options have at most as much memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
 The last two are too small for the API, Prometheus, Grafana, and the drift job alone, and the stack adds nginx, plus Alertmanager, node-exporter, and cAdvisor for monitoring (\cref{sec:m6-resources}).
 Moving to another machine stays easy (NFR-12).
-After a one-time setup (Docker, a user, \texttt{.env}), one command, \texttt{deploy.sh deploy}, starts the whole system, and none of it needs a paid service.
-Docker Compose (EDN-87) suffices for a single host without redundancy, where crashed services restart and the API answers again within NFR-05's 30\,s.
+After a one-time setup (Docker, a user, \texttt{.env}), one command, \texttt{deploy.sh deploy}, starts the whole system, which needs no paid service at runtime.
+Docker Compose (EDN-87) suffices on one VM, where every service runs once. A crashed service restarts, and the API answers again within NFR-05's 30\,s.
 
 \subsubsection{API design}
 \label{sec:m4-api-design}
