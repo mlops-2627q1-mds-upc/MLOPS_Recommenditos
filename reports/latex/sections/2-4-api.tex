@@ -282,11 +282,12 @@ It calls the same \texttt{/v1} endpoints as any other client and shows all three
 
 \begin{table}[ht]
   \centering\small
+  \setlength{\tabcolsep}{5pt}
   \begin{tabular}{@{}lll@{}}
     \toprule
     Measure & Value & Requirement \\
     \midrule
-    p95: predict, price range, comparables (NFR-02) & 180, 160, 20\,ms & 250, 300, 300\,ms \\
+    p95 latency: predict, price range, comparables (NFR-02) & 180, 160, 20\,ms & 250, 300, 300\,ms \\
     Answers per second, failed requests (NFR-03) & 20.30/s, 0 of 6,091 & at least 19/s, below 1\,\% \\
     Peak memory of the API container (NFR-04) & 306\,MiB & below 1\,GB \\
     Size of the API image (NFR-04) & 723\,MB & at most 1\,GB \\
