@@ -43,6 +43,8 @@ CVE-2026-56860 exp:2027-01-31
 CVE-2026-56862 exp:2027-01-31
 # klauspost/compress dictionaries in cAdvisor: it decompresses nothing a client sends.
 CVE-2026-63209 exp:2027-01-31
+# klauspost/compress zstd decoder crash on a crafted frame, a denial of service: cAdvisor decompresses nothing a client sends; in Grafana's bundled Loki and MySQL plugins, which are off, see below.
+CVE-2026-116591 exp:2027-01-31
 # net/http Range headers (Go stdlib): only Prometheus and the healthcheck reach the exporters, from inside the Compose network; in Grafana's bundled plugins, see below.
 CVE-2026-78667 exp:2027-01-31
 # net/http HTTP/2 SETTINGS frames (Go stdlib, x/net): the exporters serve no HTTP/2 and only inside the Compose network; in Grafana's bundled plugins, see below.
