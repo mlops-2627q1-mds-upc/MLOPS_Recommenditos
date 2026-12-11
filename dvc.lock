@@ -1134,8 +1134,8 @@ stages:
       size: 1488
     - path: recommenditos/data/profile_data.py
       hash: md5
-      md5: 0ed28da6bea88e6d14781a51fcbc4ccb
-      size: 8972
+      md5: 937c4acc555aba8eafc71fa391bf5d77
+      size: 8978
     - path: recommenditos/pipeline.py
       hash: md5
       md5: a11ab511e3a0030fdc25b9b53c0879c0
@@ -1158,8 +1158,8 @@ stages:
       size: 1401
     - path: reports/figures/data-composition.pdf
       hash: md5
-      md5: db95ee6a71b8388286ccaeb519cc5ba4
-      size: 15672
+      md5: 981d443f31fb46342853f5becb16994c
+      size: 17718
   compare-segments:
     cmd: python3 -m recommenditos.modeling.compare_segments
     deps:
