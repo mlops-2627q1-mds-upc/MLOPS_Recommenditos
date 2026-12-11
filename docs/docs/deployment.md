@@ -636,8 +636,9 @@ The "Incident resolved" email, 2:32pm CET, "length 4 minutes", came from Better 
 For a real outage, expect the email 3 to 6 minutes after the API stops answering: up to one 180 s check interval until a check fails, plus the 180 s confirmation.
 That is slow against the 30 s recovery target on purpose, so that a restart the VM does itself within 30 s normally opens no incident.
 It is not a guarantee.
-On 2026-11-08 at 07:03:26 and 13:45:26 UTC, a check fell into the roughly 5 s in which a deploy restarted the API, Better Stack confirmed the 503 from four or five other locations within 3 s, and its next check 3 minutes later passed (nginx and API logs in the VM's journal).
-It still counted each as an incident of about 3 minutes in the availability figure, 2 of the 103 deploys from 2026-11-04 to 2026-12-10.
+On 2026-11-08 at 07:03:26 and 13:45:26 UTC, a check fell into the roughly 5 s in which a deploy restarted the API, Better Stack confirmed the 503 from four or five other locations within 3 s, and the API answered again seconds later (nginx and API logs in the VM's journal).
+Better Stack still counted each as an incident of about 3 minutes in the availability figure.
+That happened in 2 of the 103 deploy runs from 2026-11-04 to 2026-12-10, not all of which restart the API.
 Whether these two sent an email was not checked.
 
 ### Optional drill on the VM
