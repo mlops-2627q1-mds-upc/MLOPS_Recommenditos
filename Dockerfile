@@ -19,7 +19,7 @@
 
 # A pinned uv, so that the image builds the same way every time; Dependabot moves
 # the pin.
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
 FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runtime-lock
 
@@ -123,6 +123,8 @@ ARG DEBIAN_ARCHIVE_STATE
 #   2026-11-24) still ships it.
 # - zlib1g 1:1.3.dfsg+really1.3.1-1+b1 has CVE-2026-76844 and CVE-2026-85091,
 #   fixed in 1:1.3.dfsg+really1.3.1-1+deb13u1 (DSA-6613-1).
+# - libc6 and libc-bin 2.41-12+deb13u5 have CVE-2026-136270, fixed in
+#   2.41-12+deb13u6. On 2026-12-09 the pinned base still ships them.
 # The line stays for good (#334): trixie-security gets a fix to either package
 # before the base image does, and CD's rebuild of this layer, keyed by the
 # argument above, takes it at the first build after Debian publishes it. On a
@@ -137,7 +139,7 @@ ARG DEBIAN_ARCHIVE_STATE
 # patching it.
 # hadolint ignore=DL3008
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g libc6 libc-bin \
     && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 

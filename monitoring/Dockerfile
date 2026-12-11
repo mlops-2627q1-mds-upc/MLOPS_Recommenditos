@@ -16,7 +16,7 @@
 
 # The same uv and Python images as the API's Dockerfile, pinned by digest, which
 # Dependabot moves together with the tag.
-FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
 
 # The part of monitoring/uv.lock the image installs, without the dev group, as a
 # requirements file with hashes, as in the API's Dockerfile, which says why: a
@@ -55,13 +55,13 @@ FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6
 # The state of Debian's archive, which CD passes so that its cached apt layer is
 # rebuilt whenever Debian publishes, as in the API's Dockerfile, which says how.
 ARG DEBIAN_ARCHIVE_STATE
-# libzstd1 and zlib1g from trixie-security, as in the API's Dockerfile, which
-# says why (CVE-2026-124851 for libzstd1, CVE-2026-76844 and CVE-2026-85091 for
-# zlib1g) and why the line stays (#334). Not pinned to a version, for the reason
+# libzstd1, zlib1g, libc6, and libc-bin from trixie-security, as in the API's
+# Dockerfile, which says why (CVE-2026-124851 for libzstd1, CVE-2026-76844 and
+# CVE-2026-85091 for zlib1g, CVE-2026-136270 for libc6 and libc-bin) and why the line stays (#334). Not pinned to a version, for the reason
 # the API's Dockerfile gives.
 # hadolint ignore=DL3008
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g \
+    && apt-get install -y --no-install-recommends --only-upgrade libzstd1 zlib1g libc6 libc-bin \
     && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10002 monitor \
     && useradd --system --uid 10002 --gid monitor --no-create-home --shell /usr/sbin/nologin monitor

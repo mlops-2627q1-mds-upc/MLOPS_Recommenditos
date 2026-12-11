@@ -248,7 +248,7 @@ Evaluation criteria:
 
 > **Note added by the team, not part of the converted course PDF:** the course has changed these dates.
 > The 1st report (Milestones 1-3) is due on 2026-10-19 at 23:59 via Atenea: one team member submits one PDF of at most 20 MB, the current team report of at most 15 pages, in English, with a link to the code repository on the cover that the lecturer can open.
-> The due date of the 2nd report (Milestones 4-6) is not announced yet.
+> The 2nd report (Milestones 4-6) is due on 2026-12-14 at 23:55 via Atenea.
 > This team's laboratory sessions are on Tuesdays.
 
 - 1st report (Milestones 1-3): Oct. 13, 23:55 - via Atenea

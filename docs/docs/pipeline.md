@@ -230,7 +230,7 @@ Measured on the real snapshot, a stratified-group split on `make` would move 47.
 
 `split` holds out the `ES` listings of a share `split.holdout_seller_share` of the `ES` sellers, 0.4, and splits the other `ES` sellers like any other seller ([EDN-102](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/edn.md)).
 A seller is held out when the SHA-256 of `seed`, `ES` and its key falls below the share (`held_out` in `split_data.py`), so the choice depends on the seed and the key alone, a seller's listings land on one side, and a seller held out at one share is held out at every larger one.
-FR-15's retrain learns the market from the sellers in the pool and is measured, in the replay, on `ES` dealers it never saw.
+FR-15's retrain learns the market from the sellers in the pool and is measured, in the replay, on the `ES` sellers it never saw.
 A share of 1 holds out the whole country, which is how the models before 2026-11-05 were built; the retrain at 0.4 was promoted by [#303](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303), so the committed `dvc.lock` and the numbers on this page describe that split.
 The `ES` sellers that join the pool move no other listing between sets (`tests/test_split.py`), so the models before and after differ by the `ES` training rows alone.
 A held-out seller's listings outside `ES` stay in the pool, as before (EDN-03); on the real snapshot no seller lists in both.

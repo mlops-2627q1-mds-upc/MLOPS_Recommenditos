@@ -135,6 +135,7 @@ Measured on the VM on 2026-10-30 (1 vCPU, 3.8 GiB, Docker 28.1.1), with the stac
 | Reboot (`sudo reboot`) to the first 200 from `/health` through nginx, polled every 0.3 s over SSH | 19.8 s after `uptime -s`; about 26 s from the `reboot` command | within 30 s of the VM being up (NFR-05) |
 | SIGSTOP of the API's server process (a hang) to the next 200 from `/health` through nginx, polled every 0.3 s on the VM, while the stack served normally, 2026-10-31 | 19.0 s; a second run restarted the container 15 s after the SIGSTOP (its first 200 was not recorded); each run adds one to the restart count | within 30 s (NFR-05) |
 | [Load test](load-testing.md#run-it-on-the-vm) on 2026-10-31, 20 requests/s for 5 minutes, Locust on the VM, image 902de35 | One worker: `/v1/predict` p95 210 ms, no errors, API at most 295 MiB and 61 % of the vCPU on average. Two workers: p95 240 ms, at most 609 MiB; restart count unchanged in both | NFR-02, NFR-03, NFR-04 |
+| [Load test](load-testing.md#run-it-on-the-vm) on 2026-12-02, 20 requests/s for 5 minutes, Locust on the VM, the full stack up, one worker, release ed44ebc | `/v1/predict` p95 180 ms, `/v1/price-range` 160 ms, `/v1/comparables` 20 ms; no errors in 6,091 requests at 20.30 requests/s; API at most 306 MiB and 59 % of the vCPU on average; restart count 0 before and after, no alert | NFR-02, NFR-03, NFR-04 |
 
 The reboot, in detail: systemd took 14.3 s to start (3.1 s kernel, 11.3 s userspace), the containers started at 11.4 s, and nginx answered 503 for about 6 s while uvicorn loaded the model.
 The API kept its container IP, so nginx's 10 s re-resolve did not delay it; whether it would when the IP changes after a boot was not measured.
@@ -438,6 +439,12 @@ A merge that touches `deploy/` therefore changes the production host's Docker se
 `compose config` checks only that Compose accepts the file; what decides whether a release stays are the health check of `deploy.sh` and the public smoke check, after which a failure rolls the tag and the stack files back together.
 Review a change to `deploy/` as a change to the VM.
 After a successful deploy, `deploy.sh` keeps the running set and the previous one and removes the others.
+
+`deploy.sh` does not go back on a really full disk (tested on a full 256 KB tmpfs; that ext4 acts the same is inferred).
+There `set_tag`'s `sed -i` cannot write its temporary file and exits 4, so a failed deploy prints no `running:` line, and `.env` and `stack` keep the failed release instead of going back.
+A `rollback` on a full disk exits 4 before it changes anything.
+A good deploy that cannot write `.deploy-previous` leaves it empty and exits 1, so the new release runs with no rollback target.
+The guard is the [DiskFreeLow](monitoring.md#diskfreelow) alert, which fires below NFR-04's 4 GB, long before the disk is full; the deploy has no disk check of its own.
 
 To start the stack again by hand, for example after a change to `.env`, run `./deploy.sh deploy <the tag that runs>`.
 A Compose command by hand has to name the directory behind the link, as `deploy.sh` does, `docker compose -f "$(readlink -f stack)/compose.yaml" --env-file .env up -d --wait` from `/opt/recommenditos`: with `-f stack/compose.yaml`, the bind mounts get paths through the link, which differ from `deploy.sh`'s, so Compose recreates the same four containers as for a changed stack file, and the next deploy recreates them again (`docker compose config --hash '*'` shows the difference).
@@ -759,7 +766,7 @@ They take `libzstd1` `1.5.7+dfsg-1+deb13u1` the same way since 2026-11-30: the p
 The step stays after the base image ships these fixes: `trixie-security` gets a fix to `libzstd1` or `zlib1g` before the base image does, and the step is what takes the next one, while on a base that already has the fixes it upgrades nothing and costs one apt download per rebuild of its layer.
 If neither is possible yet, accept the finding in `.trivyignore`: the vulnerability ID with an expiry date (`CVE-2026-12345 exp:2026-12-31`), after which trivy reports it again, and a comment line above it that says why the risk is accepted.
 The scan refuses an entry without either.
-The entries there now, for the exporters, Grafana's bundled plugins, Go's `x/net/html`, and transformers, were re-checked against their advisories on 2026-11-07 (#286), and expire on 2027-01-31, after the final presentation of 2026-12-15 and the end of the course, so that the scan cannot turn main red while the project is graded.
+The entries there now, for the exporters, Grafana's bundled plugins, Go's `x/net/html`, and transformers, were re-checked against their advisories on 2026-11-07 (#286), the OpenFGA and OpenSSL entries when they were added on 2026-12-01, and expire on 2027-01-31, after the final presentation of 2026-12-15 and the end of the course, so that the scan cannot turn main red while the project is graded.
 On 2026-10-30 the API image had no fixable HIGH or CRITICAL finding and 44 without a fix, all in Debian packages.
 The nginx image is the slim variant, `nginx/nginx-unprivileged:1.30-alpine-slim`: nginx with its core modules only, without the optional modules, their libraries (such as fontconfig and libexpat) and curl, none of which the proxy uses.
 On 2026-11-03 the slim image of `nginxinc/nginx-unprivileged`, the repository the pin named then, had no finding, where `1.30-alpine` had two fixable ones in libexpat and three accepted in `.trivyignore` (brotli-libs, curl and libcurl).
@@ -772,6 +779,8 @@ The Dependabot rule that keeps nginx on its stable branch names the new reposito
 On 2026-11-11 the database added fixable findings in cAdvisor's krb5-libs, which `.trivyignore` accepted because nothing that runs in the container loads Kerberos.
 cAdvisor v0.61.0 ships krb5-libs 1.22.3-r0 with the fixes, and the entries are gone.
 With the database of 2026-12-01 it still has the Go findings accepted for the exporters.
+On 2026-12-02 the database added two fixable findings in cAdvisor v0.61.1, the nginx proxy and Grafana 13.3.2: CVE-2026-140044 in busybox and CVE-2026-107494 in libssl3 and libcrypto3, fixed in Alpine that day and in no rebuilt image yet.
+`.trivyignore` accepts them because no container runs OpenRC or `httpd`, nginx listens on plain HTTP without QUIC, and neither Go binary links OpenSSL.
 
 **The Dockerfile lint.**
 [hadolint](https://github.com/hadolint/hadolint) checks the `Dockerfile` in the pre-commit hook and in CI's required `Lint & format` job.

@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from tests.api.helpers import assert_problem, pointers
-from tests.api.test_predict import _INVALID
+from tests.api.test_predict import _INVALID, _at_run_time
 
 from recommenditos.api.app import create_app
 from recommenditos.api.schemas.partial_listing import PartialListing
@@ -117,7 +117,7 @@ def test_fr02_the_request_has_the_fields_of_predict():
 def test_fr02_a_given_field_is_checked_as_predict_checks_it(
     field: str, value, client: TestClient, listing: dict
 ):
-    body = {"make": listing["make"], field: value}
+    body = {"make": listing["make"], field: _at_run_time(value)}
 
     problem = assert_problem(client.post(PRICE_RANGE, json=body), 422)
 

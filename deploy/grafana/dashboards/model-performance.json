@@ -450,7 +450,7 @@
       "id": 5,
       "type": "stat",
       "title": "ES share",
-      "description": "The share of the latest tested window's requests with country_code ES, a market the model was not trained on (the replay's drifted traffic).",
+      "description": "The share of the latest tested window's requests with country_code ES (the replay's drifted traffic).",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"

@@ -18,7 +18,7 @@
 [project]
 name = "recommenditos-monitoring"
 version = "0"
-description = "The replay of held-out listings (#227) and the drift job of M6; not a published package."
+description = "The replay of training listings and held-out ES listings (#227) and the drift job of M6; not a published package."
 requires-python = "~=3.12.0"
 dependencies = [
     # The drift job's detectors (#228, EDN-101): KSDrift and ChiSquareDrift.
