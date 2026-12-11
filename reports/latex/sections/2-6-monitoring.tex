@@ -54,7 +54,7 @@ A share computed over 5 minutes would instead fire after a single spike shorter 
 The rate was reached and none of the 6,013 requests failed, so NFR-03's rate and error targets hold with the monitoring added.
 The API used 64\,\% of the vCPU on average and the seven other containers together less than 2\,\%. The API's memory peaked at 303\,MiB of its 768\,MiB limit, and the disk had 12.1\,GB free.
 This run had its Locust client on a laptop, so its p95 of 280\,ms for \texttt{/v1/predict} includes the internet path and nginx and does not measure NFR-02.
-The API's own histogram, which leaves both out, shows 98.10\,\% of 3,693 \texttt{/v1/predict} answers within 250\,ms.
+The API's own histogram, which leaves both out, shows 97.1\,\% of 3,607 \texttt{/v1/predict} answers within 250\,ms.
 NFR-02 itself was checked on 2026-12-02 with Locust on the VM (EDN-88) and holds (\cref{tab:m4-budgets}).
 The drift job did not run during this test. Measured separately on a laptop, one drift pass over three windows peaked at 380\,MiB of its container's 512\,MiB limit, page cache included.
 
