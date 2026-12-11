@@ -16,10 +16,10 @@
 }
 
 We watch the running system from two places (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/224}{\#224}).
-Inside the Compose stack on the VM, Prometheus scrapes the API's own metrics, cAdvisor for each container's memory, CPU, and restarts, and node-exporter for the host's memory and disk, every 15 seconds. It keeps at most 2\,GB or 60 days of data, so that its storage cannot fill the disk (NFR-04).
+Inside the Compose stack on the VM, every 15 seconds, Prometheus scrapes the API's own metrics, cAdvisor for each container's memory, CPU, and restarts, and node-exporter for the host's memory and disk. It keeps at most 2\,GB or 60 days of data, so that its storage cannot fill the disk (NFR-04).
 From outside, Better Stack requests the public \texttt{/health} every 3 minutes, because a monitor on the VM cannot report the VM itself being gone (EDN-10, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/226}{\#226}).
 In the one day exported, 2026-11-04 to 2026-11-05, it recorded 100\,\% availability and no incident (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}). Its alert emails for an incident on 2026-12-01 are in \cref{fig:app-betterstack}. The incident was a failed name lookup of our host from outside, while Prometheus shows the API up and answering throughout. A deploy, during which the API answers 503 for roughly 5 seconds, opens no incident, because Better Stack opens one only when a failure lasts through its 3-minute confirmation period (\cref{sec:m6-feedback}).
-Grafana shows the figures on a provisioned dashboard (\cref{fig:app-grafana-service}), with the requirements' limits for latency, errors, and disk space, and is reachable only through an SSH tunnel, so that nothing new is public (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
+Grafana shows the figures on a provisioned dashboard (\cref{fig:app-grafana-service}), where lines mark the requirements' limits for latency, errors, and disk space. It is reachable only through an SSH tunnel, so the API stays the only public service (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
 \Cref{tab:m6-risks} lists the failures we expect on one VM with one vCPU, 4\,GB of memory, and no swap, and what reports each.
 Fourteen Prometheus alerting rules post through Alertmanager to our Discord channel (\cref{fig:app-discord-drift,fig:app-discord-memory}).
@@ -34,7 +34,7 @@ A share computed over 5 minutes would instead fire after a single spike shorter 
     Failure & What reports it \\
     \midrule
     VM or network gone & Better Stack, from outside: an email 3 to 6 minutes after the API stops answering (alert path rehearsed on 2026-11-04). \\
-    API crashed or hung & Its healthcheck ends a hung process and Docker restarts it (NFR-05, EDN-93); rehearsed on the VM, \texttt{/health} answered again 19.0\,s after a hang and 19.8\,s after the kernel start in a reboot, within NFR-05's 30\,s; \texttt{ApiDown} after 1 minute, \texttt{ContainerRestarting} at 3 restarts in 30 minutes. \\
+    API crashed or hung & Docker's healthcheck kills a hung process and Docker restarts it (NFR-05, EDN-93). Rehearsed on the VM, \texttt{/health} answered again 19.0\,s after a hang and 19.8\,s after a reboot, within NFR-05's 30\,s. \texttt{ApiDown} fires after 1 minute, \texttt{ContainerRestarting} at 3 restarts in 30 minutes. \\
     Slow answers & \texttt{PredictLatencyHigh} when more than 5\,\% of \texttt{/v1/predict} answers take over 250\,ms (NFR-02), read from the histogram bucket at the target; the same at 300\,ms for the other two endpoints. \\
     Server errors & \texttt{ErrorRateHigh} above 1\,\% of answers (NFR-03); \texttt{ServerErrors} at 5 in 15 minutes at any traffic, since outside a test the API is almost idle. \\
     Memory running out & \texttt{ContainerMemoryNearLimit} when a container's processes hold 85\,\% of its limit, \texttt{HostMemoryLow} below 512\,MiB on the host, where without swap the kernel would kill a process next. \\
@@ -53,11 +53,11 @@ The API used 64\,\% of the vCPU on average and the seven other containers togeth
 NFR-02 was checked on 2026-12-02 with EDN-88's method, a Locust client on the VM, and holds (\cref{tab:m4-budgets}).
 The run above had its client on a laptop, so its p95 of 280\,ms for \texttt{/v1/predict} includes the internet path and nginx and does not measure NFR-02.
 The API's own histogram agrees: 98.10\,\% of 3,693 \texttt{/v1/predict} answers took at most 250\,ms.
-The drift job did not run during this test. On a laptop stack, a pass that tested three windows peaked at 380\,MiB of its 512\,MiB limit, page cache included.
+The drift job did not run during this test. Measured separately on a laptop, one drift pass over three windows peaked at 380\,MiB of its container's 512\,MiB limit, page cache included.
 
 The same run shows what the dashboard cannot see.
 Locust measured a p99 of about 1\,s, while the API took more than 750\,ms for only 17 answers: its histogram starts when the API receives a request, so time in the network, nginx, or the socket backlog is outside it.
-The latency alerts need 20 answers a minute, so a slow API without traffic stays unnoticed, and when Prometheus or Alertmanager is down only Better Stack still notices an API that does not answer.
+The latency alerts need 20 answers a minute, so a slow API without traffic stays unnoticed. And when Prometheus or Alertmanager is down, only Better Stack still notices an API that does not answer.
 
 % figures/grafana-service-health-panel{7,16}.png: panels of the VM's Grafana, 2026-11-04 23:05:00 to 23:15:20 UTC, rendered whole at 3x.
 \begin{figure}[ht]
@@ -83,7 +83,7 @@ It sends training listings, as a control, and held-out Spanish listings to the A
 A drift job runs every 15 minutes in its own container and tests each new window of 1,000 logged requests against 10,000 training listings (EDN-101, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/228}{\#228}).
 Each of the 23 features gets its own Alibi Detect test: \texttt{KSDrift} for the eight numeric ones and \texttt{ChiSquareDrift} for the seven categorical ones and eight missing-value indicators.
 A window is flagged when any feature is below $p = 0.005/23$ (NFR-11, EDN-14, which absorbed EDN-26 and EDN-29).
-We measured these settings before building the job: windows of 100 requests show three drifted features in at most 82\,\% of trials, and the usual level of 0.05 would already use up the whole false-alarm allowance of NFR-11, 1 in 20 control windows.
+We measured these settings before building the job: with windows of 100 requests, the tests detected a drift in three features in at most 82\,\% of trials, and the usual level of 0.05 would already use up NFR-11's whole false-alarm allowance of 1 in 20 control windows.
 We leave out the car model, because its 349 values are too many for a chi-square test on 1,000 requests.
 The job stores every window with each feature's p-value in SQLite, so a finding can be investigated after the fact, and exports the latest window to Prometheus for a Grafana dashboard (\cref{fig:app-grafana-model}).
 
@@ -122,7 +122,7 @@ We then silenced these known alerts in Alertmanager until the retraining rehears
 \paragraph{The control clause of NFR-11.}
 A test (\texttt{monitoring/tests/test\_nfr11.py}) runs the job's own pass over 20 control windows and the first \texttt{ES} window of the samples versioned with DVC.
 It requires at most one flagged control window, and the \texttt{ES} window flagged in at least three features besides the country.
-The test needs the DagsHub credentials, which only runs on \texttt{main} receive (EDN-91), so CD runs it before it pushes any image, and pushes none unless it passes. It passed on the release of 2026-11-05 that deployed the retrained model of FR-15's rehearsal (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/42058543205}{CD run 42058543205}).
+The test needs the DagsHub credentials, which only workflow runs on \texttt{main} receive (EDN-91). CD therefore runs it before it pushes any image, and pushes none unless it passes. It passed on the release of 2026-11-05 that deployed the retrained model of FR-15's rehearsal (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/42058543205}{CD run 42058543205}).
 When we wrote the test, on the samples of 2026-11-04, no control window was flagged, and the lowest p-value of any control feature was 0.0035, 16 times the threshold.
 
 \paragraph{What the dashboard cannot show.}
@@ -180,9 +180,9 @@ The observed prices reach only the monitor. No pipeline stage reads the predicti
 In the rehearsal, what changed was the data split of \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}, which moves part of the Spanish sellers into training and was opened before the finding and merged just after it.
 The Retrain workflow runs only from \texttt{main} and only when a person starts it (EDN-92).
 On a GitHub-hosted runner it runs \texttt{dvc repro}, logs the runs to MLflow on DagsHub, pushes the artefacts to the DVC remote and the new \texttt{dvc.lock} to a branch, and its summary gives the gate verdict and a link that opens the prefilled promotion pull request.
-A person opens that pull request and, after a review, merges it, which promotes the model; a required check blocks the merge unless the committed \texttt{metrics.json} says the gate passed for the model that \texttt{params.yaml} selects for serving, so a rejected model cannot be merged by mistake.
+A person opens that pull request and merges it after a review, which promotes the model. A required check blocks the merge unless the committed \texttt{metrics.json} says the gate passed for the model that \texttt{params.yaml} selects for serving, so a rejected model cannot be merged by mistake.
 \Cref{sec:m5-cicd} describes the release that follows a merge, and the rollback.
-Automating the whole loop would need a trigger that starts Retrain on an alert and a step that opens and merges the promotion pull request when the gate passes; the gate and the required check already stop a rejected model.
+Automating the whole loop would need a trigger that starts Retrain on an alert and a step that opens and merges the promotion pull request when the gate passes. The gate and the required check already stop a rejected model.
 
 \paragraph{The rehearsal.}
 On 2026-11-05 we ran the chain once end to end on the VM (\cref{tab:m6-rehearsal}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/231}{\#231}; record in \texttt{reports/monitoring/fr15-rehearsal.md}).
