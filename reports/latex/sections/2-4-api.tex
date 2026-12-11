@@ -105,6 +105,10 @@ An alert asks a person to start the Retrain workflow (EDN-12), and \cref{sec:m6-
       % One line leaves the pipeline and forks, to the gate and to the bundle.
       \draw[flow] ([yshift=-4mm]pipeline.east) -| (0.5,-0.53) coordinate (fork) |- (bundle.west);
       \draw[flow] (fork) -- node[lab, above] {\texttt{metrics.json}, \texttt{dvc.lock}} (1.5,-0.53) |- (gate.west);
+      % The same outputs hold the drift reference, which goes into the monitor's image.
+      \coordinate (branch) at (0.5,-0.8);
+      \draw[flow] (branch) -- (branch -| monitor.east);
+      \fill[figinksecondary] (branch) circle (0.8pt);
       \draw[flow] (bundle) -- (cicd);
       \draw[flow] (gate) -- node[lab, left, xshift=-2pt] {merge =\\promotion} (cicd);
       \draw[flow] (cicd) -- node[lab, left, xshift=-1pt] {image} (served);
@@ -115,11 +119,11 @@ An alert asks a person to start the Retrain workflow (EDN-12), and \cref{sec:m6-
     \end{tikzpicture}
   \end{minipage}\par\nointerlineskip
   \begin{minipage}[t]{58mm}
-    \caption{Use cases. Sellers and buyers ask about cars. The team runs and improves the system with two outside services. The replay covers the feedback endpoint.}
+    \caption{Use cases. Sellers and buyers ask about cars. The team runs and improves the system with two outside services. The replay stands in for users who report the price a car really sold for.}
     \label{fig:m4-use-cases}
   \end{minipage}\hfill
   \begin{minipage}[t]{99mm}
-    \caption{Logical view, read clockwise from the DVC pipeline at the top left. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. \kw{ML} and a tint mark parts that train, evaluate, hold, serve, or monitor the model, or hold data the API answers from. Arrows show what flows or starts; \cref{fig:m6-loop} has the steps.}
+    \caption{Logical view, read clockwise from the DVC pipeline at the top left. A merge promotes a model, and the routes reach it only through \texttt{ServedModel}. The pipeline's outputs also give the monitor its drift reference, which a release ships in the monitor's image. \kw{ML} and a tint mark parts that train, evaluate, hold, serve, or monitor the model, or hold data the API answers from. Arrows show what flows or starts; \cref{fig:m6-loop} has the steps.}
     \label{fig:m4-logical}
   \end{minipage}
 \end{figure}
@@ -163,13 +167,15 @@ In our test on a laptop, in process without HTTP and with 8 callers back to back
     \draw[flow] (proxy) -- (api);
     \draw[ln] (api) -- node[lab, above] {file} (log);
     \draw[ln] (monitor) -- node[lab, right, xshift=1pt] {file} (log);
-    \draw[ln] (monitor) -- node[lab, right, xshift=1pt] {file} (exporters);
+    \draw[ln] (monitor) -- node[lab, right, xshift=1pt, align=left] {metrics\\file} (exporters);
     \draw[flow] (prometheus) -- node[lab, right, xshift=1pt] {HTTP} (api);
-    \draw[flow] (prometheus) -- node[lab, above, yshift=0.5mm] {HTTP} (alertmanager);
+    % No label: the gap is too narrow, and the caption says HTTP inside Compose.
+    \draw[flow] (prometheus) -- (alertmanager);
     \draw[flow] (grafana.east) -| node[lab, above, pos=0.25] {HTTP} ([xshift=-4mm]prometheus.south);
     \draw[flow] ([xshift=4mm]prometheus.south) |- node[lab, above, pos=0.75] {HTTP} (exporters.west);
-    \foreach \n/\t in {ghcr/HTTPS, actions/HTTPS}
-      \draw[flow] ([xshift=1.5mm]vm.east |- \n) -- node[lab, below, pos=0.5] {\t} (\n);
+    % No labels here: the gap is narrower than the word, and the caption names HTTPS.
+    \foreach \n in {ghcr, actions}
+      \draw[flow] ([xshift=1.5mm]vm.east |- \n) -- (\n);
     \draw[flow] ([yshift=1.5mm]actions.north) -- node[lab, right, xshift=1pt] {HTTPS} (ghcr);
     \draw[flow] (actions) -- node[lab, right, xshift=1pt] {HTTPS} ([yshift=1.5mm]dagshub.north);
   \end{tikzpicture}
@@ -200,7 +206,7 @@ In our test on a laptop, in process without HTTP and with 8 callers back to back
     \draw[ln, -barb] (log) -- (store);
     \draw[end, dashed] (sqlite) -- (store);
   \end{tikzpicture}
-  \caption{Main API classes (\kw{ML} as in \cref{fig:m4-logical}). Routes are functions that reach the model only through \texttt{ServedModel} and log answers and feedback only through \texttt{PredictionStore}.}
+  \caption{Main API classes (\kw{ML} as in \cref{fig:m4-logical}). Routes are functions that reach the model only through \texttt{ServedModel} and log answers and feedback only through \texttt{PredictionStore}. \texttt{faults()} lists the fields whose value the model does not accept, one cause of a 422 in \cref{fig:m4-valuation}.}
   \label{fig:m4-classes}
 \end{figure}
 
@@ -219,17 +225,20 @@ In our test on a laptop, in process without HTTP and with 8 callers back to back
     \draw[box, fill=white] (2.1,-7) -- (2.9,-7) -- ++(1.5mm,-1.5mm) |- (2.1,-11.5) -- cycle;
     \draw[box] (2.9,-7) |- ++(1.5mm,-1.5mm);
     \draw[ln, dashed] (2,-9.25) -- (2.1,-9.25);
-    \node[anchor=west, inner sep=2pt] at (2.1,-9.35) {invalid listing: 422};
+    \node[anchor=west, inner sep=2pt] at (2.1,-9.35) {invalid listing: stop};
+    \draw[dep] (2,-13.5) -- node[lab, above] {422} (1,-13.5);
+    \draw[dep] (1,-13.5) -- node[lab, above] {422} (0,-13.5);
     \draw[call] (2,-16) -- node[lab, above] {value(listing)} (3,-16);
     \draw[dep] (3,-20.5) -- node[lab, above] {price, explanation} (2,-20.5);
     \draw[call] (2,-25) -- node[lab, above, pos=0.25] {record(listing, answer)} (4,-25);
     \draw[ln] (-0.42,-27.5) rectangle (4.42,-40.5);
     \draw[ln, fill=white] (-0.42,-27.5) -- ++(8mm,0) -- ++(0,-2.5) -- ++(-1.5mm,-1.5) -- (-0.42,-31.5) -- cycle;
     \node[anchor=north west, inner sep=2pt] at (-0.42,-27.5) {\textbf{alt}};
-    \foreach \y/\guard/\reply in {-32.5/row written/{200, price}, -39/StoreError/{503, no price}} {
-      \node[lab, anchor=base west] at (3.08,\y) {[\guard]};
+    % UML puts a guard at the top left of its operand, here next to the alt tag.
+    \foreach \y/\gy/\gx/\guard/\reply/\p in {-32.5/-30.6/-0.17/row written/{200, price}/0.3, -39/-36.5/-0.38/StoreError/{503, no price}/0.4} {
+      \node[lab, anchor=base west, fill=white, inner ysep=0pt] at (\gx,\gy) {[\guard]};
       \draw[dep] (2,\y) -- node[lab, above] {\reply} (1,\y);
-      \draw[dep] (1,\y) -- node[lab, above] {\reply} (0,\y);}
+      \draw[dep] (1,\y) -- node[lab, above, pos=\p] {\reply} (0,\y);}
     \draw[ln, dashed] (-0.42,-34) -- (4.42,-34);
   \end{tikzpicture}
   \caption{A valuation. The API answers 200 only after the row is in the prediction log. If that fails, it sends a 503 and no price (NFR-03). nginx sends its own 503 if the API does not answer.}
