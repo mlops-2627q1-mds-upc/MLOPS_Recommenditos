@@ -216,10 +216,11 @@ The retrain took 8.5 minutes, and the release 24 minutes from the merge to the f
 \end{table}
 
 \paragraph{The recovery criterion.}
-We posted the criterion on \#231 before any run and report against it unchanged (\cref{tab:m6-recovery}).
-Points 1 and 3 pool the two \texttt{ES} windows and use the drift job's own formulas.
-Point 2 is the paired comparison of both models on all 2,266 held-out \texttt{ES} listings the API accepts, from the dry run of \#300. It applies to the promoted model, because the promoted model's booster and interval files are identical to those of the dry run.
-Point 3a is not paired: the replay alternates price and range requests, and the \texttt{ES} phase started at an odd position before and an even one after, so 84.3\,\% and 88.5\,\% come from the two halves of the same 2,000 listings.
+The criterion says when the system counts as recovered from the \texttt{ES} finding after the retrain.
+We wrote the criterion on \#231 before the rehearsal and judge the result by it as written (\cref{tab:m6-recovery}).
+Points 1 and 3 combine the two \texttt{ES} windows after the promotion and compare them with the two before.
+Point 2 compares both models offline on all 2,266 held-out \texttt{ES} listings the API accepts, from the dry run of \#300, whose model files are identical to the promoted ones.
+In point 3a, before and after measure different halves of the same 2,000 listings, because the replay alternates price and range requests.
 
 \begin{table}[ht]
   \centering\small
@@ -233,15 +234,13 @@ Point 3a is not paired: the replay alternates price and range requests, and the 
     3b. \texttt{ModelErrorHigh} and \texttt{ModelCoverageLow} do not fire & fired & both on window 18 & no \\
     \bottomrule
   \end{tabularx}
-  \caption{The pre-registered recovery criterion of the rehearsal; recovery holds when all three points hold. Points 1 and 3 from \texttt{reports/monitoring/fr15/pooled-es-windows.json}, point 2 from \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}.}
+  \caption{The pre-registered recovery criterion of the rehearsal. Recovery holds when all three points hold. Points 1 and 3 from \texttt{reports/monitoring/fr15/pooled-es-windows.json}, point 2 from \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}.}
   \label{tab:m6-recovery}
 \end{table}
 
-The retrained model is better on the held-out \texttt{ES} sellers, but the recovery criterion is not met in full: points 1, 2, and 3a hold, but \texttt{ModelErrorHigh} and \texttt{ModelCoverageLow} still fire on one of the two \texttt{ES} windows.
-Window 18's MdAPE of 7.82\,\% is 1.149 times the test MdAPE, above the ceiling of 1.111 at 1,000 labels, and its coverage of 86.40\,\% is below the floor of 86.44\,\%; window 17, at 7.49\,\% and 90.6\,\%, fires neither.
-The cause is the baseline: the ceiling is relative to the overall test MdAPE of 6.80\,\%, while \texttt{ES} on the test set itself is at 7.61\,\%, 1.12 times that, so an \texttt{ES} window at the model's own \texttt{ES} error sits at the ceiling.
-Since \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/306}{\#306} (EDN-103), \texttt{ModelErrorHigh} judges a window against the test MdAPE of its countries, with a ceiling that allows for the sampling error of the 593 \texttt{ES} test rows.
-By that rule, window 18 is at 1.03 times 7.61\,\%, below its ceiling of 1.18, while \texttt{ModelCoverageLow}, which keeps the 90\,\% the ranges promise, still fires on it.
-\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/307}{\#307} fixed a second weakness the rehearsal showed: a window that was not final was scored again on every pass against the test values of the running release, so after the promotion the windows of the old model read against 6.80\,\% instead of the 6.73\,\% they were judged on.
-Since then, a window is judged against the values of the model that answered it (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/327}{\#327}).
-Drift stays flagged after the promotion, as the criterion expected: the \texttt{ES} inputs still differ from a reference that is 3.8\,\% \texttt{ES}, and the job tests inputs, not error.
+The retrained model is better on the held-out \texttt{ES} sellers, but the criterion is not met in full, because both model alerts fired on window 18, narrowly.
+Its MdAPE of 7.82\,\% was 1.149 times the test MdAPE, against a ceiling of 1.111, and its coverage of 86.40\,\% was just below the floor of 86.44\,\%. Window 17 fired neither.
+The error alert was too strict for Spain. It compared every window with the overall test MdAPE of 6.80\,\%, but the model's MdAPE on the \texttt{ES} test rows is 7.61\,\%, already 1.12 times that.
+Since \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/306}{\#306} (EDN-103), the alert compares a window with the test MdAPE of its countries and allows for the sampling error of the 593 \texttt{ES} test rows. By that rule window 18 is below its ceiling, while the coverage alert, which keeps the promised 90\,\%, still fires.
+The rehearsal showed one more weakness. After the promotion, the job scored the old model's windows against the new model's test values (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/307}{\#307}). Since \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/327}{\#327}, a window is judged against the model that answered it.
+Drift stays flagged after the promotion, as expected, because the \texttt{ES} inputs still differ from a reference that is 3.8\,\% \texttt{ES}, and the drift test looks at inputs, not error.
