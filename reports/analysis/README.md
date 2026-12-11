@@ -283,7 +283,7 @@ EDN-103 takes D at 3.55 for ModelErrorHigh and keeps A, the nominal floor, for M
 
 ## The windows of the ES replay on the VM (#232)
 
-`es_replay_figure.py` draws the report's figure of the replay of 2026-11-04 on the VM: the drifted features, the real MdAPE, and the range coverage of each of the ten windows, with the alert thresholds at each window's label counts, computed as in `deploy/prometheus/rules/model-performance.yml` as merged in #297.
+`es_replay_figure.py` draws the report's figure of the replay of 2026-11-04 on the VM: the drifted features, the real MdAPE, and the range coverage of each of the ten windows, with the alert thresholds of the current `deploy/prometheus/rules/model-performance.yml` for an `ES` window of 1,000 answers and 500 ranges.
 It reads [reports/monitoring/vm-es-replay-2026-11-04.json](../monitoring/vm-es-replay-2026-11-04.json), the drift job's `report --all --json`, and writes `reports/figures/es-replay-windows.pdf` in the shared style of `recommenditos/plots.py`; copy it to `reports/latex/figures/`.
 It is a script and not a pipeline stage, because its data is the record of one run on the VM, not an output of the pipeline.
 Grafana cannot show these windows side by side: Prometheus holds only the latest window a pass tested.

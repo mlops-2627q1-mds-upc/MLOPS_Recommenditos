@@ -98,7 +98,7 @@ The job stores every window with each feature's p-value in SQLite, so a finding 
 \begin{figure}[ht]
   \centering
   \includegraphics{es-replay-windows}
-  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). Dashed lines are the thresholds of the first model alerts (MdAPE $1 + 3.52/\sqrt{n}$ times the test MdAPE), deployed after the replay, for a window of 1,000 answers and 500 price ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control listings come from the training data, so their figures are in-sample. The job numbers windows across all replays, so the later rehearsal of \cref{tab:m6-rehearsal} has higher window numbers.}
+  \caption{The ten windows of the replay on the VM: five of control listings (circles), then five of the \texttt{ES} holdout (squares). From the left, the panels show per window the number of features flagged as drifted, the real MdAPE, and the share of price ranges that hold the real price. Dashed lines are the alert thresholds of \cref{sec:m6-model-performance} for a window of 1,000 answers and 500 price ranges. The coverage of windows 9 and 10, 86.6\,\%, lies just above the floor. The control listings come from the training data, so their figures are in-sample. The job numbers windows across all replays, so the later rehearsal of \cref{tab:m6-rehearsal} has higher window numbers.}
   \label{fig:m6-replay}
 \end{figure}
 
