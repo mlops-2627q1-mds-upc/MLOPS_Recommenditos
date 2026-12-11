@@ -42,7 +42,7 @@ A share computed over 5 minutes would instead fire after a single spike shorter 
     Monitoring itself failing & \texttt{TargetDown} for a monitoring target that cannot be scraped, \texttt{MonitorStale} for a drift job without a successful pass in 45 minutes. \\
     \bottomrule
   \end{tabularx}
-  \caption{What the resource monitoring expects to go wrong, and how it reports it. Thresholds and runbook: \texttt{docs/docs/monitoring.md}.}
+  \caption{What the resource monitoring expects to go wrong, and how it reports it. Names in monospace are Prometheus alerting rules, which Alertmanager posts to Discord. Thresholds and runbook: \texttt{docs/docs/monitoring.md}.}
   \label{tab:m6-risks}
 \end{table}
 
