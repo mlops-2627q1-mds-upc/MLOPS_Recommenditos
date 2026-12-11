@@ -781,6 +781,8 @@ cAdvisor v0.61.0 ships krb5-libs 1.22.3-r0 with the fixes, and the entries are g
 With the database of 2026-12-01 it still has the Go findings accepted for the exporters.
 On 2026-12-02 the database added two fixable findings in cAdvisor v0.61.1, the nginx proxy and Grafana 13.3.2: CVE-2026-140044 in busybox and CVE-2026-107494 in libssl3 and libcrypto3, fixed in Alpine that day and in no rebuilt image yet.
 `.trivyignore` accepts them because no container runs OpenRC or `httpd`, nginx listens on plain HTTP without QUIC, and neither Go binary links OpenSSL.
+On 2026-12-11 the database added CVE-2026-116591, a crash of the zstd decoder in `klauspost/compress` on crafted input, fixed in 1.20.2, which neither cAdvisor v0.61.1 nor the Loki and MySQL plugins of Grafana 13.3.2 ship.
+`.trivyignore` accepts it because cAdvisor decompresses nothing a client sends and both plugins are off.
 
 **The Dockerfile lint.**
 [hadolint](https://github.com/hadolint/hadolint) checks the `Dockerfile` in the pre-commit hook and in CI's required `Lint & format` job.
