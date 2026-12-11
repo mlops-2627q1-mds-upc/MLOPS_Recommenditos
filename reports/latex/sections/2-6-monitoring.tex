@@ -58,9 +58,12 @@ The API's own histogram, which leaves both out, shows 98.10\,\% of 3,693 \texttt
 NFR-02 itself was checked on 2026-12-02 with Locust on the VM (EDN-88) and holds (\cref{tab:m4-budgets}).
 The drift job did not run during this test. Measured separately on a laptop, one drift pass over three windows peaked at 380\,MiB of its container's 512\,MiB limit, page cache included.
 
-The same run shows what the dashboard cannot see.
-Locust measured a p99 of about 1\,s, while the API took more than 750\,ms for only 17 answers: its histogram starts when the API receives a request, so time in the network, nginx, or the socket backlog is outside it.
-The latency alerts need 20 answers a minute, so a slow API without traffic stays unnoticed. And when Prometheus or Alertmanager is down, only Better Stack still notices an API that does not answer.
+Our monitoring has three blind spots.
+First, it measures latency only inside the API.
+In the same run, Locust, which times a request from sending to answer, saw 85 of its 6,013 requests take 950 to 1,600\,ms, but the API's histogram, which starts only when the API receives a request, recorded just 17 answers above 750\,ms.
+The missing time was spent in the network, in nginx, or waiting in the socket backlog, so it does not reach the dashboard.
+Second, the latency alerts judge only minutes with at least 20 answers, so a slow API with little traffic raises no alert.
+Third, the alerts depend on Prometheus and Alertmanager, and when either is down, only Better Stack still notices an API that does not answer.
 
 % figures/grafana-service-health-panel{7,16}.png: panels of the VM's Grafana, 2026-11-04 23:05:00 to 23:15:20 UTC, rendered whole at 3x on 2026-12-11 from the data Prometheus kept.
 \begin{figure}[ht]
