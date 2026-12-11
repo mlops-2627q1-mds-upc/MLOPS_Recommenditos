@@ -83,7 +83,8 @@ Third, the alerts depend on Prometheus and Alertmanager, and when either is down
 }
 
 Our system has no real users, so its traffic comes from a replay job that we start on the VM (EDN-100, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/227}{\#227}).
-It sends training listings, as a control, and held-out Spanish listings to the API as a client would and posts each listing's real price to the feedback endpoint (FR-10), so the prediction log holds both the requests and their labels.
+It sends training listings, as a control, and held-out Spanish listings to the API as a client would.
+After each answer it reports the listing's real price, which our data holds, to the feedback endpoint (FR-10), as a seller would after the sale, so the prediction log holds both the requests and their labels.
 
 \paragraph{Data changes.}
 A drift job runs every 15 minutes in its own container and tests each new window of 1,000 logged requests against 10,000 training listings (EDN-101, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/228}{\#228}).
