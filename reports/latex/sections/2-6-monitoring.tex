@@ -20,8 +20,8 @@ Inside the Compose stack on the VM, every 15 seconds, Prometheus scrapes the API
 From outside, Better Stack requests the public \texttt{/health} every 3 minutes, because a monitor on the VM cannot report the VM itself being gone (EDN-10, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/226}{\#226}).
 From 2026-11-04 to 2026-12-10 it recorded 99.94\,\% availability and three incidents, about 33 minutes of downtime in all (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}).
 The longest, 27 minutes on 2026-12-01, was a failed name lookup of our host from outside, while Prometheus shows the API up and answering throughout; its alert emails are in \cref{fig:app-betterstack}.
-The other two, on 2026-11-08, lasted about 3 minutes each with HTTP 503 and began about 2 minutes after a deploy whose smoke check had passed; we did not establish their cause.
-A deploy itself, during which the API answers 503 for roughly 5 seconds, opens no incident, because Better Stack opens one only when a failure lasts through its 3-minute confirmation period (\cref{sec:m6-feedback}).
+The other two, on 2026-11-08, came from deploys. A check fell into the roughly 5 seconds in which a deploy restarts the API (\cref{sec:m6-feedback}), Better Stack confirmed the 503 from four or five other locations within 3 seconds, and its next check 3 minutes later passed (nginx and API logs on the VM).
+It still counted each as about 3 minutes of downtime, so its 3-minute confirmation period does not keep a deploy's 503 out of the figure. It only makes a hit rare, 2 of the 103 deploys in the period.
 Grafana shows the figures on a provisioned dashboard (\cref{fig:app-grafana-service}), where lines mark the requirements' limits for latency, errors, and disk space. It is reachable only through an SSH tunnel, so the API stays the only public service (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
 \Cref{tab:m6-risks} lists the failures we expect on our small VM (one vCPU, 4\,GB of memory, no swap) and the alert or check that reports each one.
