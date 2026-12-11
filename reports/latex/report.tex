@@ -108,9 +108,9 @@
 \typeout{Report: space left on the last page:
   \the\dimexpr\pagegoal-\pagetotal\relax\space
   (about \the\numexpr\dimexpr\pagegoal-\pagetotal\relax/\baselineskip\relax\space lines)}
-% The page limit counts the report, not the appendix.
+% The page limit counts the report, not the cover or the appendix.
 \clearpage
-\typeout{Report: pages before the appendix: \the\ReadonlyShipoutCounter}
+\typeout{Report: pages without cover and appendix: \the\numexpr\ReadonlyShipoutCounter-1\relax}
 
 \appendix
 % A divider page, so the reader sees where the report ends and the appendices begin.
