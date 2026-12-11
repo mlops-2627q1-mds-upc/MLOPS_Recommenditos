@@ -21,10 +21,10 @@ From outside, Better Stack requests the public \texttt{/health} every 3 minutes,
 In the one day exported, 2026-11-04 to 2026-11-05, it recorded 100\,\% availability and no incident (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}). Its alert emails for an incident on 2026-12-01 are in \cref{fig:app-betterstack}. The incident was a failed name lookup of our host from outside, while Prometheus shows the API up and answering throughout. A deploy, during which the API answers 503 for roughly 5 seconds, opens no incident, because Better Stack opens one only when a failure lasts through its 3-minute confirmation period (\cref{sec:m6-feedback}).
 Grafana shows the figures on a provisioned dashboard (\cref{fig:app-grafana-service}), where lines mark the requirements' limits for latency, errors, and disk space. It is reachable only through an SSH tunnel, so the API stays the only public service (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
-\Cref{tab:m6-risks} lists the failures we expect on one VM with one vCPU, 4\,GB of memory, and no swap, and what reports each.
+\Cref{tab:m6-risks} lists the failures we expect on our small VM (one vCPU, 4\,GB of memory, no swap) and the alert or check that reports each one.
 Fourteen Prometheus alerting rules post through Alertmanager to our Discord channel (\cref{fig:app-discord-drift,fig:app-discord-memory}).
 Every message carries what to do, from the runbook in the monitoring documentation, and a link to its dashboard panel, and every rule has unit tests (\texttt{promtool test rules}) for the series that must fire it and those that must not.
-The latency alerts and \texttt{ErrorRateHigh} fire only when the share of slow or failed answers in each minute stays above the target for 5 minutes, and only with at least 20 answers a minute.
+The latency alerts and \texttt{ErrorRateHigh} look at each minute's share of slow or failed answers, and fire only when it stays above the target for 5 minutes in a row, in minutes with at least 20 answers.
 A share computed over 5 minutes would instead fire after a single spike shorter than a minute, such as the CPU load of one drift pass on the single vCPU, and post a firing and a resolved message for nothing.
 
 \begin{table}[ht]
@@ -50,9 +50,9 @@ A share computed over 5 minutes would instead fire after a single spike shorter 
 \Cref{fig:m6-service-health} shows the Grafana dashboard during a run of NFR-03's load test, 20 requests per second for five minutes, against the VM with the full stack running (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/loadtest/vm-2026-11-05-full-stack.md}{\texttt{reports/\allowbreak loadtest/}}).
 The rate was reached and none of the 6,013 requests failed, so NFR-03's rate and error targets hold with the monitoring added.
 The API used 64\,\% of the vCPU on average and the seven other containers together less than 2\,\%. The API's memory peaked at 303\,MiB of its 768\,MiB limit, and the disk had 12.1\,GB free.
-NFR-02 was checked on 2026-12-02 with EDN-88's method, a Locust client on the VM, and holds (\cref{tab:m4-budgets}).
-The run above had its client on a laptop, so its p95 of 280\,ms for \texttt{/v1/predict} includes the internet path and nginx and does not measure NFR-02.
-The API's own histogram agrees: 98.10\,\% of 3,693 \texttt{/v1/predict} answers took at most 250\,ms.
+This run had its Locust client on a laptop, so its p95 of 280\,ms for \texttt{/v1/predict} includes the internet path and nginx and does not measure NFR-02.
+The API's own histogram, which leaves both out, shows 98.10\,\% of 3,693 \texttt{/v1/predict} answers within 250\,ms.
+NFR-02 itself was checked on 2026-12-02 with Locust on the VM (EDN-88) and holds (\cref{tab:m4-budgets}).
 The drift job did not run during this test. Measured separately on a laptop, one drift pass over three windows peaked at 380\,MiB of its container's 512\,MiB limit, page cache included.
 
 The same run shows what the dashboard cannot see.
