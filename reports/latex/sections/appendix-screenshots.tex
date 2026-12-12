@@ -14,7 +14,7 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{discord-drift-alerts.png}
-  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh had been firing under a silence since window 10 of the previous replay. They were posted when the silence expired at the start of the rehearsal, and they still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow first fired on window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
+  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh had been firing under a silence since window 10 of the previous replay. They were posted when we lifted the silence at the start of the rehearsal, and they still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow first fired on window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
   \label{fig:app-discord-drift}
 \end{figure}
 
