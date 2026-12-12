@@ -80,21 +80,20 @@ Because we recorded decisions as we made them, this report could draw its eviden
 
 \Cref{tab:retro-actions} lists the action items of our retrospectives that changed how we work.
 Nine of the twelve held at least in part.
-Landing contracts first worked, we re-ran the analyses after each change of the data scope, and we finish the final report three days before it is due.
+Landing contracts first worked, we re-ran the analyses after each change of the data scope, and we planned to finish the final report three days before it is due.
 The three that failed all concern who owns which work.
 
 \paragraph{Put shared contracts first.}
 This worked. We would start any pipeline that several people build this way, with tickets cut so that each owns its own files.
 
 \paragraph{Name the owners before the sprint starts.}
-None of the three items about who owns which work held.
-Report sections 2.4 and 2.5.2, for example, stayed unassigned until they were written.
+Report sections \ref{sec:m4} and \ref{sec:m5-cicd}, for example, stayed unassigned until they were written.
 The exception was the presentation of Milestones~4 to~6, whose parts we split among us on 2026-12-09.
 Next time, every part of a sprint goal gets a ticket with an owner and a criterion for when it is done.
 
 \paragraph{Check a claim before relying on it, an AI agent's included.}
 Our \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/working-agreements.md}{working agreements} now require that an agent's claim is checked before it decides anything.
-The same holds for tests: our first tests of the synthetic data checked edge cases that preprocessing would already have removed (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
+Our own tests needed the same check: the first tests of the synthetic data checked edge cases that preprocessing would already have removed (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
 
 \paragraph{Run on the target environment early.}
 Since some faults appeared only on a runner or the VM, we would deploy a minimal version there in the first weeks.
@@ -103,7 +102,7 @@ Since some faults appeared only on a runner or the VM, we would deploy a minimal
 Tickets get their labels and owner when they are written, and meetings are recorded on the day, not reconstructed later.
 
 \paragraph{Stop changes before a deadline.}
-We changed reported numbers late, and merged the first report's last change on the day of its presentation, inside the 48 hours before it when only fixes should merge.
+We changed reported numbers late, and merged the first report's last change on the day of its presentation, although only fixes should merge in the 48 hours before it.
 Now reported numbers stop one day before a sprint ends.
 
 \subsection{Concepts from other courses}

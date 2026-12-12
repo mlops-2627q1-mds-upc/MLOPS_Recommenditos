@@ -250,16 +250,16 @@ In our test on a laptop, in process without HTTP and with 8 callers back to back
   \item \textbf{Model as a service, inside the image.} Clients depend only on the HTTP contract. We ship the model inside the API image, so CD deploys exactly the image it tested, and the API needs no model registry to start (EDN-08).
   \item \textbf{Promotion as a gated merge} (EDN-12, EDN-62). We promote a new model by merging a pull request, and a required check blocks the merge if the model fails a success criterion other than the waived SC-04.
   \item \textbf{Gateway} (EDN-13, EDN-87). nginx is the only public entry, and it refuses outside requests to \texttt{/v1/feedback} and \texttt{/metrics}. No public endpoint carries a secret, so NFR-09 does not require TLS.
-  \item \textbf{Repository} (EDN-86). The routes write to the prediction log only through an interface, \texttt{PredictionStore}, so they do not depend on SQLite, while the drift job reads the SQLite file directly. PostgreSQL would have cost us another container, a secret, and memory.
+  \item \textbf{Repository} (EDN-86). The routes write to the prediction log only through an interface, \texttt{PredictionStore}, so they do not depend on SQLite. The drift job, which only reads the log, reads the SQLite file directly. PostgreSQL would have cost us another container, a secret, and memory.
   \item \textbf{Delayed labels} (EDN-13, EDN-101). The request ID links an answer to the price observed later, so the monitor can compute the real error and the coverage of the price ranges.
   \item \textbf{Separate serving dependencies} (EDN-11, EDN-47, EDN-85). The API image holds only the packages serving needs, and a required check fails when serving code imports a training package such as MLflow, \texttt{shap}, or MAPIE at startup.
 \end{itemize}
 
 \paragraph{Cloud provider.}
 \label{sec:m4-cloud}
-We deploy on the FIB Virtech virtual machine (4\,GB memory, 20\,GB disk), which the course provides free for the semester, so nobody needs a private cloud account (\mbox{EDN-17}).
-The course's free options have at most as much memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
-The last two are too small for the API, Prometheus, Grafana, and the drift job alone, and the stack adds nginx, plus Alertmanager, node-exporter, and cAdvisor for monitoring (\cref{sec:m6-resources}).
+We deploy on the FIB Virtech virtual machine (3.8\,GiB memory, 20\,GB disk), which the course provides free for the semester, so nobody needs a private cloud account (\mbox{EDN-17}).
+None of the course's free options has more memory: Azure 1 to 4\,GB, Okteto 3\,GB, AWS 1\,GB, and GCP 0.6\,GB.
+AWS and GCP are too small even for the API, Prometheus, Grafana, and the drift job, before nginx, Alertmanager, node-exporter, and cAdvisor (\cref{sec:m6-resources}).
 Moving to another machine stays easy (NFR-12).
 After a one-time setup (Docker, a user, \texttt{.env}), one command, \texttt{deploy.sh deploy}, starts the whole system, which needs no paid service at runtime.
 Docker Compose (EDN-87) suffices on one VM, where every service runs once. A crashed service restarts, and the API answers again within NFR-05's 30\,s.
@@ -309,7 +309,7 @@ It calls the same \texttt{/v1} endpoints as any other client and shows all three
 
 \paragraph{Performance and energy.}
 \Cref{tab:m4-budgets} lists the API's non-functional requirements and what we measured on the VM with the full stack running. The API meets each of them (\cref{sec:m6-resources}).
-The first load test, on 2026-10-31 and without the monitoring stack, missed \texttt{/v1/predict}'s first target of 200\,ms by 10\,ms, with a median of 65\,ms on one vCPU, so we raised the target to 250\,ms.
+The first load test, on 2026-10-31 and without the monitoring stack, measured a p95 of 210\,ms for \texttt{/v1/predict}, 10\,ms above its first target of 200\,ms. The median was only 65\,ms on one vCPU, so we raised the target to 250\,ms.
 A second API worker would not have helped. It doubled the memory and slowed the p95 to 240\,ms (EDN-88).
 In the run of \cref{tab:m4-budgets}, by CodeCarbon's estimate for the whole VM, Locust included, 1,000 answers use 578\,J (0.161\,Wh): as much as a 10\,W LED bulb in a minute, or about 28\,mg CO$_2$eq with the factor of \cref{sec:m3-energy}.
 CodeCarbon attributes 86\,\% of this to memory, for which it assumes a constant 10\,W. Its CPU share assumes a 4\,W processor and is therefore low.

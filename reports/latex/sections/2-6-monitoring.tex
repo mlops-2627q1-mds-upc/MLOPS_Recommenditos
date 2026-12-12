@@ -21,10 +21,10 @@ From outside, Better Stack requests the public \texttt{/health} every 3 minutes,
 From 2026-11-04 to 2026-12-10 it recorded 99.94\,\% availability and three incidents, about 33 minutes of downtime in all (\texttt{reports/\allowbreak uptime/\allowbreak availability.json}).
 The longest, 27 minutes on 2026-12-01, was a failed name lookup of our host from outside, while Prometheus shows the API up and answering throughout. Its alert emails are in \cref{fig:app-betterstack}.
 The other two, on 2026-11-08, came from deploys. A check fell into the roughly 5 seconds in which a deploy restarts the API (\cref{sec:m6-feedback}), Better Stack confirmed the 503 from four or five other locations within 3 seconds, and the API answered again seconds later (nginx and API logs on the VM).
-Better Stack still counted each as about 3 minutes of downtime, so its 3-minute confirmation period does not keep a deploy's 503 out of the figure. The period only makes such a hit rare, 2 of the 103 deploy runs, not all of which restart the API.
+Better Stack still counted each as about 3 minutes of downtime, one full check interval. Only the short restart window keeps such hits rare: 2 of the 103 deploy runs, not all of which restart the API.
 Grafana shows the figures on a provisioned dashboard (\cref{fig:app-grafana-service}), where lines mark the requirements' limits for latency, errors, and disk space. It is reachable only through an SSH tunnel, so the API stays the only public service (EDN-99, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/225}{\#225}).
 
-\Cref{tab:m6-risks} lists the failures we expect on our small VM (one vCPU, 4\,GB of memory, no swap) and the alert or check that reports each one.
+\Cref{tab:m6-risks} lists the failures we expect on our small VM (one vCPU, 3.8\,GiB of memory, no swap) and the alert or check that reports each one.
 Fourteen Prometheus alerting rules post through Alertmanager to our Discord channel (\cref{fig:app-discord-drift,fig:app-discord-memory}).
 Every message carries what to do, from the runbook in the monitoring documentation, and a link to its dashboard panel, and every rule has unit tests (\texttt{promtool test rules}) for the series that must fire it and those that must not.
 The latency alerts and \texttt{ErrorRateHigh} look at each minute's share of slow or failed answers, and fire only when it stays above the target for 5 minutes in a row, in minutes with at least 20 answers.
@@ -37,11 +37,11 @@ A share computed over 5 minutes would instead fire after a single spike shorter 
     Failure & What reports it \\
     \midrule
     VM or network gone & Better Stack, from outside: an email 3 to 6 minutes after the API stops answering (alert path rehearsed on 2026-11-04). \\
-    API crashed or hung & Docker's healthcheck kills a hung process and Docker restarts it (NFR-05, EDN-93). Rehearsed on the VM, \texttt{/health} answered again 19.0\,s after a hang and 19.8\,s after a reboot, within NFR-05's 30\,s. \texttt{ApiDown} fires after 1 minute, \texttt{ContainerRestarting} at 3 restarts in 30 minutes. \\
+    API crashed or hung & Docker's healthcheck kills a hung process and Docker restarts it (NFR-05, EDN-93). In a rehearsal on the VM, \texttt{/health} answered again 19.0\,s after a hang and 19.8\,s after a reboot, within NFR-05's 30\,s. \texttt{ApiDown} fires after 1 minute, \texttt{ContainerRestarting} at 3 restarts in 30 minutes. \\
     Slow answers & \texttt{PredictLatencyHigh} when more than 5\,\% of \texttt{/v1/predict} answers take over 250\,ms (NFR-02), read from the histogram bucket at the target; the same at 300\,ms for the other two endpoints. \\
     Server errors & \texttt{ErrorRateHigh} above 1\,\% of answers (NFR-03); \texttt{ServerErrors} at 5 in 15 minutes at any traffic, since outside a test the API is almost idle. \\
-    Memory running out & \texttt{ContainerMemoryNearLimit} when a container's processes hold 85\,\% of its limit, \texttt{HostMemoryLow} below 512\,MiB on the host, where without swap the kernel would kill a process next. \\
-    Disk filling up & \texttt{DiskFreeLow} below NFR-04's 4\,GB floor, which is headroom and leaves time to act. \\
+    Memory running out & \texttt{ContainerMemoryNearLimit} when a container's processes hold 85\,\% of its limit, \texttt{HostMemoryLow} below 512\,MiB on the host, which has no swap, so running out would make the kernel kill a process. \\
+    Disk filling up & \texttt{DiskFreeLow} below NFR-04's 4\,GB floor, which still leaves 4\,GB before the disk is full and time to act. \\
     Monitoring itself failing & \texttt{TargetDown} for a monitoring target that cannot be scraped, \texttt{MonitorStale} for a drift job without a successful pass in 45 minutes. \\
     \bottomrule
   \end{tabularx}
@@ -89,8 +89,8 @@ After each answer it reports the listing's real price, which our data holds, to 
 \paragraph{Data changes.}
 Every 15 minutes a drift job in its own container cuts the newly logged requests into windows of 1,000 and tests each full window against a fixed sample of 10,000 training listings (EDN-101, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/228}{\#228}).
 Each of the 23 features gets its own Alibi Detect test: \texttt{KSDrift} for the eight numeric ones and \texttt{ChiSquareDrift} for the seven categorical ones and eight missing-value indicators.
-A window is flagged when any feature is below $p = 0.005/23$ (NFR-11, EDN-14, which absorbed EDN-26 and EDN-29).
-We measured these settings before building the job: with windows of 100 requests, the tests detected a drift in three features in at most 82\,\% of trials, and the usual level of 0.05 would already use up NFR-11's whole false-alarm allowance of 1 in 20 control windows.
+A window is flagged when any feature's p-value is below $0.005/23$ (NFR-11, EDN-14, which absorbed EDN-26 and EDN-29).
+We measured these settings before building the job, and they are why a window holds 1,000 requests: with windows of 100, the tests detected a drift in three features in at most 82\,\% of trials. The usual level of 0.05 per window would already use up NFR-11's whole false-alarm allowance of 1 in 20 control windows.
 We leave out the car model, because its 349 values are too many for a chi-square test on 1,000 requests.
 The job stores every window with each feature's p-value in SQLite, so a finding can be investigated after the fact, and exports the latest window to Prometheus for a Grafana dashboard (\cref{fig:app-grafana-model}).
 
@@ -116,7 +116,7 @@ The runbook step of each alert ends with a person starting the Retrain workflow 
 
 \paragraph{The replay on the VM.}
 On 2026-11-04 from 22:26 to 23:03 UTC, the replay sent 5,000 control listings and then the 5,779 of the 6,079 listings of the Spanish (\texttt{ES}) holdout that the API accepts, a market the model never saw (\cref{fig:m6-replay}; data in \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/reports/monitoring/vm-es-replay-2026-11-04.md}{\texttt{reports/monitoring/}}).
-No control window was flagged, so there was no false alarm, and every \texttt{ES} window was, in 13 to 15 of the 23 features.
+No control window was flagged, so there was no false alarm, and every \texttt{ES} window was flagged, in 13 to 15 of the 23 features.
 Their MdAPE of 9.0 to 9.4\,\%, 1.33 to 1.40 times the test MdAPE, is above the alert ceiling in every window, and their coverage of 85.4 to 87.6\,\% falls below the floor in two of the five.
 The control windows' MdAPE of 4.9 to 5.4\,\% and coverage of 95 to 97\,\% are not a baseline, because the control listings are training listings and their figures are in-sample.
 The first \texttt{ES} window was flagged by the pass that ended 3.5 minutes after the window filled, 7 minutes after the first \texttt{ES} request.
@@ -134,7 +134,7 @@ When we wrote the test, on the samples of 2026-11-04, no control window was flag
 
 \paragraph{What the dashboard cannot show.}
 \Cref{fig:m6-replay} is drawn from the job's own store, because Prometheus holds only the latest window a pass tested.
-Real users would send prices late or never. The job therefore recomputes a window for 7 days, and the dashboard shows how many labels each window has, which explains a missing figure.
+Real users would send prices late or never. The job therefore keeps recomputing a window for 7 days as late prices arrive, and the dashboard shows how many labels each window has, which explains a missing figure.
 
 \subsubsection{Cycle: feedback loops and retraining}
 \label{sec:m6-feedback}
@@ -185,7 +185,7 @@ We rejected a watcher that would retrain and open the promotion pull request on 
 
 \paragraph{The stages.}
 The observed prices reach only the monitor. No pipeline stage reads the prediction log, so a retrain learns from the versioned dataset.
-In the rehearsal, what changed was the data split of \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}, which moves 60\,\% of the Spanish sellers, until then all held out, into training, and was opened before the finding and merged just after it.
+The rehearsal's retrain used a new data split (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}), prepared before the finding and merged just after it, which moves 60\,\% of the Spanish sellers, until then all held out, into training.
 The Retrain workflow runs only from \texttt{main} and only when a person starts it (EDN-92).
 On a GitHub-hosted runner it runs \texttt{dvc repro}, logs the runs to MLflow on DagsHub, pushes the artefacts to the DVC remote and the new \texttt{dvc.lock} to a branch, and its summary gives the gate verdict and a link that opens the prefilled promotion pull request.
 A person opens that pull request and merges it after a review, which promotes the model. A required check blocks the merge unless the committed \texttt{metrics.json} says the gate passed for the model that \texttt{params.yaml} selects for serving, so a rejected model cannot be merged by mistake.
@@ -203,7 +203,7 @@ The retrain took 8.5 minutes, and the release 24 minutes from the merge to the f
     \toprule
     Step & UTC & Result \\
     \midrule
-    Finding & 12:10 & \texttt{ES} windows 13 and 14 flagged in 14 and 15 of the 23 features, MdAPE 9.09 and 9.16\,\%; \texttt{ModelCoverageLow} posted for window 14, the other two at 11:55 (\cref{fig:app-discord-drift}, in CET). \\
+    Finding & 12:10 & \texttt{ES} windows 13 and 14 flagged in 14 and 15 of the 23 features, MdAPE 9.09 and 9.16\,\%. \texttt{ModelCoverageLow} posted at 12:11 for window 14. \texttt{DriftDetected} and \texttt{ModelErrorHigh} were posted at 11:55, when we lifted the silence, and still named window 10 of the previous replay (\cref{fig:app-discord-drift}, times there in CET). \\
     Retrain & 12:34 to 12:42 & Started by us, every stage forced (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/actions/runs/42028216667}{run 42028216667}), on the split that trains on 60\,\% of the \texttt{ES} sellers (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}). The gate passed for \texttt{lgbm-basic}: MdAPE 6.80\,\%, SC-05 coverage 91.8\,\%, in its band of 88 to 92\,\%. The booster equals the one of a dry run on a laptop with another CPU. \\
     Promotion & 14:29 to 15:33 & Pull request \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/303}{\#303}, opened and merged by us after an independent agent review. The gate check passed. \\
     Release & 15:33 to 15:58 & CI, CD, and Deploy passed, with NFR-11's test on the new samples and the smoke check; \texttt{/health} named model \texttt{2a60912b} from 15:57. \\
@@ -231,7 +231,7 @@ In point 3a, before and after measure different halves of the same 2,000 listing
     1. The MdAPE over the two \texttt{ES} windows is lower & 9.13\,\% & 7.68\,\% & yes \\
     2. Offline, the 95\,\% seller-bootstrap interval of the MdAPE difference excludes 0 & 9.16\,\% & 7.70\,\%, $-1.46$ [$-1.92$, $-1.03$]\,pp & yes \\
     3a. Coverage of the 90\,\% range moves toward 90\,\% & 84.3\,\% & 88.5\,\% & yes \\
-    3b. \texttt{ModelErrorHigh} and \texttt{ModelCoverageLow} do not fire & fired & both on window 18 & no \\
+    3b. \texttt{ModelErrorHigh} and \texttt{ModelCoverageLow} do not fire & fired & both fired on window 18 & no \\
     \bottomrule
   \end{tabularx}
   \caption{The pre-registered recovery criterion of the rehearsal. Recovery holds when all three points hold. Points 1 and 3 from \texttt{reports/monitoring/fr15/pooled-es-windows.json}, point 2 from \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/300}{\#300}.}
