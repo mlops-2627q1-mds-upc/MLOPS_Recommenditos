@@ -597,7 +597,7 @@ Better Stack (formerly Better Uptime, [#226](https://github.com/mlops-2627q1-mds
 |------|-------|
 | Checked URL | `http://nattech.fib.upc.edu:40520/health`, plain HTTP, the URL the deploy workflow's smoke job also requests from a GitHub-hosted runner |
 | Monitor | id `5183930`, type `status` (down on any answer but a 2xx), every 180 s, 15 s timeout, from the regions `eu` and `us` |
-| Alert | an incident opens when the failure lasts 180 s (the confirmation period, so one lost packet or one slow answer sends nothing), and the account's team gets an email; it closes after 180 s of passing checks |
+| Alert | an incident is meant to open only when the failure lasts 180 s (the confirmation period, so one lost packet or one slow answer sends nothing), and the account's team gets an email; it closes after 180 s of passing checks. A failure of a few seconds can still count, see the end of [Rehearsal of the alert path](#rehearsal-of-the-alert-path) |
 | Status page | <https://recommenditos.betteruptime.com>, 90 days of history |
 | Plan | free plan, as observed on the account: 3-minute checks, email alerts, a status page; the API refused advanced status-page settings (`hide_from_search_engines`) with HTTP 403 |
 
@@ -641,7 +641,12 @@ Lukas confirmed it in his inbox (minute resolution): the "New incident started" 
 The first failing check ran 2 min 31 s before that start.
 The "Incident resolved" email, 2:32pm CET, "length 4 minutes", came from Better Stack closing the incident when the rehearsal monitor was deleted, not from a recovery.
 For a real outage, expect the email 3 to 6 minutes after the API stops answering: up to one 180 s check interval until a check fails, plus the 180 s confirmation.
-That is slow against the 30 s recovery target on purpose: a restart that the VM does itself within 30 s never reaches the confirmation period, so only an outage that a person has to fix sends an email.
+That is slow against the 30 s recovery target on purpose, so that a restart the VM does itself within 30 s normally opens no incident.
+It is not a guarantee.
+On 2026-11-08 at 07:03:26 and 13:45:26 UTC, a check fell into the roughly 5 s in which a deploy restarted the API, Better Stack confirmed the 503 from four or five other locations within 3 s, and the API answered again seconds later (nginx and API logs in the VM's journal).
+Better Stack still counted each as an incident of about 3 minutes in the availability figure.
+That happened in 2 of the 103 deploy runs from 2026-11-04 to 2026-12-10, not all of which restart the API.
+Whether these two sent an email was not checked.
 
 ### Optional drill on the VM
 

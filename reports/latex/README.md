@@ -79,7 +79,7 @@ The commit itself, after `dvc pull`:
 
 The PDF and the hand-in:
 
-- [ ] The page count against the limit, and no placeholder left: `make report-submit DELIVERABLE=initial` (or `final`), which prints both and the space left on the last page, and fails and lists the placeholders while any is left. The limit counts the pages before the EDN appendix, which the build prints in brackets.
+- [ ] The page count against the limit, and no placeholder left: `make report-submit DELIVERABLE=initial` (or `final`), which prints both and the space left on the last page, and fails and lists the placeholders while any is left. The limit counts the pages between the cover and the appendix, which the build prints in brackets.
 - [ ] The size against Atenea's 20 MB: `ls -l reports/latex/build/MLOps_Recommenditos_*_report.pdf`. The same build writes `MLOps_Recommenditos_EDN.pdf`.
 - [ ] Every page break: no heading orphaned at the bottom of a page (such as 2.3 with no text under it) and no figure or table pushed away from its text.
 - [ ] Every link of the cover and the text opens in a browser that is not logged in, the repository above all, which the lecturer has to be able to open: `pdfinfo -url <pdf>` lists them.
@@ -129,7 +129,7 @@ For the PDFs we hand in (no guidance, named as the course requires), append `ini
 docker build -t mlops-latex reports/latex && docker run --rm -v "$PWD/reports/latex:/report" mlops-latex initial
 ```
 
-This produces `MLOps_Recommenditos_Initial_report.pdf` (or `..._Final_report.pdf`), with the EDN as its appendix, and `MLOps_Recommenditos_EDN.pdf`, and prints each PDF's page count, for the report also the pages before the EDN appendix, which is what counts against the limit (15 pages initial, 30 final), the number of unfilled placeholders and, for the report, the space left on its last page, which is how much the sections can still grow.
+This produces `MLOps_Recommenditos_Initial_report.pdf` (or `..._Final_report.pdf`), with the EDN as its appendix, and `MLOps_Recommenditos_EDN.pdf`, and prints each PDF's page count, for the report also the pages without the cover and the appendix, which is what counts against the limit (15 pages initial, 30 final), the number of unfilled placeholders and, for the report, the space left on its last page, which is how much the sections can still grow.
 
 The first run downloads and installs TeX Live and takes a few minutes; after that Docker reuses the image and a build takes seconds.
 The image (~240 MB) contains only a minimal, pinned TeX Live 2025, so everyone gets identical PDFs.

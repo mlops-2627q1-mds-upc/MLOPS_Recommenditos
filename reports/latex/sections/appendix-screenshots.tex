@@ -14,7 +14,7 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
 \begin{figure}[ht]
   \centering
   \includegraphics[width=\textwidth]{discord-drift-alerts.png}
-  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh had been firing under a silence since window 10 of the previous replay. They were posted when the silence expired at the start of the rehearsal, and they still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow first fired on window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
+  \caption{The alerts of the FR-15 rehearsal in \#monitoring-alerts on 2026-11-05 (\cref{tab:m6-rehearsal}). DriftDetected and ModelErrorHigh had been firing under a silence since window 10 of the previous replay. They were posted when we lifted the silence at the start of the rehearsal, and they still name window 10, because Alertmanager does not post again when only an annotation changes. ModelCoverageLow first fired on window 14. Each post carries its runbook step and links to the runbook and to its dashboard panel.}
   \label{fig:app-discord-drift}
 \end{figure}
 
@@ -25,21 +25,28 @@ Discord shows the local time of Barcelona (CET, UTC+1) in a German locale.
   \label{fig:app-discord-memory}
 \end{figure}
 
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{betterstack-incident-email.png}
+  \caption{Better Stack's two alert emails for the incident of 2026-12-01, cropped to their content. The incident opened at 16:49 CET, when the checks of the public \texttt{/health} failed with the cause ``DNS lookup failure'', and Better Stack resolved it automatically at 17:18 CET. Better Stack records its length as 1,597\,s, about 27 minutes, which its email truncates to 26 minutes. Prometheus on the VM shows the API up and answering \texttt{/health} with 200 throughout, so only the name lookup failed. Whether Better Stack's resolvers or UPC's name servers caused it is unknown.}
+  \label{fig:app-betterstack}
+\end{figure}
+
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{grafana-service-health-vm-loadtest.png}
-  \caption{The whole Service health dashboard on the VM, 23:05 to 23:15 UTC on 2026-11-04, during NFR-03's load test. \Cref{fig:m6-service-health} shows two of its panels.}
+  \caption{The whole Service health dashboard on the VM, 23:05 to 23:15 UTC on 2026-11-04, during NFR-03's load test, rendered on 2026-12-11 from the data Prometheus kept, so the panels are those of the current dashboard, the memory panels with EDN-107's RSS and 85\,\% line. \Cref{fig:m6-service-health} shows two of its panels.}
   \label{fig:app-grafana-service}
 \end{figure}
 
 \begin{figure}[p]
   \centering
   \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{grafana-model-performance-local.png}
-  \caption{The Model performance dashboard on a laptop's stack on 2026-11-04, after 2,000 control listings and then 1,500 \texttt{ES} listings. The \texttt{ES} listings come from sellers kept out of training, to test the monitor, so the drift is intended. The \texttt{ES} window drifted in 14 features, and its real MdAPE and range coverage crossed their alert lines.}
+  \caption{The Model performance dashboard on a laptop's stack on 2026-11-04, after 2,000 control listings and then 1,500 \texttt{ES} listings. The \texttt{ES} listings come from sellers kept out of training, to test the monitor, so the drift is intended. The \texttt{ES} window drifted in 14 features, and its real MdAPE and range coverage crossed their alert lines. These lines come from an earlier version of the rules, 1.25 times the test MdAPE (8.42\,\%) and 86.5\,\%, and not from the thresholds of \cref{sec:m6-model-performance}, 7.51\,\% and 86.44\,\% for this window.}
   \label{fig:app-grafana-model}
 \end{figure}
 
-% web-page-{form,result}.png: the two columns of one full-length capture of the live page at twice the screen resolution.
+% web-page-{form,estimate,listings}.png: the live page, captured at twice the screen resolution (#402).
 \begin{figure}[p]
   \centering
   % A frame, because the page's near-white background has no edge on paper.

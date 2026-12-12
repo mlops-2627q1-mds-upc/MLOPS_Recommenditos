@@ -180,6 +180,8 @@ On the 20,258 listings of the test split, with the fields left out as a client w
 | the ten fields `/v1/predict` requires | point model | 0.52 | 0.42 | 91.1 % |
 | full | point model | 0.47 | 0.39 | 90.7 % |
 
+The coverage is that of the range the API serves, after the widening above, so the full row is 0.1 pp above the 90.6 % the release gate measures on the conformalized bounds alone ([model card](model-card.md)).
+
 Measured in-process with `TestClient` on the shared 4-core development laptop under a load average of 4 to 6, over 900 requests built from test listings, 300 each make-only, P1 and full, a request took p50 38 ms and p95 47 ms, with no shape above p95 49 ms (`reports/analysis/price_range_latency.py`).
 That is inside NFR-02's 300 ms, and so is the load test on the target VM: `/v1/price-range` p95 170 ms with Locust on the VM on 2026-10-31, on the stack before M6, 190 ms in the API's own histogram on 2026-11-05 with the full stack, and 160 ms with Locust on the VM and the full stack on 2026-12-02, one worker each time ([Load testing](load-testing.md)).
 

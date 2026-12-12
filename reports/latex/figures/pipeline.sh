@@ -28,7 +28,7 @@ fi
 gates='validate-data|evaluate'
 
 # `tred` removes every edge that a longer path already implies. `dvc dag` draws
-# each declared dependency, 29 edges for 15 stages, and most of them only repeat
+# each declared dependency, 31 edges for 17 stages, and most of them only repeat
 # the order the others give: `split` feeds every `train` stage directly and
 # through its `features` stage. What is left is what runs after what.
 #

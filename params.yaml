@@ -345,30 +345,32 @@ train:
         # tree models handle a rare level natively (EDN-02).
         #
         # 5 rather than a larger value, measured on the real snapshot (60,378
-        # training rows, MdAPE on the test split): no folding at all gives 503
-        # encoded columns and 9.48 %, 5 gives 404 and 9.52 %, 30 gives 294 and
-        # 9.71 %, 100 gives 187 and 10.61 %. So folding is not free. What 5 buys
-        # for those 0.04 pp is that a level seen in a handful of rows does not get
-        # a coefficient fitted on them - 47 of the 100 levels it folds are `model`
-        # values seen exactly once. It is not a boundary: an infrequent group
-        # already exists at 2, and at 5 only `model` and `fuel_category` have one
-        # at all, so the other six categoricals encode an unseen value as all
-        # zeros (the archived EDN-50 has the per-column measurement).
+        # training rows of the earlier split, MdAPE on the test split): no
+        # folding at all gives 503 encoded columns and 9.48 %, 5 gives 404 and
+        # 9.52 %, 30 gives 294 and 9.71 %, 100 gives 187 and 10.61 %. So folding
+        # is not free. What 5 buys for those 0.04 pp is that a level seen in a
+        # handful of rows does not get a coefficient fitted on them - 47 of the
+        # 100 levels it folds are `model` values seen exactly once. It is not a
+        # boundary: an infrequent group already exists at 2, and at 5 only
+        # `model` and `fuel_category` have one at all, so the other six
+        # categoricals encode an unseen value as all zeros (the archived EDN-50
+        # has the per-column measurement).
         min_category_rows: 5
     # Ladder step 3: the main model.
     lgbm-basic:
       estimator: lightgbm
       feature_set: basic
-      # Copies of every training row the fit adds, with optional input fields set
-      # to what an omitted field is (EDN-82): one with all of them omitted, which
-      # is the request that carries only what FR-01 requires, and one with a
-      # random subset omitted. Almost no listing leaves every optional field empty
-      # at once, 324 of the 60,378 training rows, so without the copies that
-      # request lies outside what the model saw. Measured on the validation split,
-      # they take its MdAPE there from 8.57 % to 7.19 % and cost nothing
-      # measurable on a complete request, and more copies gained nothing
-      # (reports/analysis/blanked_fields_results.txt). A key left out is no copy
-      # of that kind, and a variant that names no block is fitted on its rows alone.
+      # Copies of every training row the fit adds, with optional input fields
+      # set to what an omitted field is (EDN-82): one with all of them omitted,
+      # which is the request that carries only what FR-01 requires, and one with
+      # a random subset omitted. Almost no listing leaves every optional field
+      # empty at once, 324 of the 60,378 training rows of the earlier split, so
+      # without the copies that request lies outside what the model saw.
+      # Measured on the validation split, they take its MdAPE there from 8.57 %
+      # to 7.19 % and cost nothing measurable on a complete request, and more
+      # copies gained nothing (reports/analysis/blanked_fields_results.txt). A
+      # key left out is no copy of that kind, and a variant that names no block
+      # is fitted on its rows alone.
       #
       # `lgbm-extended` names none. With the same copies it is better than this
       # variant on most requests, but not on one that gives exactly this variant's
@@ -411,14 +413,15 @@ train:
         # 1,000 the ceiling decided instead, for both LightGBM variants. With no
         # ceiling in reach, early stopping chose round 1,243 here and 1,647 for
         # `lgbm-extended` (reports/analysis/early_stopping_ceiling_results.txt,
-        # 2026-10-05); with the blanked copies above this variant stops at 1,394.
+        # 2026-10-05); with the blanked copies above and the current split this
+        # variant stops at 1,010.
         #
         # 5,000 rather than higher, because the ceiling is also the worst case of
         # every cost that grows with the trees. Measured per tree on the real
         # snapshot, a fit that used all 5,000 would take about 80 s for
         # `lgbm-extended` against NFR-10's 15 minutes, write a booster of about
         # 33 MB, and spend about 105 ms on one row's native SHAP export, which
-        # NFR-02 budgets at 200 ms for the whole of `/predict`; at 10,000 that
+        # NFR-02 budgets at 250 ms for the whole of `/predict`; at 10,000 that
         # last figure alone would exceed the budget. And rather than 2,000,
         # because `lgbm-extended` ran to round 1,697 and a ceiling 300 rounds
         # above it would bind again after a modest change to the data. 5,000 is

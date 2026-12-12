@@ -20,7 +20,7 @@ That check also gave us the dataset (EDN-01) and the scope rules of \cref{sec:go
 
 \paragraph{The requirements.}
 The system has 16 functional and 15 non-functional requirements, summarised in \cref{tab:requirements}.
-Each one has a MoSCoW priority (must, should, could, or won't have) and an acceptance criterion that a test or a named manual check can verify; \cref{sec:m3-model-testing} shows which of them have this evidence today.
+Each one has a MoSCoW priority (must, should, could, or won't have) and an acceptance criterion that a test or a named manual check can verify; \iffinalreport\cref{sec:m4-api-testing}\else\cref{sec:m3-model-testing}\fi\ shows which of them have this evidence today.
 Each non-functional requirement names its quality characteristic in ISO/IEC 25010 or 25059.
 
 \begin{table}[ht]
@@ -35,7 +35,7 @@ Each non-functional requirement names its quality characteristic in ISO/IEC 2501
     \addlinespace[2pt]
     Operation & FR-10 to FR-16 & Health and traffic figures; a record of every answer; monitoring of drift and of the real error; retraining and release started and approved by a person, with a rollback. \\
     \addlinespace[2pt]
-    Model quality & NFR-01 & Only a model that meets SC-01 to SC-06 is released. \\
+    Model quality & NFR-01 & Only a model that meets SC-01 to SC-06 is released, unless the team waives a missed criterion in a recorded decision (\mbox{EDN-62}). \\
     \addlinespace[2pt]
     Performance & NFR-02 to NFR-05 & 95\,\% of valuations within 250\,ms (EDN-88); 20 requests per second for five minutes; everything fits the 4\,GB machine; recovery within 30 seconds of a crash. \\
     \addlinespace[2pt]
