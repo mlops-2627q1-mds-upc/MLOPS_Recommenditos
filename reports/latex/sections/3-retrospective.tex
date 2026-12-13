@@ -2,10 +2,7 @@
 % (report.tex inputs this file inside \iffinalreport), so it costs the initial
 % delivery no pages.
 % 3.1 and 3.2 are assembled from the sprint records in
-% docs/docs/scrum/sprints.md, the EDN, and the issues. The team confirmed the
-% sprint retrospectives, but not yet these two subsections. The \tbd right after the heading says so in the PDF as well,
-% and `make report-submit` counts it, so the section cannot reach a submission
-% unconfirmed unnoticed.
+% docs/docs/scrum/sprints.md, the EDN, and the issues.
 \section{Self-evaluation of the project (retrospective)}
 \label{sec:retrospective}
 \guidance{
@@ -14,8 +11,6 @@
   Describe what we learned and what we would do differently.
   Explain which concepts we used from which other courses.
 }
-
-\tbd{DRAFT, to be deleted once the team has confirmed \cref{sec:retro-challenges,sec:retro-lessons}. Both are assembled from the sprint records up to 2026-12-01, the EDN, and the issues; the challenges and lessons the team names but that are not in them go here.}
 
 \subsection{Challenges, barriers, and opportunities}
 \label{sec:retro-challenges}
@@ -114,12 +109,10 @@ Container security shaped how we harden our containers (\cref{sec:m5-containers}
 System administration shaped how we run the stack on the VM: nginx as the only public port, a deploy that rolls back by itself, and host and container monitoring.
 Agentic AI systems taught us to give coding agents well-scoped tasks and to check their results (Appendix~\ref{app:edn}).
 Software quality and software engineering patterns shaped our quality gates, our tests at every layer, and our architecture views (\cref{sec:m4-architecture}).
-\MemberB's courses on machine learning, software engineering principles, and software testing helped us build the model and write our tests (\cref{sec:m3-model-testing}).
+\MemberB's courses on machine learning, software engineering principles, software architecture, and software testing shaped how we built the model, ran its hyperparameter search (\cref{sec:m2-experiment-tracking}), structured the system (\cref{sec:m4-architecture}), and designed it to be testable at every layer (\cref{sec:m3-model-testing,sec:m3-data-testing}).
 \MemberD, also an Erasmus student, comes from Maastricht University.
 His machine learning courses were the most useful when we built the model (\cref{sec:m3-model-testing}).
 His course on web and software architecture had given him some experience with APIs and containers (\cref{sec:m4-api-design,sec:m5-containers}), which this project extended at a larger scale.
 Monitoring was new to him (\cref{sec:m6}).
 \MemberE, is a MIRI student specialising in Distributed Systems and Computer Networks at UPC.
 He had taken previous courses, such as Cloud Computing and Big Data Analytics, in which he had learnt how to set up cloud environments and work with large datasets. Courses such as Topics On Optimization and Machine Learning prepared him for training models. A new concept for him was the combination of ML and cloud infrastructure, as well as simulating a production environment.
-
-\tbd{other members: add the courses you drew on here, or delete this line.}
