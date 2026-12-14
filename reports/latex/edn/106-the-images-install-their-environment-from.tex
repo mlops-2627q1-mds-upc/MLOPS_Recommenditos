@@ -6,7 +6,7 @@
   date = {2026-11-11},
   milestone = {M5: Model Packaging},
   topic = {Containerization, Dependency Management, CI/CD},
-  participants = {Lukas Häußler (decided), AI agents (options, measurements, implementation, review)},
+  participants = {@lukas2510 (decided), AI agents (options, measurements, implementation, review)},
   decision = {A stage of each Dockerfile exports the part of its lock the image installs, \texttt{uv export -\allowbreak{}-\allowbreak{}locked} as a requirements file with hashes, without the project and the groups the image leaves out.
 The environment is installed from that file alone with \texttt{uv pip sync -\allowbreak{}-\allowbreak{}require-\allowbreak{}hashes}, so a lock change that touches only groups the image leaves out keeps the install step cached and the environment layer's digest unchanged.},
   rationale = {\emph{Alternatives considered:}

@@ -7,7 +7,7 @@
   date = {2026-10-30},
   milestone = {M5: Model Packaging},
   topic = {CI/CD, Deployment, Security},
-  participants = {Lukas Häußler decided (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/198}{issue \#198}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/279}{issue \#279}); AI agents proposed the options in \#279 and implemented them},
+  participants = {@lukas2510 decided (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/198}{issue \#198}, \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/279}{issue \#279}); AI agents proposed the options in \#279 and implemented them},
   decision = {A self-hosted runner on the VM, outside the \texttt{docker} group, runs the deploy and rollback jobs; sudo lets it run \texttt{deploy.\allowbreak{}sh} with its three commands only.
 \texttt{deploy.\allowbreak{}sh} pulls the API and stack images of one tag with the job's token, copies the stack files beside \texttt{.\allowbreak{}env}, and a rollback restores both.
 The smoke check runs on a GitHub-hosted runner.},
@@ -24,7 +24,7 @@ No repository code runs on the runner: \texttt{deploy.\allowbreak{}sh} copies th
 Fork pull requests' workflows need a team member's approval, and a test keeps other workflows off the runner.},
   ai = {Alternative generation, Alternative assessment, Recommendation, Solution generation},
   response = {Accepted},
-  assessment = {AI laid out the options for reaching the VM, the private package and the stack files, and recommended the chosen ones; Lukas Häußler took them, leaving open the stack files' carrier, for which AI chose an image of its own (EDN-91).
+  assessment = {AI laid out the options for reaching the VM, the private package and the stack files, and recommended the chosen ones; @lukas2510 took them, leaving open the stack files' carrier, for which AI chose an image of its own (EDN-91).
 AI wrote the workflows, scripts and drill tests; in an Ubuntu 20.04 container, sudo 1.8.31 refused every other command tried, and GHCR answers \texttt{manifest unknown} for a missing tag.},
   aievidence = {Session of 2026-10-30.
 Question: ``How should CD reach the VM?''.

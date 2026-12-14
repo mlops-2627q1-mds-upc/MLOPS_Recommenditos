@@ -6,7 +6,7 @@
   date = {2026-11-07},
   milestone = {M5: Model Packaging},
   topic = {CI/CD, Containerization, Security},
-  participants = {Lukas Häußler (decided), AI agents (measurements, options, implementation)},
+  participants = {@lukas2510 (decided), AI agents (measurements, options, implementation)},
   decision = {CD reads the \texttt{Date} of Debian's \texttt{trixie} and \texttt{trixie-\allowbreak{}security} Release files and passes it as the build argument \texttt{DEBIAN\_\allowbreak{}ARCHIVE\_\allowbreak{}STATE}, declared above the apt line of both Dockerfiles.
 The first run after Debian publishes rebuilds the apt layer and the layers after it, and other runs keep the cache; when the read fails, the key is today's date.},
   rationale = {\emph{Alternatives considered:}
