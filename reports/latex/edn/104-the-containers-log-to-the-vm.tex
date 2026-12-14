@@ -6,7 +6,7 @@
   date = {2026-11-07},
   milestone = {M6: Monitoring},
   topic = {Deployment, Monitoring},
-  participants = {Lukas Häußler (decided), AI agents (options, measurements, implementation)},
+  participants = {@lukas2510 (decided), AI agents (options, measurements, implementation)},
   decision = {Every container logs through Docker's \texttt{journald} driver (the \texttt{x-\allowbreak{}logging} anchor of \texttt{deploy/\allowbreak{}compose.\allowbreak{}yaml}); journald's own limit bounds the size, \texttt{journalctl CONTAINER\_\allowbreak{}NAME=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} reads the logs of replaced containers, and \texttt{docker logs} still reads the running one.},
   rationale = {\emph{Alternatives considered:}
 \begin{itemize}[leftmargin=*, topsep=2pt]

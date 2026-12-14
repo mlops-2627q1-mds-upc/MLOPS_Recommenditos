@@ -92,11 +92,11 @@ CodeCarbon cannot resolve a single request of a few milliseconds, so the energy 
 
 We use ruff as linter and formatter for all Python code, including the code cells of notebooks.
 The one-off scripts under \texttt{reports/analysis/} are excluded: they are evidence of a measurement, kept as they were run.
-The rule set is \texttt{E, F, UP, B, SIM, I, PL}: pycodestyle errors, Pyflakes, pyupgrade, bugbear, simplify, import order, and the Pylint rules.
+The rule set is \texttt{E, F, UP, B, SIM, I, PL, S}: pycodestyle errors, Pyflakes, pyupgrade, bugbear, simplify, import order, Pylint, and Bandit.
 The configuration is in \texttt{pyproject.toml}.
 
 The same check runs on the same files in three places: the pre-commit hook, \texttt{make lint}, and a required CI job.
-On \texttt{main}, \texttt{ruff check} reports no findings and \texttt{ruff format --check} reports all 81 files as formatted.
+On \texttt{main}, \texttt{ruff check} reports no findings and \texttt{ruff format --check} reports every file as formatted.
 
 The Pylint rules found five magic values in the command-line stubs of the template, which we removed.
 We also found that \texttt{make lint} covered only \texttt{recommenditos/}, while CI linted \texttt{tests/} and \texttt{notebooks/} as well. All three now lint the same files.
@@ -128,7 +128,7 @@ The first run found five code cells over the limit of 30 lines, which we split; 
 }
 
 The test suite uses Pytest and runs in CI on Linux and on Windows (EDN-75).
-In CI it has 905 tests, of which 879 pass and 26 are skipped, and it covers 98\,\% of the statements and branches of \texttt{recommenditos/}, while NFR-07 requires 80\,\%.
+At the end of Milestone~3 it had 905 tests in CI, of which 879 passed and 26 were skipped, and it covered 98\,\% of the statements and branches of \texttt{recommenditos/}, while NFR-07 requires 80\,\%.
 \Cref{tab:tests} shows what the tests cover.
 
 \begin{table}[ht]

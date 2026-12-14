@@ -110,7 +110,7 @@ def bars_of(rows: list[dict], dimension: str, holdout_country: str) -> list[Bar]
     for row in shown:
         name = plots.country_name(row["level"]) if dimension == "country_code" else row["level"]
         bars.append(
-            Bar(f"{name}, held out", row["share"], "held out")
+            Bar(f"{name}, holdout market", row["share"], "held out")
             if row in held_out
             else Bar(name, row["share"])
         )

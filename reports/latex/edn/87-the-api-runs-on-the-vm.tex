@@ -22,7 +22,7 @@ nginx stays over Caddy and Traefik, whose main gain, automatic TLS, EDN-13 does 
   ai = {Alternative generation, Alternative assessment, Recommendation, Solution generation},
   response = {Accepted},
   assessment = {AI laid out both options in the issue and recommended Compose, which @lukas2510 chose.
-AI then built and measured the stack and chose to copy the image; nothing about the VM is verified yet.},
+AI then built and measured the stack and chose to copy the image; the VM was verified only later, with the releases of EDN-94.},
   aievidence = {Claude Code session of 2026-10-20.
 Question from issue \#142 (paraphrased): ``How does the API run on the VM in M4: the course demo's recipe (clone, \texttt{uv sync}, uvicorn under systemd, nginx) or a minimal Docker Compose stack of API and nginx?''.
 Lukas answered: ``A minimal Docker Compose stack, API and nginx, from the start. M5 adds CI/CD, the image scan and the hardening on top.'' (shortened)},

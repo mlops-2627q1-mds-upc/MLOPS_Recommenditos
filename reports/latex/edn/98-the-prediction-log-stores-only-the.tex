@@ -6,7 +6,7 @@
   date = {2026-11-04},
   milestone = {M6: Monitoring},
   topic = {Monitoring, API Design},
-  participants = {Lukas Häußler (decided), AI agents (architecture proposal, implementation)},
+  participants = {@lukas2510 (decided), AI agents (architecture proposal, implementation)},
   decision = {A record's \texttt{inputs} hold only the fields the client sent with a value, the set the model reads as known, and a new column \texttt{inputs\_\allowbreak{}sent\_\allowbreak{}only} is 1 on such rows.
 Older rows stay as they are, with NULL, and the drift job reads only rows marked 1.
 The schema version stays 1.},

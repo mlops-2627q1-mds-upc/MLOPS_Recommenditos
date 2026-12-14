@@ -17,7 +17,7 @@ A small store interface keeps PostgreSQL a local change.},
 \par
 \emph{Why:} NFR-03 wants one record per answer whatever the worker count, FR-14 joins log and feedback by request ID, and NFR-04 caps both at 2 GB on one VM.
 SQLite serialises the workers with its file lock, a unique request ID refuses a second record, and the join is plain SQL.
-Two uvicorn workers recorded each of 200 concurrent answers once, and a write takes 0.15 ms at the median of the 200 ms that NFR-02 gives \texttt{/\allowbreak{}predict}.},
+Two uvicorn workers recorded each of 200 concurrent answers once, and a write takes 0.15 ms at the median of the 200 ms that NFR-02 gave \texttt{/\allowbreak{}predict} (250 ms since EDN-88).},
   ai = {Alternative generation, Alternative assessment, Recommendation, Solution generation},
   response = {Accepted},
   assessment = {AI laid out the three options in the issue and recommended SQLite, which @lukas2510 chose.

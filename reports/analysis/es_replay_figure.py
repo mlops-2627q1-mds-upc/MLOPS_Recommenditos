@@ -6,9 +6,9 @@ Reads `reports/monitoring/vm-es-replay-2026-11-04.json`, the drift job's
 in `reports/latex/figures/`.
 
 The data is a record of one run on the VM, not a pipeline artefact, so the
-figure is drawn here and not by a stage. The thresholds are the ones the model
-alerts computed in `deploy/prometheus/rules/model-performance.yml` as merged in #297
-(2026-11-05, the day after the replay), at each window's own label count.
+figure is drawn here and not by a stage. The thresholds are those of the current
+`deploy/prometheus/rules/model-performance.yml` (#332) for an `ES` window, which
+has no test rows of its own and so is compared with the overall test MdAPE.
 
     uv run python reports/analysis/es_replay_figure.py
     cp reports/figures/es-replay-windows.pdf reports/latex/figures/
@@ -39,17 +39,17 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA = ROOT / "reports" / "monitoring" / "vm-es-replay-2026-11-04.json"
 OUT = ROOT / "reports" / "figures" / "es-replay-windows.pdf"
 
-#: The constants of deploy/prometheus/rules/model-performance.yml as merged in #297
-#: (2026-11-05, the day after the replay): the MdAPE ceiling is 1 + 3.52 / sqrt(n). #332
-#: (2026-11-08) replaced it with a two-sample ceiling against the market baseline (K = 3.55).
-MDAPE_C = 3.52
+#: The constants of deploy/prometheus/rules/model-performance.yml.
+MDAPE_K = 3.55
+#: The test rows behind the overall test MdAPE, the baseline of an `ES` window (m in the rule).
+TEST_ROWS = 20_258
 COVERAGE_Z = 2.576
 FEATURES = 23
 
 
 def mdape_ceiling(test_mdape: float, labelled: int) -> float:
     """ModelErrorHigh fires above this MdAPE."""
-    return test_mdape * (1 + MDAPE_C / math.sqrt(labelled))
+    return test_mdape * (1 + MDAPE_K * math.sqrt(1 / labelled + 1 / TEST_ROWS))
 
 
 def coverage_floor(nominal: float, ranges: int) -> float:

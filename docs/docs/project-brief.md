@@ -154,7 +154,7 @@ Experiment ladder (each step is one or more MLflow runs in the same experiment):
 6. Optional: description-text features.
    The descriptions are multilingual, so embeddings would need a heavy multilingual model, which conflicts with the small CPU-only image.
 
-Steps 1-3 (maybe 4) are the target for the first report; the rest is **[open]**.
+Steps 5 and 6 were not implemented.
 
 **Steps 1 to 4 are implemented** as the four variants of `train.variants` in `params.yaml`, one `train@<variant>` stage each, and each is one MLflow run in one experiment.
 Measured on the real snapshot on 2026-10-13 (test-split MdAPE, fitted on the 11 supported makes and encoded in a vocabulary they alone decided, EDN-05, with early stopping deciding the tree count, EDN-73, and step 3 on blanked copies of its training rows, EDN-82): step 1 12.16 %, step 2 9.52 %, step 3 6.73 %, step 4 6.26 %.
@@ -292,9 +292,7 @@ The notebook's last section says what became of the IDs that were merged or reti
 
 The first decision of M1, the project choice, is EDN-80: the used-car price component sounded the most feasible of four ideas (the others were a route-safety model, a recommender and a grocery idea) and was chosen without a detailed comparison.
 
-**[open]**, to decide with the team:
-
-- Deduplication key.
+No decision is open. The last open item, the deduplication key, is `preprocess.dedup_key` in `params.yaml` (section 3.3).
 
 ## 9. Reference links
 

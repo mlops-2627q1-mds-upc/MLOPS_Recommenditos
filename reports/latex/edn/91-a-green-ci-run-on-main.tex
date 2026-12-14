@@ -12,7 +12,7 @@
 It pulls the model with a DagsHub token from the GitHub Environment \texttt{dagshub}, which only \texttt{main} may use, tests the image as a Compose stack, and pushes it, with a stack image of the commit's stack files, to private GHCR.},
   rationale = {\emph{Alternatives considered:}
 \begin{itemize}[leftmargin=*, topsep=2pt]
-\item A read-only DagsHub account for CI: one more account, against a threat a three-person team with branch protection does not face.
+\item A read-only DagsHub account for CI: one more account, against a threat a five-person team with branch protection does not face.
 \item A public package: the organisation's settings do not allow one.
 \item A job in \texttt{ci.\allowbreak{}yml}: the secret would sit in the workflow pull requests run.
 \end{itemize}

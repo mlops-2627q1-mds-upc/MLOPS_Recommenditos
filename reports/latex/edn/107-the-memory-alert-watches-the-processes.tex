@@ -6,7 +6,7 @@
   date = {2026-11-17},
   milestone = {M6: Monitoring},
   topic = {Monitoring, Alerting},
-  participants = {Kevin Adameit (decided), AI agents (diagnosis on the VM, options, implementation, review)},
+  participants = {@kadameit (decided), AI agents (diagnosis on the VM, options, implementation, review)},
   decision = {ContainerMemoryNearLimit and the panel of each container's share of its limit divide \texttt{container\_\allowbreak{}memory\_\allowbreak{}rss}, the memory the processes allocated themselves, by the container's limit, instead of the working set, and fire at 85\,\% instead of 90\,\%.
 The API memory panel draws both, so the kernel's caches stay visible.},
   rationale = {\emph{Alternatives considered:}

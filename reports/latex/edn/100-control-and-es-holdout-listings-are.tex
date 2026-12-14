@@ -6,7 +6,7 @@
   date = {2026-11-04},
   milestone = {M6: Monitoring},
   topic = {Monitoring, Containerization},
-  participants = {Lukas Häußler (decided), AI agents (architecture proposal, implementation)},
+  participants = {@lukas2510 (decided), AI agents (architecture proposal, implementation)},
   decision = {A \texttt{replay} service behind a Compose profile, in a monitoring image that CD pushes with each release, is started by hand, locally or on the VM over SSH.
 It sends control listings of \texttt{train} outside the drift reference, then the \texttt{ES} holdout, and posts each observed price to \texttt{/\allowbreak{}v1/\allowbreak{}feedback}.
 It shifts \texttt{registration\_\allowbreak{}date} by the whole months since 2025-11-08.},

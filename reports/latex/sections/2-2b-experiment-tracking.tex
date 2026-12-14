@@ -58,7 +58,7 @@ With only the fields FR-01 requires, \texttt{lgbm-extended} was at 10.30\,\%, wh
 Such requests were almost absent from the training rows, and \texttt{lgbm-basic} was at 8.26\,\% on them until we trained it on blanked copies (EDN-82).
 \texttt{lgbm-extended} is trained without such copies.
 With them, its error on a request of the required fields fell to 7.14\,\% on the validation split, but it then lost to \texttt{lgbm-basic} on a request that gives exactly the six optional fields of the basic set.
-\texttt{lgbm-extended} also took 1.6 times as long to fit.
+At that time, \texttt{lgbm-extended} also took 1.6 times as long to fit.
 We therefore put \texttt{lgbm-basic} forward as the candidate (EDN-62).
 In the retrain of \cref{tab:runs}, \texttt{lgbm-extended} is at 1.48 times, inside SC-06's bound, but it is still worse than \texttt{lgbm-basic} with only the required fields, and it has no price range for SC-05.
 

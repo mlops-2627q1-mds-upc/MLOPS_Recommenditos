@@ -595,7 +595,7 @@ def test_the_holdout_country_is_marked_and_named():
 
     bars = bars_of(composition(frame), "country_code", "ES")
 
-    assert bars == [Bar("Germany", 0.6), Bar("Spain, held out", 0.4, "held out")]
+    assert bars == [Bar("Germany", 0.6), Bar("Spain, holdout market", 0.4, "held out")]
 
 
 def test_a_missing_value_gets_no_bar():

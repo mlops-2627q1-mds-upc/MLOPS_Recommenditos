@@ -50,7 +50,7 @@ How to add an entry:
 ### EDN-01: The main dataset is the AutoScout24 listings snapshot
 
 > **Revised on 2026-10-18**: records who found the dataset; the decision is unchanged.
->
+
 - **Date:** 2026-09-22
 - **Milestone:** M1: Project Inception
 - **Activity / Topic:** Dataset Selection
@@ -229,7 +229,7 @@ How to add an entry:
 - **Date:** 2026-09-22
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Resource Monitoring, Requirements
-- **Participants:** Lukas Häußler (decided), AI agents (compared alternatives, implemented)
+- **Participants:** @lukas2510 (decided), AI agents (compared alternatives, implemented)
 - **Decision:** NFR-05 no longer promises 99 % uptime.
   The API recovers by itself within 30 seconds of a crash or a reboot, which a rehearsed crash verifies.
   It has no unplanned downtime during a graded presentation and its warm-up.
@@ -931,7 +931,9 @@ How to add an entry:
 
 ### EDN-73: Hyperparameters change only under a written tuning protocol
 
-> **Absorbs EDN-70 and EDN-78** (2026-10-05, 2026-10-06): the tree ceiling, and the search over both LightGBM variants. **Revised on 2026-10-20**: a correction across sweeps, set before issue #117's search.
+> **Absorbs EDN-70 and EDN-78** (2026-10-05, 2026-10-06): the tree ceiling, and the search over both LightGBM variants.
+
+> **Revised on 2026-10-20**: a correction across sweeps, set before issue #117's search.
 
 - **Date:** 2026-10-05
 - **Milestone:** M3: Quality Assurance
@@ -1147,7 +1149,7 @@ How to add an entry:
   - JSON Lines, one file per worker: simplest to write, but exactly-once, the join and the rotation would be ours to build.
 - **Rationale:** NFR-03 wants one record per answer whatever the worker count, FR-14 joins log and feedback by request ID, and NFR-04 caps both at 2 GB on one VM.
   SQLite serialises the workers with its file lock, a unique request ID refuses a second record, and the join is plain SQL.
-  Two uvicorn workers recorded each of 200 concurrent answers once, and a write takes 0.15 ms at the median of the 200 ms that NFR-02 gives `/predict`.
+  Two uvicorn workers recorded each of 200 concurrent answers once, and a write takes 0.15 ms at the median of the 200 ms that NFR-02 gave `/predict` (250 ms since EDN-88).
 - **AI involvement:** Alternative generation, Alternative assessment, Recommendation, Solution generation
 - **Response to AI:** Accepted
 - **Assessment of the AI contribution:** AI laid out the three options in the issue and recommended SQLite, which @lukas2510 chose.
@@ -1161,7 +1163,7 @@ How to add an entry:
 ### EDN-87: The API runs on the VM as a Compose stack behind nginx from Milestone 4
 
 > **Revised on 2026-10-21**: the image size measured again with the interval boosters of #158; on 2026-11-04 the copy by hand gave way to releases that CD publishes (EDN-94); the decision is unchanged.
->
+
 - **Date:** 2026-10-20
 - **Milestone:** M4: Model Deployment
 - **Activity / Topic:** ML System Design, Containerization
@@ -1177,14 +1179,14 @@ How to add an entry:
 - **AI involvement:** Alternative generation, Alternative assessment, Recommendation, Solution generation
 - **Response to AI:** Accepted
 - **Assessment of the AI contribution:** AI laid out both options in the issue and recommended Compose, which @lukas2510 chose.
-  AI then built and measured the stack and chose to copy the image; nothing about the VM is verified yet.
+  AI then built and measured the stack and chose to copy the image; the VM was verified only later, with the releases of EDN-94.
 - **AI interaction evidence:** Claude Code session of 2026-10-20.
   Question from issue #142 (paraphrased): "How does the API run on the VM in M4: the course demo's recipe (clone, `uv sync`, uvicorn under systemd, nginx) or a minimal Docker Compose stack of API and nginx?".
   Lukas answered: "A minimal Docker Compose stack, API and nginx, from the start. M5 adds CI/CD, the image scan and the hardening on top." (shortened)
 - **Other evidence:** [Issue #142](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/142), [PR #162](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/162), [deployment docs](../docs/docs/deployment.md), [`compose.yaml`](../deploy/compose.yaml), [`nginx.conf`](../deploy/nginx.conf).
 - **In LaTeX:** yes
 
-### EDN-88: The `/predict` p95 target is 250 ms on the one-vCPU VM, served by one worker (#143)
+### EDN-88: The `/predict` p95 target is 250 ms on the one-vCPU VM, served by one worker
 
 - **Date:** 2026-10-31
 - **Milestone:** M4: Model Deployment
@@ -1209,7 +1211,7 @@ How to add an entry:
 - **Other evidence:** [Issue #143](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/143), [PR #244](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/244), [one worker](loadtest/vm-2026-10-31-workers-1.md), [two workers](loadtest/vm-2026-10-31-workers-2.md), [load test docs](../docs/docs/load-testing.md).
 - **In LaTeX:** yes
 
-### EDN-89: How the UC2 intervals handle makes whose coverage misses the band (#108)
+### EDN-89: The UC2 intervals keep one pooled calibration and report coverage per make
 
 - **Date:** 2026-10-21
 - **Milestone:** M4: Model Deployment
@@ -1267,7 +1269,7 @@ How to add an entry:
 - **Decision:** A workflow of its own, `cd.yml`, runs after CI passed on a push to `main` that changes more than documentation.
   It pulls the model with a DagsHub token from the GitHub Environment `dagshub`, which only `main` may use, tests the image as a Compose stack, and pushes it, with a stack image of the commit's stack files, to private GHCR.
 - **Alternatives considered:**
-  - A read-only DagsHub account for CI: one more account, against a threat a three-person team with branch protection does not face.
+  - A read-only DagsHub account for CI: one more account, against a threat a five-person team with branch protection does not face.
   - A public package: the organisation's settings do not allow one.
   - A job in `ci.yml`: the secret would sit in the workflow pull requests run.
 - **Rationale:** DagsHub tokens have no read-only scope, so the protection is where the token can be used: one step of one job, after a push to `main`, never on a pull request (NFR-15).
@@ -1316,7 +1318,7 @@ How to add an entry:
 - **Participants:** @lukas2510 decided ([issue #185](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/185))
 - **Decision:** Compose runs Docker's init in front of the API (`init: true`).
   Once the API has answered since its start, or after the 60 s start period, a probe that gets no answer from `/health` in two attempts of 6 s kills the init's children; the init exits and `restart: unless-stopped` restarts the container.
-  Known limit: with several workers one hung worker goes unnoticed, so the API runs one worker until the VM's load test (#143).
+  Known limit: with several workers one hung worker goes unnoticed, so the API runs one worker, which the VM's load test confirmed (EDN-88).
 - **Alternatives considered:**
   - An autoheal sidecar (18.4 s): the Docker socket it needs is root on the host, against the hardening of #200.
   - A watchdog on the VM (19.2 s): VM changes that CI cannot test.
@@ -1341,7 +1343,7 @@ How to add an entry:
 - **Date:** 2026-10-30
 - **Milestone:** M5: Model Packaging
 - **Activity / Topic:** CI/CD, Deployment, Security
-- **Participants:** Lukas Häußler decided ([issue #198](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/198), [issue #279](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/279)); AI agents proposed the options in #279 and implemented them
+- **Participants:** @lukas2510 decided ([issue #198](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/198), [issue #279](https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/issues/279)); AI agents proposed the options in #279 and implemented them
 - **Decision:** A self-hosted runner on the VM, outside the `docker` group, runs the deploy and rollback jobs; sudo lets it run `deploy.sh` with its three commands only.
   `deploy.sh` pulls the API and stack images of one tag with the job's token, copies the stack files beside `.env`, and a rollback restores both.
   The smoke check runs on a GitHub-hosted runner.
@@ -1355,7 +1357,7 @@ How to add an entry:
   Fork pull requests' workflows need a team member's approval, and a test keeps other workflows off the runner.
 - **AI involvement:** Alternative generation, Alternative assessment, Recommendation, Solution generation
 - **Response to AI:** Accepted
-- **Assessment of the AI contribution:** AI laid out the options for reaching the VM, the private package and the stack files, and recommended the chosen ones; Lukas Häußler took them, leaving open the stack files' carrier, for which AI chose an image of its own (EDN-91).
+- **Assessment of the AI contribution:** AI laid out the options for reaching the VM, the private package and the stack files, and recommended the chosen ones; @lukas2510 took them, leaving open the stack files' carrier, for which AI chose an image of its own (EDN-91).
   AI wrote the workflows, scripts and drill tests; in an Ubuntu 20.04 container, sudo 1.8.31 refused every other command tried, and GHCR answers `manifest unknown` for a missing tag.
 - **AI interaction evidence:** Session of 2026-10-30.
   Question: "How should CD reach the VM?".
@@ -1369,7 +1371,7 @@ How to add an entry:
 ### EDN-95: CI fails on fixable image vulnerabilities, and the containers run locked down
 
 > **Revised on 2026-11-30**: new nginx repository.
->
+
 - **Date:** 2026-10-22
 - **Milestone:** M5: Model Packaging
 - **Activity / Topic:** CI/CD, Security, Containerization
@@ -1435,7 +1437,7 @@ How to add an entry:
 - **Date:** 2026-11-04
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Monitoring, API Design
-- **Participants:** Lukas Häußler (decided), AI agents (architecture proposal, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (architecture proposal, implementation)
 - **Decision:** A record's `inputs` hold only the fields the client sent with a value, the set the model reads as known, and a new column `inputs_sent_only` is 1 on such rows.
   Older rows stay as they are, with NULL, and the drift job reads only rows marked 1.
   The schema version stays 1.
@@ -1463,7 +1465,7 @@ How to add an entry:
 - **Date:** 2026-11-04
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Monitoring, Containerization
-- **Participants:** Lukas Häußler (decided), AI agents (architecture proposal, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (architecture proposal, implementation)
 - **Decision:** Prometheus scrapes the API, cAdvisor (per container) and node-exporter (the host) every 15 s inside the Compose network and keeps at most 2 GB or 60 days.
   None publishes a port, and all always run, without a profile.
   Grafana answers on the VM's 127.0.0.1 through an SSH tunnel; tested Prometheus rules alert via Alertmanager to Discord, saying what to do.
@@ -1499,7 +1501,7 @@ How to add an entry:
 - **Date:** 2026-11-04
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Monitoring, Containerization
-- **Participants:** Lukas Häußler (decided), AI agents (architecture proposal, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (architecture proposal, implementation)
 - **Decision:** A `replay` service behind a Compose profile, in a monitoring image that CD pushes with each release, is started by hand, locally or on the VM over SSH.
   It sends control listings of `train` outside the drift reference, then the `ES` holdout, and posts each observed price to `/v1/feedback`.
   It shifts `registration_date` by the whole months since 2025-11-08.
@@ -1527,7 +1529,7 @@ How to add an entry:
 - **Date:** 2026-11-04
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Monitoring, Containerization
-- **Participants:** Lukas Häußler (decided), AI agents (architecture proposal, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (architecture proposal, implementation)
 - **Decision:** Alibi Detect 0.13 runs in its own uv project, a `KSDrift` or `ChiSquareDrift` per feature at 0.005 / 23, on windows of 1,000 logged requests; a new model version closes a window as partial.
   A shell loop starts a pass every 15 minutes; it stores windows and p-values in `monitor.db` and exports the latest through node-exporter's textfile collector.
   A window's MdAPE and coverage come from its feedback, need 200 or 300 labels, and alert at a one-sided 0.005 per window, with thresholds that tighten as the window's labels grow.
@@ -1561,7 +1563,7 @@ How to add an entry:
 - **Date:** 2026-11-05
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Data Management, Model Evaluation, Monitoring
-- **Participants:** Lukas Häußler (decided), AI agents (options, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (options, implementation)
 - **Decision:** `split.holdout_seller_share: 0.4`: an `ES` seller whose hash of seed, `ES`, and seller key falls below 0.4 keeps its `ES` listings in the holdout, which the replay sends; the other `ES` sellers join the pool and the split rule is unchanged.
   Their `ES` listings also enter FR-09's comparables index.
 - **Alternatives considered:**
@@ -1588,7 +1590,7 @@ How to add an entry:
 - **Date:** 2026-11-07
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Monitoring, Model Evaluation
-- **Participants:** Lukas Häußler (decided), AI agents (options, analysis, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (options, analysis, implementation)
 - **Decision:** ModelErrorHigh compares a window's MdAPE with the test MdAPE of its countries in `segments.csv`, weighted by its labelled answers, and fires above 1 + 3.55 sqrt(1 / n + 1 / m) times it, m the test rows of that baseline.
   A country with fewer than 500 test rows takes the overall value.
   ModelCoverageLow keeps the nominal 90 % floor.
@@ -1617,7 +1619,7 @@ How to add an entry:
 - **Date:** 2026-11-07
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Deployment, Monitoring
-- **Participants:** Lukas Häußler (decided), AI agents (options, measurements, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (options, measurements, implementation)
 - **Decision:** Every container logs through Docker's `journald` driver (the `x-logging` anchor of `deploy/compose.yaml`); journald's own limit bounds the size, `journalctl CONTAINER_NAME=...` reads the logs of replaced containers, and `docker logs` still reads the running one.
 - **Alternatives considered:**
   - `json-file` (before) or `local`: the log of a recreated container is gone (measured).
@@ -1642,7 +1644,7 @@ How to add an entry:
 - **Date:** 2026-11-07
 - **Milestone:** M5: Model Packaging
 - **Activity / Topic:** CI/CD, Containerization, Security
-- **Participants:** Lukas Häußler (decided), AI agents (measurements, options, implementation)
+- **Participants:** @lukas2510 (decided), AI agents (measurements, options, implementation)
 - **Decision:** CD reads the `Date` of Debian's `trixie` and `trixie-security` Release files and passes it as the build argument `DEBIAN_ARCHIVE_STATE`, declared above the apt line of both Dockerfiles.
   The first run after Debian publishes rebuilds the apt layer and the layers after it, and other runs keep the cache; when the read fails, the key is today's date.
 - **Alternatives considered:**
@@ -1668,7 +1670,7 @@ How to add an entry:
 - **Date:** 2026-11-11
 - **Milestone:** M5: Model Packaging
 - **Activity / Topic:** Containerization, Dependency Management, CI/CD
-- **Participants:** Lukas Häußler (decided), AI agents (options, measurements, implementation, review)
+- **Participants:** @lukas2510 (decided), AI agents (options, measurements, implementation, review)
 - **Decision:** A stage of each Dockerfile exports the part of its lock the image installs, `uv export --locked` as a requirements file with hashes, without the project and the groups the image leaves out.
   The environment is installed from that file alone with `uv pip sync --require-hashes`, so a lock change that touches only groups the image leaves out keeps the install step cached and the environment layer's digest unchanged.
 - **Alternatives considered:**
@@ -1695,7 +1697,7 @@ How to add an entry:
 - **Date:** 2026-11-17
 - **Milestone:** M6: Monitoring
 - **Activity / Topic:** Monitoring, Alerting
-- **Participants:** Kevin Adameit (decided), AI agents (diagnosis on the VM, options, implementation, review)
+- **Participants:** @kadameit (decided), AI agents (diagnosis on the VM, options, implementation, review)
 - **Decision:** ContainerMemoryNearLimit and the panel of each container's share of its limit divide `container_memory_rss`, the memory the processes allocated themselves, by the container's limit, instead of the working set, and fire at 85 % instead of 90 %.
   The API memory panel draws both, so the kernel's caches stay visible.
 - **Alternatives considered:**

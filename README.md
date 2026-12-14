@@ -40,7 +40,7 @@ For the details, see:
 | Kevin Adameit | [@kadameit](https://github.com/kadameit) | <kevin.adameit@estudiantat.upc.edu> | Development Team |
 | Urszula Sawczuk | [@ulasawczuk](https://github.com/ulasawczuk) | <urszula.wanda.sawczuk@estudiantat.upc.edu> | Development Team |
 | Michal Dudek | [@michudud04](https://github.com/michudud04) | <michal.feliks.dudek@estudiantat.upc.edu> | Development Team |
-| Mark Atzberger | [@W11W11W11](https://github.com/W11W11W11) | <mark.welf.atzberger@estudiant.upc.edu> | Development Team |
+| Mark Atzberger | [@W11W11W11](https://github.com/W11W11W11) | <mark.welf.atzberger@estudiantat.upc.edu> | Development Team |
 
 For questions about the project, reach out by email or open an issue.
 Day-to-day team communication happens on Discord, and we track our work on the [project board](https://github.com/orgs/mlops-2627q1-mds-upc/projects/1).
@@ -77,8 +77,8 @@ It covers our Git workflow, data versioning with DVC and the checks a PR has to 
 ├── metrics.json       <- The SC-01 to SC-06 gate result, written by `evaluate`
 ├── monitoring         <- M6's replay and drift jobs, in a locked environment of their own
 ├── pyproject.toml     <- Serving dependencies, the dependency groups and tool configuration
-├── references         <- Course material, data dictionaries and other references
-├── reports            <- Report and EDN (LaTeX), metrics, generated figures
+├── references         <- The course material, converted to Markdown
+├── reports            <- Report and EDN (LaTeX, with the EDN's source in edn.md), metrics, figures, and the records of analyses, load tests, and monitoring
 ├── tests              <- Pytest test suite
 ├── tools              <- Repository tooling, such as the requirement matrix, the notebook lint, the secret scan, the promotion gate, and the EDN transfer
 └── recommenditos      <- Source code of the package

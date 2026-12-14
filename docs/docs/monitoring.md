@@ -153,7 +153,7 @@ It cannot see the VM or its network being gone; the uptime NFR-05 reports is Bet
 
 ![The Service health dashboard on the VM during NFR-03's load test](https://raw.githubusercontent.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/main/reports/figures/grafana-service-health-vm-loadtest.png)
 
-The screenshot is the VM's dashboard from 23:05 to 23:15 UTC on 2026-11-04, with NFR-03's load test running from 23:08 to 23:13 ([Load testing](load-testing.md)); the stat tiles show the values at the end of the range.
+The screenshot is the VM's dashboard from 23:05 to 23:15 UTC on 2026-11-04, with NFR-03's load test running from 23:08 to 23:13 ([Load testing](load-testing.md)), rendered on 2026-12-11 from the data Prometheus kept, so it shows the current panels; the stat tiles show the values at the end of the range.
 The gap just before 23:08 is the deploy that recreated the API 71 s before the load began.
 
 ### Provisioned, not clicked

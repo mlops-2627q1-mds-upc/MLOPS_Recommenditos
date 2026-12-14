@@ -6,7 +6,7 @@
   date = {2026-11-04},
   milestone = {M6: Monitoring},
   topic = {Monitoring, Containerization},
-  participants = {Lukas Häußler (decided), AI agents (architecture proposal, implementation)},
+  participants = {@lukas2510 (decided), AI agents (architecture proposal, implementation)},
   decision = {Prometheus scrapes the API, cAdvisor (per container) and node-exporter (the host) every 15 s inside the Compose network and keeps at most 2 GB or 60 days.
 None publishes a port, and all always run, without a profile.
 Grafana answers on the VM's 127.0.0.1 through an SSH tunnel; tested Prometheus rules alert via Alertmanager to Discord, saying what to do.},
