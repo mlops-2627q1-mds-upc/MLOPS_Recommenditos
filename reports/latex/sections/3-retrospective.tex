@@ -27,7 +27,7 @@ A measurement or a teammate's question caught each of them.
 
 \paragraph{Uneven distribution of work.}
 Several retrospectives found the work concentrated on a few members.
-A pull request that an AI agent opens carries the account of the member who ran the agent, so we do not count pull requests per member.
+Pull request counts cannot show this, because a pull request that an AI agent opens carries the account of the member who ran the agent.
 
 \paragraph{External dependencies.}
 Only the lecturers could provide the VM.
@@ -53,7 +53,7 @@ Because we recorded decisions as we made them, this report could draw its eviden
     Set in & Action item & Outcome \\
     \midrule
     1 & Cut the tickets so that each owns its own files, and land the shared contracts first & Met in sprint~2 \\
-    1 & Re-run the committed analyses whenever a decision changes the data scope & Met, after the snapshot-date change and after EDN-102 \\
+    1 & Re-run the committed analyses whenever a decision changes the data scope & Met, after we dropped the listings registered after the snapshot and after EDN-102 \\
     2 & Check a date from the course PDF against the course calendar before planning with it & Met: later plans use the dates of the course calendar \\
     9 & Plan each sprint around exams and other courses' deadlines & Met: the last sprints were planned around the exams before Christmas \\
     9 & Record every sprint meeting on the day & Met: notes taken on the day, added to the sprint records later \\
@@ -87,7 +87,7 @@ The exception was the presentation of Milestones~4 to~6, whose parts we split am
 Next time, every part of a sprint goal gets a ticket with an owner and a criterion for when it is done.
 
 \paragraph{Check a claim before relying on it, an AI agent's included.}
-Our \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/working-agreements.md}{working agreements} now require that an agent's claim is checked before it decides anything.
+Our \href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/blob/main/docs/docs/scrum/working-agreements.md}{working agreements} now require that an agent's claim is checked before we base a decision on it.
 Our own tests needed the same check: the first tests of the synthetic data checked edge cases that preprocessing would already have removed (\href{https://github.com/mlops-2627q1-mds-upc/MLOPS_Recommenditos/pull/48}{\#48}).
 
 \paragraph{Run on the target environment early.}
@@ -97,7 +97,7 @@ Since some faults appeared only on a runner or the VM, we would deploy a minimal
 Tickets get their labels and owner when they are written, and meetings are recorded on the day, not reconstructed later.
 
 \paragraph{Stop changes before a deadline.}
-We changed reported numbers late, and merged the first report's last change on the day of its presentation, although only fixes should merge in the 48 hours before it.
+We changed reported numbers late, and merged the first report's last change on the day of its presentation, although our contributing rules allow only fixes in the 48 hours before it.
 Now reported numbers stop one day before a sprint ends.
 
 \subsection{Concepts from other courses}
@@ -109,11 +109,12 @@ Container security shaped how we harden our containers (\cref{sec:m5-containers}
 System administration shaped how we run the stack on the VM: nginx as the only public port, a deploy that rolls back by itself, and host and container monitoring.
 Agentic AI systems taught us to give coding agents well-scoped tasks and to check their results (Appendix~\ref{app:edn}).
 Software quality and software engineering patterns shaped our quality gates, our tests at every layer, and our architecture views (\cref{sec:m4-architecture}).
-\MemberB's courses on machine learning, software engineering principles, software architecture, and software testing shaped how we built the model, ran its hyperparameter search (\cref{sec:m2-experiment-tracking}), structured the system (\cref{sec:m4-architecture}), and designed it to be testable at every layer (\cref{sec:m3-model-testing,sec:m3-data-testing}).
-\MemberC is a master student at UPC following the MIRI master with specialization in Advanced Computing. Courses like Machine Learning and Software Engineering gave her the knowledge on choosing and training models. Data Analytics courses helped with finding and refining the data, as well as knowing how to handle it. 
+\MemberB's machine learning courses shaped how we built the model and ran its hyperparameter search (\cref{sec:m2-experiment-tracking}).
+\MemberB's courses on software engineering principles, software architecture, and software testing shaped how we structured the system (\cref{sec:m4-architecture}) and designed it to be testable at every layer (\cref{sec:m3-model-testing,sec:m3-data-testing}).
+\MemberC\ is a master student at UPC following the MIRI master with specialisation in Advanced Computing. Courses like Machine Learning and Software Engineering gave her the knowledge on choosing and training models. Data Analytics courses helped with finding and refining the data, as well as knowing how to handle it.
 \MemberD, also an Erasmus student, comes from Maastricht University.
 His machine learning courses were the most useful when we built the model (\cref{sec:m3-model-testing}).
 His course on web and software architecture had given him some experience with APIs and containers (\cref{sec:m4-api-design,sec:m5-containers}), which this project extended at a larger scale.
 Monitoring was new to him (\cref{sec:m6}).
-\MemberE, is a MIRI student specialising in Distributed Systems and Computer Networks at UPC.
-He had taken previous courses, such as Cloud Computing and Big Data Analytics, in which he had learnt how to set up cloud environments and work with large datasets. Courses such as Topics On Optimization and Machine Learning prepared him for training models. A new concept for him was the combination of ML and cloud infrastructure, as well as simulating a production environment.
+\MemberE\ is a MIRI student at UPC, specialising in Distributed Systems and Computer Networks.
+He had taken previous courses, such as Cloud Computing and Big Data Analytics, in which he had learned how to set up cloud environments and work with large datasets. Courses such as Topics on Optimization and Machine Learning prepared him for training models. A new concept for him was the combination of ML and cloud infrastructure, as well as simulating a production environment.
