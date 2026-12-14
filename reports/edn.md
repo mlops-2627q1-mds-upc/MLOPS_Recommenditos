@@ -9,7 +9,8 @@ What belongs here and what each field means: [references/Instruction_EDN_MLOps_v
 The course asks for a selected set of short entries.
 Record a decision when it meaningfully affects the design, quality, development, deployment, or operation of the ML system and could reasonably have gone differently.
 A bug fix, an implementation detail, the use of a tool the course prescribes, and a choice without a realistic alternative get no entry; they belong in the code, the docs, or the pull request.
-An entry states the decision as it stands now, and an entry revised after its date says so in its note; the preamble of the PDF says so once, so an entry does not have to repeat it.
+An entry states the decision as it stands now, and an entry revised after its date says so in its note.
+The preamble of the PDF says so once, so an entry does not have to repeat it.
 
 On 2026-10-12 and 2026-10-13 the 79 entries EDN-01 to EDN-81 were trimmed to the 37 that meet this criterion, and every kept entry was rewritten to the shape below.
 An entry that amended, reversed, or continued another one was merged into the surviving entry, which states the decision as it stands now.
@@ -1011,6 +1012,8 @@ How to add an entry:
 - **In LaTeX:** yes
 
 ### EDN-81: Coding agents work under a written team rule
+
+> **Revised on 2026-12-14**: adds the sprint 2 action item's outcome.
 
 - **Date:** 2026-09-29 (rule written down); review rule reworded on 2026-10-12 and confirmed on 2026-10-13
 - **Milestone:** Other (team process)
