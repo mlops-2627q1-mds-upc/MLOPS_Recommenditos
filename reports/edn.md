@@ -9,7 +9,8 @@ What belongs here and what each field means: [references/Instruction_EDN_MLOps_v
 The course asks for a selected set of short entries.
 Record a decision when it meaningfully affects the design, quality, development, deployment, or operation of the ML system and could reasonably have gone differently.
 A bug fix, an implementation detail, the use of a tool the course prescribes, and a choice without a realistic alternative get no entry; they belong in the code, the docs, or the pull request.
-An entry for a milestone we have not built yet states the design we have settled on, not something already running; the preamble of the PDF says so once, so an entry does not have to repeat it.
+An entry states the decision as it stands now, and an entry revised after its date says so in its note.
+The preamble of the PDF says so once, so an entry does not have to repeat it.
 
 On 2026-10-12 and 2026-10-13 the 79 entries EDN-01 to EDN-81 were trimmed to the 37 that meet this criterion, and every kept entry was rewritten to the shape below.
 An entry that amended, reversed, or continued another one was merged into the surviving entry, which states the decision as it stands now.
@@ -401,7 +402,7 @@ How to add an entry:
 
 ### EDN-17: The component is deployed on the FIB Virtech VM
 
-> **Revised on 2026-10-12**: the comparison of the free tiers was added from section 2.1.5 of the report; the entry of 2026-09-29 weighed "another cloud" on cost and account grounds only.
+> **Revised on 2026-10-12**: the comparison of the free tiers was added from the first report; the entry of 2026-09-29 weighed "another cloud" on cost and account grounds only.
 
 - **Date:** 2026-09-29
 - **Milestone:** M4: Model Deployment
@@ -741,7 +742,7 @@ How to add an entry:
 - **Participants:** @lukas2510
 - **Decision:** `[project] dependencies` in `pyproject.toml` holds only what serving needs to load a model bundle and price a listing.
   Everything else is in PEP 735 dependency groups (`pipeline`, `notebook`, `docs`, `test`, `dev`), and `default-groups = "all"` keeps a plain `uv sync` unchanged.
-  The API image will install the runtime alone.
+  The API image installs the runtime alone.
   `make test-serving`, a required CI check, fails when a serving module imports a package from a group.
 - **Alternatives considered:**
   - Optional extras: `uv sync` leaves them out by default, so every documented command would change or quietly install less.
@@ -1012,6 +1013,8 @@ How to add an entry:
 
 ### EDN-81: Coding agents work under a written team rule
 
+> **Revised on 2026-12-14**: adds the sprint 2 action item's outcome.
+
 - **Date:** 2026-09-29 (rule written down); review rule reworded on 2026-10-12 and confirmed on 2026-10-13
 - **Milestone:** Other (team process)
 - **Activity / Topic:** Use of AI Coding Agents, Code Review
@@ -1024,7 +1027,7 @@ How to add an entry:
 - **Rationale:** The rule now says what the trace shows: of the 56 pull requests merged by 2026-10-11, 2 carry a review by another person, and branch protection requires 9 checks and 0 approvals.
   People decide: of the 76 original entries EDN-01 to EDN-78, the AI's proposal was accepted in 46, modified in 27, rejected in 2, and used as input in 1; of the 35 kept after the trim, in 23, 9, 1, and 1, with EDN-25 rejected and then partly adopted.
   Comments and pull requests under a member's account are often typed by an agent on that member's instruction, and the member answers for them.
-  The weak spot: 48 of the 56 were opened and merged under one account without a second person's review, so in sprint 3 every teammate opens the pull request for their own ticket.
+  The weak spot: 48 of the 56 were opened and merged under one account without a second person's review, so from sprint 3 every teammate was to open the pull request for their own ticket, which did not hold in sprints 3 and 5.
 - **AI involvement:** Information seeking, Alternative generation, Alternative assessment, Recommendation, Solution generation
 - **Response to AI:** Accepted
 - **Assessment of the AI contribution:** The rule's text is AI's, adopted by @lukas2510 on 2026-09-29.

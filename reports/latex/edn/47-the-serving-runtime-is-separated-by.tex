@@ -9,7 +9,7 @@
   participants = {@lukas2510},
   decision = {\texttt{[project] dependencies} in \texttt{pyproject.\allowbreak{}toml} holds only what serving needs to load a model bundle and price a listing.
 Everything else is in PEP 735 dependency groups (\texttt{pipeline}, \texttt{notebook}, \texttt{docs}, \texttt{test}, \texttt{dev}), and \texttt{default-\allowbreak{}groups =\allowbreak{} \textquotedbl{}all\textquotedbl{}} keeps a plain \texttt{uv sync} unchanged.
-The API image will install the runtime alone.
+The API image installs the runtime alone.
 \texttt{make test-\allowbreak{}serving}, a required CI check, fails when a serving module imports a package from a group.},
   rationale = {\emph{Alternatives considered:}
 \begin{itemize}[leftmargin=*, topsep=2pt]
