@@ -19,9 +19,9 @@
 
 # A pinned uv, so that the image builds the same way every time; Dependabot moves
 # the pin.
-FROM ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b108868936a28d19ba268187a561bb27af AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
-FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runtime-lock
+FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS runtime-lock
 
 COPY --from=uv /uv /bin/uv
 
@@ -44,7 +44,7 @@ RUN --mount=type=bind,source=uv.lock,target=uv.lock \
         --quiet --output-file /requirements.txt
 
 
-FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS dependencies
+FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS dependencies
 
 COPY --from=uv /uv /bin/uv
 
@@ -102,7 +102,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     && cp -a "$site"/recommenditos/api/healthcheck.py /project/app/healthcheck.py
 
 
-FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+FROM python:3.12-slim-trixie@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 # The bundle to serve. `/health` reports the DVC hash of this directory, so it is
 # copied whole and unchanged, and FR-12's check compares it with dvc.lock.
