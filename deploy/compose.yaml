@@ -175,7 +175,7 @@ services:
   prometheus:
     <<: *hardening
     # Pinned by digest as well as by tag, which Dependabot moves together.
-    image: quay.io/prometheus/prometheus:v3.16.0@sha256:9332054523223e2ddc18d8101799d54a4a8d823b030c53216f063a6c117773cd
+    image: quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438
     # The image's own two flags, which a `command` replaces, and the retention:
     # at most 2 GB of the VM's 20 GB disk (NFR-04), and at most 60 days, the
     # rest of the term with room to spare. The size counts the TSDB's blocks and
@@ -227,7 +227,7 @@ services:
   # has a read-only root and `no-new-privileges`, and it publishes no port.
   cadvisor:
     <<: *hardening
-    image: ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
+    image: ghcr.io/google/cadvisor:v0.62.0@sha256:9147ad910480c9e00cc47cd5519b9477de2e91c643faa9f85f1226cb3a23d8f3
     command:
       # Only Docker's containers and the root cgroup, not every cgroup of the host.
       - --docker_only=true
@@ -363,7 +363,7 @@ services:
     <<: *hardening
     # Pinned by digest as well as by tag, which Dependabot moves together. Not
     # the `-slim` variant, which leaves out the Prometheus data source.
-    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
     depends_on:
       - prometheus
     # 127.0.0.1 only. GRAFANA_PORT moves it for a second stack on the same
